@@ -187,7 +187,7 @@ var FD2 = (function () {
     var d = FD.data, b = FD.booking;
     hero('Step 1 of 4 · part 2 of 2', 'How to reach you', '');
     el.innerHTML = '<div class="card">' + field('phone', 'Mobile phone', d.phone || b.phone, {type: 'tel', auto: 'tel', mode: 'tel'}) + field('email', 'Email', d.email || b.email, {type: 'email', auto: 'email'}) + '</div>' +
-      '<div class="card"><div class="label">Home address</div>' + field('address1', 'Street address', d.address1, {auto: 'address-line1'}) + field('address2', 'Apartment or suite', d.address2, {auto: 'address-line2', hint: 'optional'}) + field('city', 'City', d.city, {auto: 'address-level2'}) +
+      '<div class="card"><div class="label">Home address</div>' + addressSourceNote(d) + field('address1', 'Street address', d.address1, {auto: 'address-line1'}) + field('address2', 'Apartment or suite', d.address2, {auto: 'address-line2', hint: 'optional'}) + field('city', 'City', d.city, {auto: 'address-level2'}) +
       '<div class="field"><label for="state">State</label><select id="state" autocomplete="address-level1"><option value="">Select</option>' + STATES.map(function (s) { return '<option value="' + s[0] + '">' + s[1] + '</option>'; }).join('') + '</select></div>' +
       field('zip', 'ZIP code', d.zip, {auto: 'postal-code', mode: 'numeric'}) + '</div>' +
       '<div class="card"><div class="label">Emergency contact <span style="text-transform:none;letter-spacing:0;font-weight:400">(optional)</span></div>' + field('emergencyName', 'Name', d.emergencyName) + field('emergencyPhone', 'Phone', d.emergencyPhone, {type: 'tel', mode: 'tel'}) + '</div>' +
@@ -206,6 +206,14 @@ var FD2 = (function () {
     };
   };
 
+  /* Address cross-check (2026-11-28): say where a pre-filled address came from, so the patient checks it. */
+  function addressSourceNote(d) {
+    if (!clean(d.address1) || submitted('personal')) return '';
+    var from = clean(d.addressPreloadedFrom).toUpperCase();
+    if (from === 'INSURANCE') return '<div class="note warn" style="margin:0 0 14px">We filled in this address from your insurance. Please make sure it’s where you live now.</div>';
+    if (from === 'CHARM') return '<div class="note warn" style="margin:0 0 14px">We filled in this address from your records. Please make sure it’s still correct.</div>';
+    return '';
+  }
   function insuranceOnFile() { var d = FD.data; return clean(d.paymentChoice).toUpperCase() !== 'SELF_PAY' && clean(d.insuranceCarrier) && clean(d.memberId) && clean(d.insuranceCarrier) !== 'Self-pay'; }
   SCREENS.insurance = function (el) {
     var d = FD.data;
