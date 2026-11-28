@@ -124,3 +124,9 @@ test('state list matches the classic page, including New York', () => {
   assert.deepEqual(list.map(s => s[0]).sort(), codes.sort());
   assert.ok(list.some(s => s[0] === 'NY'));
 });
+
+test('a pre-filled address says where it came from until the patient submits', () => {
+  assert.match(pageJs, /if \(from === 'INSURANCE'\) return .*from your insurance/);
+  assert.match(pageJs, /if \(from === 'CHARM'\) return .*from your records/);
+  assert.match(pageJs, /if \(!clean\(d\.address1\) \|\| submitted\('personal'\)\) return '';/);
+});
