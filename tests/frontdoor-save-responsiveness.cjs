@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),{test}=require('node:test');
 const source=fs.readFileSync('frontdoor.html','utf8');
 function fixture(){
- const nodes={};const c={FD:{data:{sectionProgress:{}}},FD230:{signed:false,submitting:{},timers:{},serial:{},edits:{personal:1,insurance:0},keys:['personal','insurance','contract','additional'],queue:Promise.resolve()},collect:()=>({firstName:'Test',lastName:'Person',dob:'1980-01-01',phone:'2125550100',email:'test@example.invalid',address1:'New address',city:'New York',state:'NY',zip:'10016'}),$:id=>nodes[id]||(nodes[id]={textContent:'Save',setAttribute(){},removeAttribute(){}}),setTimeout:()=>1,clearTimeout(){},fd230Render(){},fd230Open(){c.opened=true},fd230Request:()=>new Promise(resolve=>c.resolve=resolve)};
+ const nodes={};const c={FD:{data:{sectionProgress:{}}},FD230:{signed:false,submitting:{},timers:{},serial:{},edits:{personal:1,insurance:0},keys:['personal','insurance','contract','additional'],queue:Promise.resolve()},collect:()=>({firstName:'Test',lastName:'Person',dob:'1980-01-01',sex:'Female',phone:'2125550100',email:'test@example.invalid',address1:'New address',city:'New York',state:'NY',zip:'10016'}),$:id=>nodes[id]||(nodes[id]={textContent:'Save',setAttribute(){},removeAttribute(){}}),setTimeout:()=>1,clearTimeout(){},fd230Render(){},fd230Open(){c.opened=true},fd230Request:()=>new Promise(resolve=>c.resolve=resolve)};
  vm.createContext(c);vm.runInContext(source.slice(source.indexOf('function fd330Enqueue('),source.indexOf('function fd230UploadFiles(')),c);return c;
 }
 test('save response cannot mark newer typing as submitted or move the patient away',async()=>{
