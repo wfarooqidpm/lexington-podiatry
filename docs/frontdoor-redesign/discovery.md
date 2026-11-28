@@ -67,3 +67,14 @@ No real patient records were read; the live page was viewed in its built-in demo
 1. Texting service (paid, small)? 2. Typed signature only? 3. Health history stays optional? 4. Drop the estimate step?
 5. Auto-invite Charm-direct bookings? 6. Approve the plain-language summary wording for the signing screen.
 Also: how WebMD bookings reach the office.
+
+## Revision 2 (2026-11-28, owner feedback)
+- About you: one field per line over two screens (About you; How to reach you); Sex as two large buttons.
+- Insurance app screenshots: already accepted today (PNG/JPG/PDF, read by Google Drive OCR in the
+  gateway's `insurance-analyze`); the redesign makes it a first-class option, with a "we read your card" confirm screen.
+- Visit questions: complaint-specific NLDOCAT sets for all 15 complaints (draft clinical wording), one question
+  at a time, all optional, building a subjective paragraph.
+- AI scribe consent: a separate optional Yes/No before signing; wording depends on the product, BAA and audio retention.
+- Shagufta = Lexington Assistant (`~/lexington-assistant`). Proposed Desk "Intake" window; "Send contract to Charm"
+  via the "Shagufta for Charm" extension (Charm's API refuses document uploads, 401); "Use in note" pre-fills the
+  note card's Chief complaint/HPI. Needs a read path from Shagufta to Front Door data (decision 3).

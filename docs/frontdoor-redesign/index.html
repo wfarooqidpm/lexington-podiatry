@@ -9,10 +9,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* Page chrome (the proposal document itself) */
-:root{--page:#EDE4D3;--doc:#FAF7F0;--ink:#261E17;--soft:#635649;--line:rgba(54,38,24,.14);--brass:#80591F;--walnut:#2B2118;--gold:#DDC488;--card:#fff;
- --serif:"Jost","Futura","Century Gothic",-apple-system,"Helvetica Neue",Arial,sans-serif;--sans:"Inter",-apple-system,"Helvetica Neue",Arial,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#120D0A;--doc:#1B140F;--ink:#F6EFE4;--soft:#CBBBA8;--line:rgba(250,247,240,.14);--brass:#DDC488;--card:#2A2018}}
-:root[data-theme="dark"]{--page:#120D0A;--doc:#1B140F;--ink:#F6EFE4;--soft:#CBBBA8;--line:rgba(250,247,240,.14);--brass:#DDC488;--card:#2A2018}
+:root{--page:#EDE4D3;--ink:#261E17;--soft:#635649;--line:rgba(54,38,24,.14);--brass:#80591F;--walnut:#2B2118;--gold:#DDC488;--card:#fff;
+ --serif:"Jost","Futura","Century Gothic",-apple-system,"Helvetica Neue",Arial,sans-serif;--sans:"Inter",-apple-system,"Helvetica Neue",Arial,sans-serif;
+ --good:#2E7A55;--bad:#A8483A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#120D0A;--ink:#F6EFE4;--soft:#CBBBA8;--line:rgba(250,247,240,.14);--brass:#DDC488;--card:#2A2018;--good:#8ED0AA;--bad:#E59A8A}}
+:root[data-theme="dark"]{--page:#120D0A;--ink:#F6EFE4;--soft:#CBBBA8;--line:rgba(250,247,240,.14);--brass:#DDC488;--card:#2A2018;--good:#8ED0AA;--bad:#E59A8A}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--ink);font:16px/1.6 var(--sans)}
 .top{background:var(--walnut);color:#FAF7F0;padding:28px 16px 30px}
@@ -23,32 +24,35 @@ body{margin:0;background:var(--page);color:var(--ink);font:16px/1.6 var(--sans)}
 .top p{margin:0;max-width:760px;color:#E5D9C6}
 .toggle{float:right;border:1px solid rgba(250,247,240,.3);background:transparent;color:#FAF7F0;border-radius:999px;padding:6px 14px;font:500 13px var(--sans);cursor:pointer}
 .wrap{padding:0 16px}
-h2.sec{font:400 30px/1.15 var(--serif);margin:48px 0 6px;letter-spacing:-.015em}
-p.lead{margin:0 0 20px;color:var(--soft);max-width:780px}
+h2.sec{font:400 30px/1.15 var(--serif);margin:52px 0 6px;letter-spacing:-.015em}
+p.lead{margin:0 0 20px;color:var(--soft);max-width:800px}
+.new{display:inline-block;font:600 10.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;background:var(--brass);color:var(--page);border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:middle}
 .compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:24px 0 8px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
-.stat b{display:block;font:500 28px/1.1 var(--serif);margin-bottom:4px}
+.stat b{display:block;font:500 28px/1.1 var(--serif);margin-bottom:4px;color:var(--bad)}
 .stat span{color:var(--soft);font-size:14px}
-.stat.now b{color:#A8483A}.stat.new b{color:#2E7A55}
-:root[data-theme="dark"] .stat.now b{color:#E59A8A}:root[data-theme="dark"] .stat.new b{color:#8ED0AA}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .stat.now b{color:#E59A8A}:root:not([data-theme="light"]) .stat.new b{color:#8ED0AA}}
 .screen{margin:34px 0 10px}
 .screen h3{font:500 21px/1.25 var(--serif);margin:0 0 4px}
 .screen .why{color:var(--soft);margin:0 0 16px;max-width:820px;font-size:15px}
-.pair{display:flex;flex-wrap:wrap;gap:24px}
+.pair{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.pair>div{min-width:0;max-width:100%}
+.deskbg{max-width:100%}
 .tag{font:600 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--soft);margin:0 0 8px}
-.note{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--brass);border-radius:12px;padding:14px 18px;margin:18px 0;font-size:15px}
-table.flow{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;font-size:14.5px}
+.note{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--brass);border-radius:12px;padding:14px 18px;margin:18px 0;font-size:15px;max-width:900px}
+table.flow{width:100%;border-collapse:collapse;background:var(--card);font-size:14.5px}
 table.flow th,table.flow td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
 table.flow th{font:600 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
 .scroll{overflow-x:auto;border-radius:14px;border:1px solid var(--line)}
-.ok{color:#2E7A55;font-weight:600}.no{color:#A8483A;font-weight:600}
-:root[data-theme="dark"] .ok{color:#8ED0AA}:root[data-theme="dark"] .no{color:#E59A8A}
+.ok{color:var(--good);font-weight:600}.no{color:var(--bad);font-weight:600}
 footer{margin:60px 0 40px;color:var(--soft);font-size:13px}
+details.qs{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin:8px 0;max-width:900px}
+details.qs summary{cursor:pointer;font-weight:600}
+details.qs ol{margin:8px 0 4px;padding-left:20px;font-size:14px;color:var(--soft)}
+details.qs ol b{color:var(--ink);font-weight:600}
 
 /* ===== Phone mockups: fixed light / dark tokens, matching today's booking page ===== */
 .phone{width:340px;max-width:100%;border-radius:34px;padding:10px;background:#0d0a08;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
-.scr{border-radius:26px;overflow:hidden;height:720px;display:flex;flex-direction:column;font:15px/1.5 var(--sans)}
+.scr{border-radius:26px;overflow:hidden;height:732px;display:flex;flex-direction:column;font:15px/1.5 var(--sans)}
 .light{--oat:#EDE4D3;--wal:#2B2118;--hero-ink:#FAF7F0;--gold:#DDC488;--c:#fff;--c2:#F3E7D8;--i:#261E17;--s:#635649;--ln:rgba(54,38,24,.12);--in:#FBF8F2;--inb:rgba(54,38,24,.2);--btn:#80591F;--btnt:#FAF7F0;--ok:#2E7A55;--okbg:#E5F1EA;--acc:#80591F;--sh:0 1px 2px rgba(54,38,24,.05),0 14px 30px -22px rgba(54,38,24,.45)}
 .dark{--oat:#120D0A;--wal:#2B2118;--hero-ink:#FAF7F0;--gold:#DDC488;--c:#2A2018;--c2:#3A2B1E;--i:#F6EFE4;--s:#CBBBA8;--ln:rgba(250,247,240,.1);--in:#1B140F;--inb:rgba(250,247,240,.2);--btn:#DDC488;--btnt:#2B2118;--ok:#8ED0AA;--okbg:#1F3328;--acc:#DDC488;--sh:inset 0 1px 0 rgba(255,255,255,.04),0 16px 32px -20px rgba(0,0,0,.85)}
 .scr{background:var(--oat);color:var(--i)}
@@ -60,7 +64,7 @@ footer{margin:60px 0 40px;color:var(--soft);font-size:13px}
 .hero h4 em{font-style:normal;color:var(--gold)}
 .hero p{margin:0;color:#D9CCB8;font-size:13.5px}
 .prog{height:5px;background:rgba(250,247,240,.15);border-radius:5px;margin-top:14px;overflow:hidden}
-.prog i{display:block;height:100%;background:var(--gold);border-radius:5px}
+.prog i{display:block;height:100%;background:var(--gold);border-radius:5px;transition:width .3s}
 .body{padding:14px 14px 0;flex:1;overflow:hidden;display:flex;flex-direction:column;gap:10px}
 .card{background:var(--c);border:1px solid var(--ln);border-radius:16px;padding:14px 15px;box-shadow:var(--sh)}
 .appt{background:var(--c2);border:0;box-shadow:none}
@@ -70,22 +74,26 @@ footer{margin:60px 0 40px;color:var(--soft);font-size:13px}
 .row{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--ln)}
 .row:first-of-type{border-top:0}
 .num{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;font:600 12px var(--sans);border:1.5px solid var(--inb);color:var(--s)}
-.num.done{background:var(--ok);border-color:var(--ok);color:var(--c)}
 .row .t{flex:1;font-weight:500;font-size:14px;line-height:1.3}
 .row .t small{display:block;font-weight:400;color:var(--s);font-size:12px}
 .row .m{font-size:12px;color:var(--s)}
-.btnp{display:block;text-align:center;background:var(--btn);color:var(--btnt);border-radius:12px;padding:13px;font:600 15px var(--sans);margin:2px 0}
+.btnp{display:block;text-align:center;background:var(--btn);color:var(--btnt);border-radius:12px;padding:13px;font:600 15px var(--sans);margin:2px 0;border:0;width:100%;cursor:pointer}
 .btng{display:block;text-align:center;border:1.5px solid var(--inb);color:var(--i);border-radius:12px;padding:11px;font:500 14px var(--sans)}
 .foot{padding:12px 14px 16px;background:var(--oat)}
 .fine{font-size:12px;color:var(--s);text-align:center;margin-top:8px}
-.f{margin-bottom:9px}
-.f label{display:block;font-size:12px;color:var(--s);margin-bottom:3px}
-.inp{background:var(--in);border:1px solid var(--inb);border-radius:10px;padding:9px 11px;font-size:14px;min-height:40px}
-.inp.pre{border-color:transparent;background:var(--c2)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* roomy single-column fields */
+.fl{margin-bottom:14px}
+.fl label{display:block;font-size:13px;font-weight:500;color:var(--i);margin-bottom:5px}
+.fl label span{font-weight:400;color:var(--s)}
+.big-in{background:var(--in);border:1px solid var(--inb);border-radius:12px;padding:12px 14px;font-size:16px;min-height:50px;display:flex;align-items:center}
+.big-in.pre{background:var(--c2);border-color:transparent}
+.big-in.ph{color:var(--s)}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
-.chip{border:1.5px solid var(--inb);border-radius:999px;padding:6px 12px;font-size:13px}
+.chip{border:1.5px solid var(--inb);border-radius:999px;padding:6px 12px;font-size:13px;background:transparent;color:var(--i);font-family:inherit;cursor:pointer}
 .chip.on{background:var(--acc);border-color:var(--acc);color:var(--btnt)}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg2 span{border:1.5px solid var(--inb);border-radius:12px;padding:12px;text-align:center;font-size:15px}
+.seg2 .on{background:var(--acc);border-color:var(--acc);color:var(--btnt);font-weight:600}
 .big{display:flex;gap:12px;align-items:center;padding:13px 14px;border:1.5px solid var(--inb);border-radius:14px;background:var(--c)}
 .big.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
 .big .ic{width:36px;height:36px;border-radius:10px;background:var(--c2);display:grid;place-items:center;flex:none}
@@ -97,32 +105,61 @@ footer{margin:60px 0 40px;color:var(--soft);font-size:13px}
 .pts li{padding:5px 0;line-height:1.4;border-top:1px solid var(--ln);font-size:13px;display:flex;gap:9px}
 .pts li:first-child{border-top:0}
 .pts li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc);margin-top:7px;flex:none}
-.pts a,.lnk{color:var(--acc);text-decoration:underline;font-size:12px}
+.lnk{color:var(--acc);text-decoration:underline;font-size:12px}
 .check{display:flex;gap:10px;align-items:flex-start;font-size:13px}
 .box{width:20px;height:20px;border-radius:6px;background:var(--acc);flex:none;display:grid;place-items:center;color:var(--btnt);font-size:13px;font-weight:700}
-.sig{font:italic 400 22px/1 "Jost",serif;padding:12px 11px}
+.sig{font:italic 400 22px/1 "Jost",serif}
 .tick{width:64px;height:64px;border-radius:50%;background:var(--okbg);display:grid;place-items:center;margin:4px auto 0}
 .tick svg{width:32px;height:32px;stroke:var(--ok);fill:none;stroke-width:2.4}
 .seg{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--inb);border-radius:10px;overflow:hidden;font-size:12.5px;text-align:center;min-width:130px}
 .seg span{padding:6px 4px}.seg .on{background:var(--acc);color:var(--btnt);font-weight:600}
-/* email + sms */
-.mail{background:var(--c);border-radius:16px;overflow:hidden;border:1px solid var(--ln)}
-.mail .mh{background:var(--wal);color:var(--hero-ink);padding:16px}
-.mail .mh .k{font:600 10px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
-.mail .mh h5{font:400 21px/1.15 var(--serif);margin:5px 0 0}
-.mail .mb{padding:14px 16px;font-size:13.5px}
-.sms{display:flex;flex-direction:column;gap:8px;padding:14px}
-.bub{background:var(--c);border:1px solid var(--ln);border-radius:18px 18px 18px 4px;padding:10px 13px;font-size:13.5px;max-width:88%}
-.bub a{color:var(--acc)}
-.stamp{font-size:11px;color:var(--s);text-align:center}
+.shot{border-radius:12px;background:linear-gradient(160deg,#1d4f91,#2b6cb0);color:#fff;padding:12px 14px;font-size:11.5px;line-height:1.45}
+.shot b{font-size:13px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--ln);font-size:13.5px}
+.kv:first-child{border-top:0}
+.kv span{color:var(--s)}
+/* interactive visit demo */
+.qbody{overflow-y:auto;scroll-behavior:smooth;padding-bottom:12px}
+.done-row{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:7px 2px;border-bottom:1px solid var(--ln);cursor:pointer;animation:fadein .25s}
+.done-row span{color:var(--s)}
+.done-row b{font-weight:600;text-align:right}
+.qcard{animation:glide .35s ease-out}
+.qcard h5{font:500 17px/1.25 var(--serif);margin:0 0 10px}
+.qcard .skip{background:none;border:0;color:var(--s);font:12.5px var(--sans);text-decoration:underline;cursor:pointer;padding:6px 0 0}
+.qcard textarea{width:100%;min-height:70px;background:var(--in);border:1px solid var(--inb);border-radius:12px;padding:10px;color:var(--i);font:14px var(--sans)}
+@keyframes glide{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.demo{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.subj{flex:1;min-width:280px;max-width:560px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.subj .k{font:600 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+.subj p{font:15px/1.65 var(--sans);margin:8px 0 14px;min-height:60px}
+.nldo{display:grid;grid-template-columns:28px 1fr;gap:4px 10px;font-size:13.5px}
+.nldo b{font:600 13px var(--serif);color:var(--brass)}
+.nldo span{color:var(--soft)}.nldo span.have{color:var(--ink)}
+.themes{display:flex;gap:6px;margin-bottom:10px}
+.themes button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 12px;font:500 12px var(--sans);cursor:pointer}
+.themes button.on{background:var(--brass);color:var(--page);border-color:var(--brass)}
+/* Shagufta Desk window (matches the desk's Day / Night looks) */
+.deskwin{width:560px;max-width:100%;font:13px/1.55 ui-monospace,"SF Mono",Menlo,Consolas,monospace;border:1px solid var(--dl);background:var(--dp);color:var(--di);border-radius:6px;overflow:hidden}
+.day{--dp:#fbf8f1;--dpan:#f3eee2;--dl:#ddd5c3;--di:#2f3e46;--dd:#6b7b82;--db:#2667a8;--dg:#3f7d20;--da:#a26a00;--dr:#b3361d;--dbg:#e7e1d3}
+.night{--dp:#26251f;--dpan:#2f2d27;--dl:#45423a;--di:#ece6da;--dd:#a59d8f;--db:#7fb0e3;--dg:#9fd08a;--da:#e8b964;--dr:#ef8a78;--dbg:#1b1a17}
+.deskbg{background:var(--dbg);padding:18px;border-radius:10px}
+.dtitle{background:var(--dpan);border-bottom:1px solid var(--dl);padding:6px 12px;color:var(--db);font-weight:600;display:flex;justify-content:space-between}
+.dbody{padding:12px 14px}
+.dl{display:grid;grid-template-columns:130px 1fr;gap:3px 12px}
+.dl span{color:var(--dd)}
+.dsec{margin-top:12px;border-top:1px dashed var(--dl);padding-top:10px}
+.dbtn{display:inline-block;border:1px solid var(--dl);background:var(--dpan);color:var(--di);padding:4px 10px;border-radius:4px;margin:8px 6px 0 0}
+.dbtn.p{border-color:var(--db);color:var(--db)}
+.g{color:var(--dg)}.a{color:var(--da)}.r{color:var(--dr)}
 </style>
 </head>
 <body>
 <header class="top"><div class="in">
  <button class="toggle" id="t" type="button">Switch page theme</button>
- <div class="eyebrow">Proposal for Dr. Farooqi · draft, not live</div>
- <h1>Front Door, redesigned.<br><em>Five minutes on a phone.</em></h1>
- <p>Each screen is shown twice: light mode on the left, dark mode on the right. The patient is fictional (Alex Morgan). Nothing here is connected to the real system, and all patient-facing wording is a draft for your review.</p>
+ <div class="eyebrow">Proposal for Dr. Farooqi · draft, not live · revision 2</div>
+ <h1>Front Door, redesigned.<br><em>Your subjective, done before you sit down.</em></h1>
+ <p>Revision 2 adds what you asked for: roomier "About you" screens, insurance app screenshots, smart visit questions that build your NLDOCAT subjective, an AI scribe consent, and the finished intake in the Shagufta Desk with the contract sent to Charm. Light mode is on the left, dark on the right. The patient is fictional (Alex Morgan). All patient-facing and clinical wording is a draft for your review.</p>
 </div></header>
 
 <main class="wrap">
@@ -130,119 +167,318 @@ footer{margin:60px 0 40px;color:var(--soft);font-size:13px}
 <h2 class="sec">What changes, in numbers</h2>
 <p class="lead">Measured on today's live page in its demo mode, on a phone-sized screen.</p>
 <div class="compare">
- <div class="stat now"><b>1.4 screens</b><span>of scrolling on a phone before the first box to fill in. Proposed: the first tap is on the first screen.</span></div>
- <div class="stat now"><b>116 fields</b><span>loaded on one long page, with 4 numbered steps, an estimate step and a medical section. Proposed: 4 short screens, about 15 fields, most already filled in.</span></div>
- <div class="stat now"><b>Red "Not entered"</b><span>circles greet every new patient. Proposed: a calm checklist that ticks green as each step is done.</span></div>
- <div class="stat now"><b>Manual reminders</b><span>The 3-day and 1-day "finish your forms" emails exist but only go out when someone runs them by hand. Proposed: automatic.</span></div>
+ <div class="stat"><b>1.4 screens</b><span>of scrolling before the first box to fill in. Proposed: the first tap is on the first screen.</span></div>
+ <div class="stat"><b>116 fields</b><span>on one long page. Proposed: short screens, one question at a time, most already filled in.</span></div>
+ <div class="stat"><b>Generic visit questions</b><span>The same blank text boxes for every complaint. Proposed: tap answers that fit the complaint, written up as your subjective.</span></div>
+ <div class="stat"><b>Contract not in Charm</b><span>The signed PDF stays in Google Drive. Proposed: one click in the Desk files it in Charm.</span></div>
 </div>
-
-<div class="note"><b>Key fact behind the design.</b> To count as complete, the system needs only two things: the reason for the visit and the signed agreement. Contact details and insurance are useful but never block completion. Today's page doesn't show that: it presents every section as equally urgent. The new flow asks for the essentials first, and offers everything else as optional.</div>
 
 <h2 class="sec">The new patient flow</h2>
 <p class="lead">One link, the same for every booking source. Answers save after every screen, so a patient can stop and come back with the same link.</p>
 <div id="screens"></div>
 
+<h2 class="sec" id="visit">"What brings you in?" builds your subjective <span class="new">New · try it</span></h2>
+<p class="lead">The chief complaint stays the first question. Each answer slides the next relevant question into place, and only questions that fit the complaint are asked: heel pain never offers "drainage from the nail". Every detail stays optional (your Nov 12 decision). On the right is the subjective the Desk would hand you, built as the patient taps. Pick a complaint to try it.</p>
+<div class="demo">
+ <div>
+  <div class="themes"><button type="button" data-th="light" class="on">Light</button><button type="button" data-th="dark">Dark</button></div>
+  <div class="phone"><div class="scr light" id="vphone">
+   <div class="bar"><span>Lexington Podiatry</span><small>Front Door</small></div>
+   <div class="hero"><div class="k">Step 3 of 4</div><h4>What brings you in?</h4><div class="prog"><i id="vprog" style="width:55%"></i></div></div>
+   <div class="body qbody" id="vbody"></div>
+   <div class="foot"><button class="btnp" type="button" id="vnext" disabled style="opacity:.5">Continue</button></div>
+  </div></div>
+ </div>
+ <div class="subj">
+  <div class="k">What Dr. Farooqi sees · draft subjective</div>
+  <p id="vsubj"><span style="color:var(--soft)">Choose a complaint on the phone.</span></p>
+  <div class="k" style="margin-bottom:8px">NLDOCAT coverage</div>
+  <div class="nldo" id="vnldo"></div>
+  <div class="note" style="margin:16px 0 0;font-size:13.5px">In the Desk this text drops into your note card's Chief complaint and HPI, so the extension fills Charm's SOAP fields. You edit it like anything else you dictate.</div>
+ </div>
+</div>
+<details class="qs" style="margin-top:20px"><summary>Review every question set (draft clinical wording)</summary><div id="qsets"></div></details>
+
 <h2 class="sec">Returning (follow-up) patients</h2>
-<p class="lead">We already have their chart. Instead of re-showing every field, we ask one question per area: same, or changed?</p>
+<p class="lead">We already have their chart. Instead of re-showing every field, we ask one question per area: same, or changed? The visit questions then run as above.</p>
 <div id="screens2"></div>
 
+<h2 class="sec">When it's done: the intake in the Shagufta Desk <span class="new">New</span></h2>
+<p class="lead">A completed Front Door appears as an <b>Intake</b> window in the Desk, opened from the visit panel. It matches the Desk's Day and Night looks. From there, one click files the signed contract in Charm through the "Shagufta for Charm" extension, and another drops the subjective into your note card.</p>
+<div class="pair" id="desk"></div>
+<div class="scroll" style="margin-top:22px"><table class="flow">
+ <tr><th>Step</th><th>What happens</th><th>Where it's built</th></tr>
+ <tr><td>1</td><td>Patient signs. Front Door saves the answers and the signed contract PDF, as today.</td><td>Front Door, private system (no change)</td></tr>
+ <tr><td>2</td><td>The Desk's visit panel shows <b>Intake ✓</b>, and its Intake window reads the saved answers and the PDF.</td><td>Shagufta: a read-only link to the private system (a decision for you, below)</td></tr>
+ <tr><td>3</td><td><b>Send contract to Charm</b>: the extension opens the patient's chart in your Chrome, uploads the PDF to Documents, checks the patient ID matches, and reports back. It never signs or deletes. Failures post to the OS2 Alerts space, like note fills do.</td><td>Extension: new "upload document" step (Charm's API refuses document uploads, so the browser does it)</td></tr>
+ <tr><td>4</td><td><b>Use in note</b>: the subjective pre-fills the note card's Chief complaint and HPI. The existing "Send to Charm" fills the encounter.</td><td>Shagufta note card</td></tr>
+</table></div>
+
 <h2 class="sec">Getting patients to actually finish it</h2>
-<p class="lead">Today the invitation depends on where the booking came from, and some sources get nothing. Proposed: every booking gets the same invitation and the same reminders, which stop as soon as Front Door is complete.</p>
+<p class="lead">Every booking gets the same invitation and the same reminders, which stop as soon as Front Door is complete.</p>
 <div class="scroll"><table class="flow">
- <tr><th>Booked through</th><th>Today: how they reach Front Door</th><th>Proposed</th></tr>
- <tr><td>Website</td><td><span class="ok">Good.</span> Sent straight to Front Door after booking, plus an email.</td><td>Same, plus a text.</td></tr>
- <tr><td>Zocdoc</td><td><span class="ok">Automatic email</span> within minutes ("Your appointment is reserved — Complete your Front Door"). Some bookings are held for staff when the patient match is unclear.</td><td>Same email, plus a text. Held bookings appear on the Daily screen with a one-click "send invitation".</td></tr>
- <tr><td>Google booking</td><td><span class="ok">Automatic email</span> when the booking is imported.</td><td>Same, plus a text.</td></tr>
- <tr><td>Phone / booked directly in Charm</td><td><span class="no">Only if staff remember</span> to create and send the link from the desk screen.</td><td>Automatic: any new appointment in Charm without a Front Door link gets one within minutes. Staff can still send it by hand.</td></tr>
- <tr><td>WebMD</td><td><span class="no">Nothing.</span> There is no WebMD connection in either system. These are presumably entered by hand, so they fall under "phone".</td><td>Covered by the Charm rule above. I need to know how WebMD tells you about a booking (email, fax, portal).</td></tr>
+ <tr><th>Booked through</th><th>Today</th><th>Proposed</th></tr>
+ <tr><td>Website</td><td><span class="ok">Good.</span> Sent straight to Front Door, plus an email.</td><td>Same, plus a text.</td></tr>
+ <tr><td>Zocdoc</td><td><span class="ok">Automatic email.</span> Unclear matches are held for staff.</td><td>Same, plus a text. Held bookings get a one-click "send invitation".</td></tr>
+ <tr><td>Google booking</td><td><span class="ok">Automatic email.</span></td><td>Same, plus a text.</td></tr>
+ <tr><td>Phone / booked in Charm</td><td><span class="no">Only if staff remember</span> to send the link.</td><td>Automatic for any new appointment without a Front Door link.</td></tr>
+ <tr><td>WebMD</td><td><span class="no">Nothing.</span> No WebMD connection exists.</td><td>Covered by the Charm rule above.</td></tr>
 </table></div>
-
-<h3 style="font:500 21px var(--serif);margin:30px 0 8px">Reminder schedule (stops the moment Front Door is complete)</h3>
-<div class="scroll"><table class="flow">
- <tr><th>When</th><th>What</th><th>Status today</th></tr>
- <tr><td>At booking</td><td>Invitation email + text: "You're booked. Finish your Front Door in 5 minutes."</td><td>Email only, and not for phone bookings</td></tr>
- <tr><td>3 days before</td><td>Reminder, if not finished</td><td>Built, new patients only, <b>runs only by hand</b></td></tr>
- <tr><td>1 day before</td><td>Last reminder, if not finished. This rides on the existing evening confirmation.</td><td>Built, <b>runs only by hand</b></td></tr>
- <tr><td>At the front desk</td><td>A QR code at check-in opens the same Front Door on the patient's own phone</td><td>Not available</td></tr>
+<div class="scroll" style="margin-top:16px"><table class="flow">
+ <tr><th>When</th><th>What</th><th>Today</th></tr>
+ <tr><td>At booking</td><td>Invitation email + text</td><td>Email only, not for phone bookings</td></tr>
+ <tr><td>3 days before</td><td>Reminder, if not finished</td><td>Built, <b>runs only by hand</b></td></tr>
+ <tr><td>1 day before</td><td>Last reminder, if not finished</td><td>Built, <b>runs only by hand</b></td></tr>
+ <tr><td>At the front desk</td><td>QR code opens Front Door on the patient's phone</td><td>Not available</td></tr>
 </table></div>
-
 <div class="pair" style="margin-top:24px" id="outreach"></div>
 
 <h2 class="sec">Decisions I need from you</h2>
 <div class="scroll"><table class="flow">
  <tr><th>#</th><th>Question</th><th>My recommendation</th></tr>
- <tr><td>1</td><td>Text messages. We have no texting service today; emails only. Texting needs a paid service (a few dollars a month plus a cent or two per text).</td><td>Yes. Texts are usually read far more often than emails.</td></tr>
- <tr><td>2</td><td>Signature: keep the drawn signature, or a typed name only?</td><td>Typed name with an "I agree" box, as on the mockup. Drawing with a finger is fiddly.</td></tr>
- <tr><td>3</td><td>Medical history (medications, allergies, conditions): keep it optional, offered after signing?</td><td>Keep it optional. Today it doesn't block completion either.</td></tr>
- <tr><td>4</td><td>The "Your estimate" step: drop it as a step, and show the amount on the "You're ready" screen only when we have a reliable number?</td><td>Yes.</td></tr>
- <tr><td>5</td><td>Automatic invitations for appointments booked directly in Charm (phone, WebMD, walk-in follow-ups)?</td><td>Yes, for new patients first, then follow-ups.</td></tr>
- <tr><td>6</td><td>Plain-language summary on the signing screen. The full agreement wording stays word for word behind "Read full text".</td><td>Yes. You approve the summary wording before it goes live.</td></tr>
+ <tr><td>1</td><td><b>AI scribe:</b> which product will listen? Does its vendor have a BAA with you, and is audio kept or deleted after the note is drafted? The consent wording depends on the answers.</td><td>Make it its own optional Yes/No, separate from consent to treatment, so "no" never blocks a visit. The Desk shows the answer before you start recording. Have your lawyer or malpractice carrier look at the final wording.</td></tr>
+ <tr><td>2</td><td><b>Visit question sets:</b> review the 15 sets above. Add, remove or reword anything.</td><td>Start with these and adjust after a few weeks of real answers.</td></tr>
+ <tr><td>3</td><td><b>Intake in the Desk:</b> Shagufta needs a read-only way to see Front Door answers. Either the private system answers Shagufta's signed request, or Shagufta gets read access to the Front Door sheet.</td><td>The signed request through the private system: one door, nothing new to share.</td></tr>
+ <tr><td>4</td><td>Where in Charm should the contract go (which Documents folder or category)?</td><td>A "Consent / Registration" category.</td></tr>
+ <tr><td>5</td><td>Texting service (small monthly cost)?</td><td>Yes.</td></tr>
+ <tr><td>6</td><td>Typed signature only; health history optional; drop the estimate step; auto-invite Charm bookings; approve the contract summary.</td><td>Yes to all, as in revision 1.</td></tr>
 </table></div>
 
-<h2 class="sec">How I'd build it, once you approve</h2>
-<p class="lead">Each piece goes on its own branch with a preview. Nothing is published until you say so.</p>
+<h2 class="sec">Build order, once you approve</h2>
 <div class="scroll"><table class="flow">
- <tr><th>Piece</th><th>What</th><th>Touches</th></tr>
- <tr><td>1</td><td>Sex (Female/Male) on "About you", saved to Charm's gender. A small, separate change that can ship first.</td><td>Front Door page, gateway, private system</td></tr>
- <tr><td>2</td><td>New Front Door screens (new patients), keeping today's saving, signing and Charm sync behind them</td><td>Front Door page</td></tr>
- <tr><td>3</td><td>Follow-up "same or changed?" screens</td><td>Front Door page</td></tr>
- <tr><td>4</td><td>Automatic 3-day and 1-day reminders; invitations for Charm-direct bookings</td><td>Private system</td></tr>
- <tr><td>5</td><td>Texts and the check-in QR code (if you approve texting)</td><td>Private system</td></tr>
- <tr><td>6</td><td>A counts-only completion report by booking source, so we can see where people stop (no names)</td><td>Private system</td></tr>
+ <tr><th>Piece</th><th>What</th><th>Status</th></tr>
+ <tr><td>1</td><td>Sex (Female/Male) saved to Charm gender</td><td><span class="ok">Live 2026-11-28</span></td></tr>
+ <tr><td>2</td><td>New Front Door screens: roomy About you, insurance app screenshot, smart visit questions, AI scribe consent</td><td>Next</td></tr>
+ <tr><td>3</td><td>Intake window in the Shagufta Desk + subjective into the note card</td><td>After 2</td></tr>
+ <tr><td>4</td><td>Contract to Charm through the extension (after mapping Charm's Documents screen in your Chrome)</td><td>After 3</td></tr>
+ <tr><td>5</td><td>Follow-up "same or changed?" screen</td><td></td></tr>
+ <tr><td>6</td><td>Automatic reminders and invitations for Charm bookings; texts and check-in QR if approved</td><td></td></tr>
 </table></div>
 
-<footer>Mockup only · fictional patient · wording is a draft for Dr. Farooqi's review · not linked from the site</footer>
+<footer>Mockup only · fictional patient · patient-facing and clinical wording is a draft for Dr. Farooqi's review · not linked from the site</footer>
 </main>
 
 <script>
-var ICON={cam:'<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',kb:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg>',wal:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12h2M3 10h18"/></svg>',card:'<svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6"/></svg>'};
+var ICON={cam:'<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',kb:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg>',wal:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12h2M3 10h18"/></svg>',app:'<svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10 6h4M10 18h4"/></svg>'};
 function phone(inner,theme){return '<div><div class="tag">'+(theme==='light'?'Light':'Dark')+'</div><div class="phone"><div class="scr '+theme+'">'+inner+'</div></div></div>';}
 function head(k,h,p,pct){return '<div class="bar"><span>Lexington Podiatry</span><small>Front Door</small></div><div class="hero"><div class="k">'+k+'</div><h4>'+h+'</h4>'+(p?'<p>'+p+'</p>':'')+(pct!=null?'<div class="prog"><i style="width:'+pct+'%"></i></div>':'')+'</div>';}
+function fl(label,val,cls,hint){return '<div class="fl"><label>'+label+(hint?' <span>'+hint+'</span>':'')+'</label><div class="big-in '+(cls||'')+'">'+val+'</div></div>';}
 var S=[
-{t:'1 · Welcome',w:'Opens with the appointment and a short checklist with a time estimate, so patients know it is small. Each step ticks green once it is done, and the step we can fill in from the booking says so.',h:
+{t:'1 · Welcome',w:'Opens with the appointment and a short checklist with time estimates, so patients know it is small. Each step ticks green once it is done.',h:
 head('Hi Alex','You’re booked.<br><em>Four quick steps.</em>','About 5 minutes. Your answers save as you go.')+
 '<div class="body"><div class="card appt"><div class="lbl">Your appointment</div><div class="when">Tue, Sept 15 · 10:00 AM</div><div class="where">353 Lexington Ave, Rm 1502 · 2 blocks from Grand Central</div><div style="margin-top:8px"><span class="lnk">Add to calendar</span> &nbsp; <span class="lnk">Directions</span></div></div>'+
-'<div class="card"><div class="row"><div class="num">1</div><div class="t">About you<small>Mostly filled in from your booking</small></div><div class="m">1 min</div></div><div class="row"><div class="num">2</div><div class="t">Insurance<small>Snap a photo of your card</small></div><div class="m">1 min</div></div><div class="row"><div class="num">3</div><div class="t">Reason for your visit</div><div class="m">1 min</div></div><div class="row"><div class="num">4</div><div class="t">Review &amp; sign</div><div class="m">2 min</div></div></div></div>'+
-'<div class="foot"><div class="btnp">Start</div><div class="fine">Questions? (212) 510-8665</div></div>'},
-{t:'2 · About you (now with Sex)',w:'Details from the booking are shown filled in for patients to check, not type again. New: Sex (Female/Male), pre-selected from the booking and saved to Charm. Only the address is new typing.',h:
-head('Step 1 of 4','About you',null,25)+
-'<div class="body"><div class="card"><div class="lbl">From your booking · tap to edit</div><div class="two"><div class="f"><label>First name</label><div class="inp pre">Alex</div></div><div class="f"><label>Last name</label><div class="inp pre">Morgan</div></div></div><div class="two"><div class="f"><label>Date of birth</label><div class="inp pre">04/12/1988</div></div><div class="f"><label>Mobile</label><div class="inp pre">(212) 555-0147</div></div></div><div class="f" style="margin:0"><label>Sex (as on your insurance)</label><div class="chips"><span class="chip on">Female</span><span class="chip">Male</span></div></div></div>'+
-'<div class="card"><div class="lbl">Home address</div><div class="f"><div class="inp">Start typing your address…</div></div><div class="fine" style="text-align:left;margin:0">We fill in city, state and ZIP for you.</div></div></div>'+
-'<div class="foot"><div class="btnp">Looks right · continue</div></div>'},
-{t:'3 · Insurance',w:'One clear choice. The card photo is the main path; your six in-network plans are one tap each. Coverage is checked in the background and never blocks the patient from finishing.',h:
-head('Step 2 of 4','Insurance',null,50)+
-'<div class="body"><div class="big on"><div class="ic">'+ICON.cam+'</div><div><b>Take a photo of my card</b><span>Front of the card is enough</span></div></div><div class="big"><div class="ic">'+ICON.kb+'</div><div><b>Type it in</b><span>Choose your plan, add member ID</span></div></div>'+
-'<div class="card" style="padding:12px 14px"><div class="lbl">In-network plans</div><div class="chips"><span class="chip">Medicare</span><span class="chip">Aetna</span><span class="chip">Anthem BCBS</span><span class="chip">Cigna</span><span class="chip">1199SEIU</span><span class="chip">TRICARE</span><span class="chip">Other</span></div></div>'+
+'<div class="card"><div class="row"><div class="num">1</div><div class="t">About you<small>Mostly filled in from your booking</small></div><div class="m">1 min</div></div><div class="row"><div class="num">2</div><div class="t">Insurance<small>Photo, or a screenshot from your app</small></div><div class="m">1 min</div></div><div class="row"><div class="num">3</div><div class="t">What brings you in<small>Tap your answers</small></div><div class="m">2 min</div></div><div class="row"><div class="num">4</div><div class="t">Review &amp; sign</div><div class="m">1 min</div></div></div></div>'+
+'<div class="foot"><button class="btnp" type="button">Start</button><div class="fine">Questions? (212) 510-8665</div></div>'},
+{t:'2a · About you (more room)',n:1,w:'One field per line, full width, with large text and tap areas. Details from the booking are filled in for the patient to check. Sex uses two big buttons, pre-selected from the booking.',h:
+head('Step 1 of 4 · part 1 of 2','About you',null,12)+
+'<div class="body"><div class="card">'+fl('First name','Alex','pre')+fl('Last name','Morgan','pre')+fl('Date of birth','April 12, 1988','pre')+
+'<div class="fl" style="margin:0"><label>Sex <span>as listed with your insurance</span></label><div class="seg2"><span class="on">Female</span><span>Male</span></div></div></div></div>'+
+'<div class="foot"><button class="btnp" type="button">Looks right · continue</button></div>'},
+{t:'2b · How to reach you',n:1,w:'Contact details get their own screen instead of sharing a cramped grid. The address box fills in city, state and ZIP as the patient types.',h:
+head('Step 1 of 4 · part 2 of 2','How to reach you',null,22)+
+'<div class="body"><div class="card">'+fl('Mobile','(212) 555-0147','pre')+fl('Email','alex.morgan@example.com','pre')+fl('Home address','Start typing your address…','ph')+fl('Emergency contact','Name and phone','ph','optional')+'</div></div>'+
+'<div class="foot"><button class="btnp" type="button">Continue</button></div>'},
+{t:'3a · Insurance, including insurance apps',n:1,w:'Many patients carry a digital card in their insurer\'s app. They take a screenshot and pick it from their photos. This already works in today\'s page (it accepts screenshots and reads the text). The redesign makes it a first-class choice.',h:
+head('Step 2 of 4','Insurance',null,35)+
+'<div class="body"><div class="big on"><div class="ic">'+ICON.app+'</div><div><b>Screenshot from my insurance app</b><span>Open your app’s digital ID card, take a screenshot, choose it here</span></div></div><div class="big"><div class="ic">'+ICON.cam+'</div><div><b>Take a photo of my card</b><span>Front of the card is enough</span></div></div><div class="big"><div class="ic">'+ICON.kb+'</div><div><b>Type it in</b><span>Medicare · Aetna · Anthem BCBS · Cigna · 1199SEIU · TRICARE · Other</span></div></div>'+
 '<div class="big"><div class="ic">'+ICON.wal+'</div><div><b>Pay myself</b><span>$120 first visit · procedures separate</span></div></div><div style="text-align:center"><span class="lnk">I’ll bring my card to the visit</span></div></div>'+
-'<div class="foot"><div class="btnp">Continue</div></div>'},
-{t:'4 · Reason for your visit',w:'Large tap targets with the reason from the booking pre-selected. The detailed questions (side, how long, what helps) are optional, as you decided on Nov 12.',h:
-head('Step 3 of 4','What brings you in?',null,75)+
-'<div class="body"><div class="card"><div class="chips"><span class="chip on">Heel pain</span><span class="chip">Ingrown toenail</span><span class="chip">Fungal toenail</span><span class="chip">Painful bunion</span><span class="chip">Hammertoe</span><span class="chip">Callus</span><span class="chip">Ankle sprain</span><span class="chip">Foot pain</span><span class="chip">Other</span></div></div>'+
-'<div class="card"><div class="lbl">Optional · helps Dr. Farooqi prepare</div><div class="f"><label>Which side?</label><div class="chips"><span class="chip">Left</span><span class="chip on">Right</span><span class="chip">Both</span></div></div><div class="f" style="margin:0"><label>How long has this been going on?</label><div class="chips"><span class="chip">Days</span><span class="chip on">Weeks</span><span class="chip">Months</span><span class="chip">Years</span></div></div></div></div>'+
-'<div class="foot"><div class="btnp">Continue</div></div>'},
-{t:'5 · Review & sign',w:'Five plain-language points replace pages of fine print. The full agreement stays word for word behind "Read full text", and the signed PDF is unchanged. Summary wording is a draft for your approval.',h:
-head('Step 4 of 4','Review &amp; sign',null,95)+
-'<div class="body"><div class="card"><ul class="pts"><li><span>We ask you to confirm the evening before. An unconfirmed time may be released.</span></li><li><span>Please cancel ahead if you can’t come (no-show policy).</span></li><li><span>We protect your health information (privacy notice).</span></li><li><span>You consent to evaluation and treatment by Dr. Farooqi and his staff.</span></li><li><span>We bill your insurance; you’re responsible for what it doesn’t cover.</span></li></ul><div style="margin-top:6px"><span class="lnk">Read full text</span></div></div>'+
-'<div class="card"><div class="check"><div class="box">✓</div><div>I have read and agree to the Patient Registration, Treatment Consent &amp; Financial Agreement.</div></div><div class="f" style="margin:12px 0 0"><label>Type your full name to sign</label><div class="inp sig">Alex Morgan</div></div></div></div>'+
-'<div class="foot"><div class="btnp">Sign &amp; finish</div></div>'},
-{t:'6 · You’re ready',w:'A clear finish line, with what to bring and how to get there. The medical history is offered here as an optional extra that saves time at check-in.',h:
+'<div class="foot"><button class="btnp" type="button">Choose screenshot</button></div>'},
+{t:'3b · We read your card',n:1,w:'After the screenshot, the patient sees what we read and confirms or corrects it, instead of retyping. The image is kept for staff either way. Coverage is checked in the background and never stops the patient from finishing.',h:
+head('Step 2 of 4','Is this right?',null,45)+
+'<div class="body"><div class="shot"><b>Aetna</b> · Digital ID card<br>Member: ALEX MORGAN<br>ID W123456789 · Group 0123456<br>Choice POS II</div>'+
+'<div class="card"><div class="lbl">We read</div><div class="kv"><span>Insurance</span><b>Aetna</b></div><div class="kv"><span>Plan</span><b>Choice POS II</b></div><div class="kv"><span>Member ID</span><b>W123456789</b></div><div class="kv"><span>Group</span><b>0123456</b></div></div>'+
+'<div class="good">In network with Lexington Podiatry.</div></div>'+
+'<div class="foot"><button class="btnp" type="button">Looks right · continue</button><div class="fine"><span class="lnk">Fix something</span></div></div>'},
+{t:'4 · What brings you in (see the live demo below)',n:1,w:'Answered questions fold into a short summary at the top, and the next relevant question slides in underneath. Try it in the interactive demo further down.',h:
+head('Step 3 of 4','What brings you in?',null,60)+
+'<div class="body"><div class="card" style="padding:6px 14px"><div class="done-row"><span>Concern</span><b>Heel pain</b></div><div class="done-row"><span>Side</span><b>Right</b></div><div class="done-row"><span>Where</span><b>Bottom of the heel</b></div><div class="done-row" style="border:0"><span>How long</span><b>1–3 months</b></div></div>'+
+'<div class="card qcard"><h5>When does it hurt most?</h5><div class="chips"><span class="chip on">First steps in the morning</span><span class="chip on">After sitting</span><span class="chip">End of the day</span><span class="chip">During exercise</span><span class="chip">At night</span></div><div style="margin-top:10px"><span class="lnk">Skip</span></div></div></div>'+
+'<div class="foot"><button class="btnp" type="button">Next</button></div>'},
+{t:'5a · AI note-taking (new consent)',n:1,w:'A separate, optional Yes/No just before signing, apart from consent to treatment, so "no" never blocks care. The Desk shows the answer before you start listening. The wording is a draft and depends on your answers to decision 1 (which product, its BAA, whether audio is kept).',h:
+head('Step 4 of 4 · part 1 of 2','AI note-taking',null,85)+
+'<div class="body"><div class="card"><div style="font-size:15px;line-height:1.55">Dr. Farooqi may use a secure AI assistant that listens during your visit to help write your medical note.</div><ul class="pts" style="margin-top:10px"><li><span>Dr. Farooqi reviews and signs every note himself.</span></li><li><span>It is used only to write your note and is protected like the rest of your record.</span></li><li><span>It’s your choice. Saying no doesn’t change your care, and you can change your mind at any time, even during the visit.</span></li></ul></div>'+
+'<div class="card"><div class="lbl">Is that okay with you?</div><div class="seg2"><span class="on">Yes, that’s fine</span><span>No, thanks</span></div></div></div>'+
+'<div class="foot"><button class="btnp" type="button">Continue</button></div>'},
+{t:'5b · Review & sign',n:1,w:'Five plain-language points replace pages of fine print. The full agreement stays word for word behind "Read full text", and the AI note-taking choice is listed so the patient sees what they are signing.',h:
+head('Step 4 of 4 · part 2 of 2','Review &amp; sign',null,95)+
+'<div class="body"><div class="card" style="padding:10px 14px"><ul class="pts"><li><span>Please confirm the evening before; an unconfirmed time may be released.</span></li><li><span>Please cancel ahead if you can’t come (no-show policy).</span></li><li><span>We protect your health information (privacy notice).</span></li><li><span>You consent to evaluation and treatment by Dr. Farooqi and his staff.</span></li><li><span>We bill your insurance; you’re responsible for what it doesn’t cover.</span></li></ul><div><span class="lnk">Read full text</span></div></div>'+
+'<div class="card" style="padding:10px 14px;font-size:13px;display:flex;justify-content:space-between"><span>AI note-taking</span><b>Yes · <span class="lnk">change</span></b></div>'+
+'<div class="card" style="padding:12px 14px"><div class="check"><div class="box">✓</div><div>I agree to the Patient Registration, Treatment Consent &amp; Financial Agreement.</div></div><div class="fl" style="margin:10px 0 0"><label>Type your full name to sign</label><div class="big-in sig" style="min-height:44px">Alex Morgan</div></div></div></div>'+
+'<div class="foot"><button class="btnp" type="button">Sign &amp; finish</button></div>'},
+{t:'6 · You’re ready',w:'A clear finish line, with what to bring and how to get there. Health history is offered as an optional extra.',h:
 head('All done','You’re ready, Alex.',null,100)+
 '<div class="body"><div class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><div class="card appt"><div class="lbl">See you</div><div class="when">Tue, Sept 15 · 10:00 AM</div><div class="where">353 Lexington Ave, Rm 1502</div></div>'+
-'<div class="card"><div class="lbl">Bring</div><ul class="pts"><li><span>Photo ID</span></li><li><span>Your insurance card</span></li></ul></div>'+
+'<div class="card"><div class="lbl">Bring</div><ul class="pts"><li><span>Photo ID</span></li><li><span>Your insurance card or app</span></li></ul></div>'+
 '<div class="card"><div class="lbl">Optional · 3 minutes</div><div style="font-size:13.5px;margin-bottom:8px">Add medications, allergies and history now to skip it at check-in.</div><div class="btng">Add health history</div></div></div>'+
 '<div class="foot"><div class="fine" style="margin:0">Need to change your time? (212) 510-8665</div></div>'}
 ];
 var F=[
-{t:'Follow-up · same or changed?',w:'One screen replaces today\'s review cards and padlocks. "Changed" opens only that part. If nothing changed, the patient picks the reason, signs and is done in under a minute.',h:
+{t:'Follow-up · same or changed?',w:'One screen replaces today\'s review cards and padlocks. "Changed" opens only that part.',h:
 head('Welcome back, Alex','Anything changed<br><em>since your last visit?</em>',null,40)+
 '<div class="body"><div class="card"><div class="row"><div class="t">Address &amp; phone<small>Brooklyn, NY · (212) 555-0147</small></div><div class="seg"><span class="on">Same</span><span>Changed</span></div></div><div class="row"><div class="t">Insurance<small>Aetna · ends 6789</small></div><div class="seg"><span>Same</span><span class="on">Changed</span></div></div><div class="row"><div class="t">Medications &amp; allergies</div><div class="seg"><span class="on">Same</span><span>Changed</span></div></div></div>'+
-'<div class="big on"><div class="ic">'+ICON.cam+'</div><div><b>Photo of your new card</b><span>Or type it in</span></div></div></div>'+
-'<div class="foot"><div class="btnp">Continue</div></div>'}
+'<div class="big on"><div class="ic">'+ICON.app+'</div><div><b>Screenshot or photo of your new card</b><span>Or type it in</span></div></div></div>'+
+'<div class="foot"><button class="btnp" type="button">Continue</button></div>'}
 ];
-function render(id,list){document.getElementById(id).innerHTML=list.map(function(s){return '<section class="screen"><h3>'+s.t+'</h3><p class="why">'+s.w+'</p><div class="pair">'+phone(s.h,'light')+phone(s.h,'dark')+'</div></section>';}).join('');}
+function render(id,list){document.getElementById(id).innerHTML=list.map(function(s){return '<section class="screen"><h3>'+s.t+(s.n?'<span class="new">Updated</span>':'')+'</h3><p class="why">'+s.w+'</p><div class="pair">'+phone(s.h,'light')+phone(s.h,'dark')+'</div></section>';}).join('');}
 render('screens',S);render('screens2',F);
-var mail='<div class="body" style="padding-top:18px"><div class="mail"><div class="mh"><div class="k">Before your visit</div><h5>You’re booked, Alex.</h5></div><div class="mb"><div style="font:500 16px var(--serif)">Tue, Sept 15 · 10:00 AM</div><div style="color:var(--s);font-size:12.5px;margin-bottom:12px">353 Lexington Ave, Rm 1502</div>Finish your Front Door in about 5 minutes, so you can walk straight in.<div class="btnp" style="margin-top:12px">Finish my Front Door</div></div></div><div class="stamp">Email · at booking</div></div>';
-var sms='<div class="bar"><span>Messages</span><small>Text</small></div><div class="sms"><div class="stamp">Today 9:41 AM</div><div class="bub">Lexington Podiatry: You’re booked for Tue 9/15 at 10:00 AM. Finish your Front Door in 5 min: <a>lexingtonpodiatry.nyc/fd/K7Q2</a></div><div class="stamp">Sat 6:00 PM · only if not finished</div><div class="bub">Lexington Podiatry: Your visit is Tuesday. Your Front Door still needs your signature: <a>lexingtonpodiatry.nyc/fd/K7Q2</a></div></div>';
+
+/* ===== Smart visit questions (DRAFT clinical content for Dr. Farooqi's review) =====
+ Each question: id, q (patient wording), o (options), m (multi-select), n (NLDOCAT letter), say (subjective phrase). */
+var SIDE={id:'side',q:'Which foot?',o:['Left','Right','Both'],n:'L'};
+var DUR={id:'duration',q:'How long has this been going on?',o:['Less than a week','1–4 weeks','1–3 months','3–12 months','More than a year'],n:'D'};
+var ONSET={id:'onset',q:'How did it start?',o:['Gradually','Suddenly','After an injury','After new shoes or activity','Not sure'],n:'O'};
+var COURSE={id:'course',q:'Since it started, is it…',o:['Getting worse','About the same','Getting better','Comes and goes'],n:'O'};
+var SEV={id:'severity',q:'How bad is it at its worst?',o:['Mild','Moderate','Severe'],n:'C'};
+var TOE={id:'toe',q:'Which toe?',o:['Big toe','2nd','3rd','4th','5th (little)','Several'],m:true,n:'L'};
+var MORE={id:'other',q:'Anything else Dr. Farooqi should know?',text:true,n:''};
+var QS={
+'Heel pain':[SIDE,{id:'loc',q:'Where on the heel?',o:['Bottom of the heel','Back of the heel','Inside of the heel','Outside of the heel','Into the arch'],m:true,n:'L'},DUR,ONSET,
+ {id:'char',q:'What does it feel like?',o:['Sharp or stabbing','Dull ache','Burning','Throbbing','Tingling or numb'],m:true,n:'C'},
+ {id:'when',q:'When does it hurt most?',o:['First steps in the morning','After sitting','End of the day','During exercise','At night'],m:true,n:'A'},
+ {id:'worse',q:'What makes it worse?',o:['Standing a long time','Walking or running','Barefoot or flat shoes','Stairs','Hard floors'],m:true,n:'A'},
+ {id:'better',q:'What makes it better?',o:['Rest','Ice','Supportive shoes','Stretching','Anti-inflammatory pills','Nothing helps'],m:true,n:'T'},
+ {id:'tried',q:'What have you tried?',o:['Stretching','Insoles or orthotics','New shoes','Anti-inflammatory pills','Night splint','Injection','Physical therapy','Nothing yet'],m:true,n:'T'},COURSE,SEV,MORE],
+'Ingrown toenail':[SIDE,TOE,{id:'edge',q:'Which edge of the nail?',o:['Inside edge (toward the other foot)','Outside edge','Both edges'],n:'L'},DUR,
+ {id:'looks',q:'What do you notice?',o:['Redness','Swelling','Pus or drainage','Bleeding','Extra tissue at the edge','Pain only'],m:true,n:'C'},
+ {id:'before',q:'Has this happened before?',o:['First time','It keeps coming back','I had a nail procedure before'],n:'O'},
+ {id:'worse',q:'What makes it worse?',o:['Shoes','Pressure or touch','Walking','Sports'],m:true,n:'A'},
+ {id:'tried',q:'What have you tried?',o:['Soaking','Cutting it myself','Nail salon','Antibiotic','Cotton or floss under the nail','Nothing yet'],m:true,n:'T'},COURSE,SEV,MORE],
+'Fungal toenail':[SIDE,TOE,DUR,
+ {id:'looks',q:'What do the nails look like?',o:['Thick','Yellow or brown','Crumbly','Lifting from the skin','White spots'],m:true,n:'C'},
+ {id:'symptoms',q:'Do they bother you?',o:['Painful in shoes','Hard to trim','Embarrassing','Smell','Not painful'],m:true,n:'C'},
+ {id:'tried',q:'What have you tried?',o:['Polish or cream from the pharmacy','Prescription topical','Prescription pills','Laser','Nothing yet'],m:true,n:'T'},COURSE,MORE],
+'Loose toenail':[SIDE,TOE,{id:'how',q:'What happened?',o:['Injury or stubbed','Something dropped on it','Running or sports','No injury','Not sure'],n:'O'},DUR,
+ {id:'looks',q:'What do you notice?',o:['Dark under the nail','Nail lifting','Nail partly off','Bleeding','Pain'],m:true,n:'C'},
+ {id:'tried',q:'What have you tried?',o:['Taped it','Trimmed it','Antibiotic','Nothing yet'],m:true,n:'T'},SEV,MORE],
+'Painful callus':[SIDE,{id:'loc',q:'Where is it?',o:['Ball of the foot','Heel','Side of the big toe','Tip of a toe','Top of a toe','Between toes'],m:true,n:'L'},DUR,
+ {id:'char',q:'What do you notice?',o:['Thick hard skin','Painful to walk on','Cracks','Bleeding','A hard core in the centre'],m:true,n:'C'},
+ {id:'worse',q:'What makes it worse?',o:['Walking','Certain shoes','Barefoot','Standing a long time'],m:true,n:'A'},
+ {id:'tried',q:'What have you tried?',o:['Filing it','Pads','Pedicure','Medicated (acid) pads','Nothing yet'],m:true,n:'T'},SEV,MORE],
+'Skin lesion':[SIDE,{id:'loc',q:'Where is it?',o:['Bottom of the foot','Top of the foot','Toe','Heel','Between toes'],m:true,n:'L'},DUR,
+ {id:'looks',q:'What does it look like?',o:['Rough bump','Tiny black dots','Spreading or more than one','Changing colour or size','Bleeds easily','Itchy or scaly'],m:true,n:'C'},
+ {id:'worse',q:'Is it painful?',o:['When squeezed','When walking','Not painful'],m:true,n:'A'},
+ {id:'tried',q:'What have you tried?',o:['Wart remover from the pharmacy','Freezing','Duct tape','Cream','Nothing yet'],m:true,n:'T'},COURSE,MORE],
+'Foot pain':[SIDE,{id:'loc',q:'Where does it hurt?',o:['Toes','Ball of the foot','Arch','Top of the foot','Outside of the foot','Heel','Ankle'],m:true,n:'L'},DUR,ONSET,
+ {id:'char',q:'What does it feel like?',o:['Sharp','Dull ache','Burning','Tingling or numb','Throbbing'],m:true,n:'C'},
+ {id:'worse',q:'What makes it worse?',o:['Walking','Standing','Certain shoes','Exercise','At rest or at night'],m:true,n:'A'},
+ {id:'better',q:'What makes it better?',o:['Rest','Ice','Supportive shoes','Anti-inflammatory pills','Nothing helps'],m:true,n:'T'},
+ {id:'tried',q:'What have you tried?',o:['Insoles or orthotics','New shoes','Anti-inflammatory pills','Brace','Physical therapy','Nothing yet'],m:true,n:'T'},COURSE,SEV,MORE],
+'Foot fracture / suspected fracture':[SIDE,{id:'loc',q:'Where?',o:['Toe','Top of the foot','Outside of the foot','Ankle','Heel'],m:true,n:'L'},
+ {id:'how',q:'How did it happen?',o:['Twisted or rolled it','Dropped something on it','Stubbed it','Fall','No injury I remember'],n:'O'},
+ {id:'when',q:'When did it happen?',o:['Today','1–3 days ago','About a week ago','Longer'],n:'D'},
+ {id:'walk',q:'Can you walk on it?',o:['Yes, normally','Yes, with pain','Barely','No'],n:'C'},
+ {id:'seen',q:'Has anything been done yet?',o:['X-ray','Seen in urgent care or ER','Boot or splint','Crutches','Nothing yet'],m:true,n:'T'},
+ {id:'looks',q:'What do you notice?',o:['Swelling','Bruising','Looks out of place','Numbness'],m:true,n:'C'},SEV,MORE],
+'Painful bunion':[SIDE,{id:'loc',q:'Which bump?',o:['Big toe joint','Little toe side (tailor’s bunion)'],m:true,n:'L'},DUR,
+ {id:'char',q:'What do you notice?',o:['Pain at the bump','Redness','Swelling','Stiff big toe','Numbness','Toes crossing'],m:true,n:'C'},
+ {id:'worse',q:'What makes it worse?',o:['Tight or narrow shoes','Heels','Walking','Exercise'],m:true,n:'A'},
+ {id:'better',q:'What makes it better?',o:['Wide shoes','Padding','Rest','Anti-inflammatory pills','Nothing helps'],m:true,n:'T'},
+ {id:'tried',q:'What have you tried?',o:['Wider shoes','Bunion pads','Toe spacers','Orthotics','Injection','Nothing yet'],m:true,n:'T'},COURSE,SEV,MORE],
+'Painful hammertoe':[SIDE,TOE,DUR,
+ {id:'char',q:'What do you notice?',o:['Corn on top of the toe','Pain in shoes','Toe is stiff','Toe rubs another toe','Toe is curling more'],m:true,n:'C'},
+ {id:'worse',q:'What makes it worse?',o:['Shoes','Walking','Exercise'],m:true,n:'A'},
+ {id:'tried',q:'What have you tried?',o:['Pads','Toe sleeves','Wider shoes','Trimming the corn','Nothing yet'],m:true,n:'T'},COURSE,SEV,MORE],
+'Underlapping / overlapping toe':[SIDE,TOE,DUR,
+ {id:'char',q:'What do you notice?',o:['Toe sits over its neighbour','Toe sits under its neighbour','Rubbing or corn','Pain in shoes','Nail problems from rubbing'],m:true,n:'C'},
+ {id:'tried',q:'What have you tried?',o:['Toe spacers','Taping','Wider shoes','Nothing yet'],m:true,n:'T'},COURSE,MORE],
+'Ankle sprain':[SIDE,{id:'how',q:'How did it happen?',o:['Rolled outward','Rolled inward','Twisted','Fall','Sports'],n:'O'},
+ {id:'when',q:'When did it happen?',o:['Today','1–3 days ago','About a week ago','Weeks ago','Happens over and over'],n:'D'},
+ {id:'char',q:'What do you notice?',o:['Swelling','Bruising','Ankle feels unstable','Popping or clicking','Numbness'],m:true,n:'C'},
+ {id:'walk',q:'Can you walk on it?',o:['Yes, normally','Yes, with pain','Barely','No'],n:'C'},
+ {id:'tried',q:'What have you done so far?',o:['Rest and ice','Brace or wrap','Crutches','X-ray','Seen in urgent care or ER','Nothing yet'],m:true,n:'T'},COURSE,SEV,MORE],
+'Leg cramping':[SIDE,{id:'loc',q:'Where do you cramp?',o:['Calf','Foot or arch','Toes','Thigh'],m:true,n:'L'},DUR,
+ {id:'when',q:'When does it happen?',o:['At night','While walking (eases with rest)','During exercise','At rest'],m:true,n:'A'},
+ {id:'char',q:'Anything else in your legs?',o:['Numbness or tingling','Cold feet','Swelling','Colour changes','Wounds that heal slowly'],m:true,n:'C'},
+ {id:'better',q:'What helps?',o:['Stretching','Walking it off','Rest','Water or electrolytes','Nothing helps'],m:true,n:'T'},COURSE,MORE],
+'Blister':[SIDE,{id:'loc',q:'Where is it?',o:['Heel','Toe','Ball of the foot','Arch','Side of the foot'],m:true,n:'L'},
+ {id:'when',q:'When did it appear?',o:['Today','1–3 days ago','About a week ago','Longer'],n:'D'},
+ {id:'how',q:'What caused it?',o:['New shoes','Long walk or run','Sports','Not sure'],n:'O'},
+ {id:'looks',q:'What does it look like now?',o:['Intact (still closed)','Popped','Red around it','Pus or drainage','Black or dark'],m:true,n:'C'},
+ {id:'tried',q:'What have you done?',o:['Covered it','Drained it','Antibiotic ointment','Nothing yet'],m:true,n:'T'},MORE],
+'Other':[{id:'desc',q:'Please describe your concern',text:true,n:'N'},SIDE,DUR,ONSET,
+ {id:'worse',q:'What makes it worse?',o:['Walking','Standing','Shoes','Exercise','At night'],m:true,n:'A'},
+ {id:'tried',q:'What have you tried?',o:['Rest','Ice','Medication','Insoles','Nothing yet'],m:true,n:'T'},COURSE,SEV]
+};
+// Subjective sentence builder: how each answer reads in the note (draft wording).
+function list(a){a=[].concat(a).map(function(x){return lc(x);});return a.length<2?a[0]:a.slice(0,-1).join(', ')+' and '+a[a.length-1];}
+function lc(s){return String(s).charAt(0).toLowerCase()+String(s).slice(1);}
+function subjective(c,A){
+ if(!c)return '';var p=[];var side=A.side?(A.side==='Both'?'bilateral ':lc(A.side)+' '):'';
+ var cc=c==='Other'?(A.desc||'a foot concern'):lc(c.replace(/^Painful /,'painful '));
+ p.push('Patient presents with '+side+cc+(A.toe?', '+list([].concat(A.toe).map(function(t){return /toe|Several/.test(t)?t.replace('Several','several toes'):t.replace(' (little)','')+' toe';})):'')+(A.edge?', '+lc(A.edge.replace(/ \(.*\)/,''))+' of the nail':'')+(A.loc?', '+lc(list(A.loc)):'')+'.');
+ if(A.duration)p.push('Duration: '+lc(A.duration)+'.');
+ if(A.when&&!Array.isArray(A.when))p.push('Began '+lc(A.when)+'.');
+ if(A.onset)p.push('Onset '+lc(A.onset)+'.');
+ if(A.how)p.push('Mechanism: '+lc(A.how)+'.');
+ if(A.before)p.push('History: '+lc(A.before)+'.');
+ if(A.char)p.push('Described as '+lc(list(A.char))+'.');
+ if(A.looks)p.push('Reports '+lc(list(A.looks))+'.');
+ if(A.symptoms)p.push('Symptoms: '+lc(list(A.symptoms))+'.');
+ if(A.walk)p.push('Weight-bearing: '+lc(A.walk)+'.');
+ if(A.when&&Array.isArray(A.when))p.push('Worst '+lc(list(A.when))+'.');
+ if(A.worse)p.push('Aggravated by '+lc(list(A.worse))+'.');
+ if(A.better)p.push('Relieved by '+lc(list(A.better))+'.');
+ if(A.tried)p.push('Prior treatment: '+lc(list(A.tried))+'.');
+ if(A.seen)p.push('Prior care: '+lc(list(A.seen))+'.');
+ if(A.course)p.push('Course: '+lc(A.course)+'.');
+ if(A.severity)p.push('Severity: '+lc(A.severity)+'.');
+ if(A.other)p.push('Patient adds: “'+A.other+'”');
+ return p.join(' ');
+}
+var NL=[['N','Nature (chief complaint)'],['L','Location'],['D','Duration'],['O','Onset / course'],['C','Character'],['A','Aggravating'],['T','Alleviating / treatment']];
+var V={c:'',A:{},i:0,pending:[],pick:false};
+function esc(s){return String(s).replace(/[&<>"]/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch];});}
+function vrender(glide){
+ var body=document.getElementById('vbody'),h='';
+ if(!V.c||V.pick)h+='<div class="card'+(glide?' qcard':'')+'" style="padding:10px 14px"><div class="lbl" style="margin-bottom:8px">Your main concern</div><div class="chips">'+Object.keys(QS).map(function(k){return '<button type="button" class="chip'+(V.c===k?' on':'')+'" data-c="'+esc(k)+'">'+esc(k)+'</button>';}).join('')+'</div></div>';
+ if(V.c&&!V.pick){var qs=QS[V.c],done=['<div class="done-row" data-change="1"><span>Main concern</span><b>'+esc(V.c)+' <span class="lnk" style="font-weight:400">change</span></b></div>'];
+  for(var j=0;j<V.i&&j<qs.length;j++){var q=qs[j],a=V.A[q.id];done.push('<div class="done-row" data-back="'+j+'"><span>'+esc(q.q.replace(/\?$/,''))+'</span><b>'+(a==null||a===''||(Array.isArray(a)&&!a.length)?'<span style="color:var(--s);font-weight:400">Skipped</span>':esc([].concat(a).join(', ')))+'</b></div>');}
+  if(done.length)h+='<div class="card" style="padding:4px 14px">'+done.join('')+'</div>';
+  var cur=qs[V.i];
+  if(cur){h+='<div class="card'+(glide?' qcard':'')+'" id="vcur"><div class="lbl">Question '+(V.i+1)+' of '+qs.length+' · optional</div><h5 style="font:500 17px/1.25 var(--serif);margin:0 0 10px">'+esc(cur.q)+'</h5>';
+   if(cur.text)h+='<textarea id="vtext" placeholder="Type here, or skip">'+esc(V.A[cur.id]||'')+'</textarea><div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="chip on" data-save="1">Save</button><button type="button" class="skip" data-skip="1">Skip</button></div>';
+   else{h+='<div class="chips">'+cur.o.map(function(o){var on=cur.m?V.pending.indexOf(o)>=0:V.A[cur.id]===o;return '<button type="button" class="chip'+(on?' on':'')+'" data-o="'+esc(o)+'">'+esc(o)+'</button>';}).join('')+'</div>';
+    h+='<div style="display:flex;gap:12px;align-items:center;margin-top:10px">'+(cur.m?'<button type="button" class="chip on" data-save="1">'+(V.pending.length?'Next':'None of these')+'</button>':'')+'<button type="button" class="skip" data-skip="1">Skip</button></div>'+(cur.m?'<div class="fine" style="text-align:left">Choose all that apply</div>':'');}
+   h+='</div>';}
+  else h+='<div class="good">All set. Dr. Farooqi will have this before your visit.</div>';
+ }
+ body.innerHTML=h;
+ var total=V.c?QS[V.c].length:1,frac=V.c?Math.min(V.i,total)/total:0;document.getElementById('vprog').style.width=(50+frac*25)+'%';
+ var nx=document.getElementById('vnext');nx.disabled=!V.c;nx.style.opacity=V.c?1:.5;nx.textContent=V.c&&V.i>=QS[V.c].length?'Continue to Review & sign':'Continue';
+ document.getElementById('vsubj').innerHTML=V.c?esc(subjective(V.c,V.A)):'<span style="color:var(--soft)">Choose a complaint on the phone.</span>';
+ var have={N:!!V.c};if(V.c)QS[V.c].forEach(function(q){var a=V.A[q.id];if(q.n&&a!=null&&a!==''&&!(Array.isArray(a)&&!a.length))have[q.n]=true;});
+ document.getElementById('vnldo').innerHTML=NL.map(function(x){return '<b>'+x[0]+'</b><span class="'+(have[x[0]]?'have':'')+'">'+(have[x[0]]?'✓ ':'· ')+x[1]+'</span>';}).join('');
+ if(glide){var cur2=document.getElementById('vcur');if(cur2)body.scrollTop=cur2.offsetTop-body.offsetTop-10;}
+}
+function advance(){V.i++;V.pending=[];var q=QS[V.c][V.i];if(q&&q.m&&Array.isArray(V.A[q.id]))V.pending=V.A[q.id].slice();vrender(true);}
+document.getElementById('vbody').addEventListener('click',function(e){
+ var b=e.target.closest('button,[data-back],[data-change]');if(!b)return;
+ if(b.dataset.change){V.pick=true;vrender(true);return;}
+ if(b.dataset.c!=null){if(V.c!==b.dataset.c){V.c=b.dataset.c;V.A={};V.i=0;V.pending=[];}V.pick=false;setTimeout(function(){vrender(true);},160);vrender(false);return;}
+ var q=QS[V.c]&&QS[V.c][V.i];
+ if(b.dataset.back!=null){V.i=+b.dataset.back;var qq=QS[V.c][V.i];V.pending=qq.m&&Array.isArray(V.A[qq.id])?V.A[qq.id].slice():[];vrender(true);return;}
+ if(!q)return;
+ if(b.dataset.o!=null){var o=b.dataset.o;if(q.m){var k=V.pending.indexOf(o);if(k>=0)V.pending.splice(k,1);else V.pending.push(o);V.A[q.id]=V.pending.slice();vrender(false);}else{V.A[q.id]=o;setTimeout(advance,180);vrender(false);}return;}
+ if(b.dataset.save){if(q.text)V.A[q.id]=document.getElementById('vtext').value.trim();else V.A[q.id]=V.pending.slice();advance();return;}
+ if(b.dataset.skip){delete V.A[q.id];advance();}
+});
+document.querySelectorAll('.themes button').forEach(function(b){b.onclick=function(){document.querySelectorAll('.themes button').forEach(function(x){x.classList.toggle('on',x===b);});var s=document.getElementById('vphone');s.classList.remove('light','dark');s.classList.add(b.dataset.th);};});
+vrender(false);
+document.getElementById('qsets').innerHTML=Object.keys(QS).map(function(k){return '<details class="qs"><summary>'+esc(k)+' · '+QS[k].length+' questions</summary><ol>'+QS[k].map(function(q){return '<li><b>'+esc(q.q)+'</b>'+(q.n?' ['+q.n+']':'')+(q.text?' (free text)':' '+esc(q.o.join(' · '))+(q.m?' (choose any)':''))+'</li>';}).join('')+'</ol></details>';}).join('');
+
+/* ===== Shagufta Desk intake window ===== */
+var DEMO={c:'Heel pain',A:{side:'Right',loc:['Bottom of the heel'],duration:'1–3 months',onset:'Gradually',char:['Sharp or stabbing'],when:['First steps in the morning','After sitting'],worse:['Standing a long time','Barefoot or flat shoes'],better:['Rest','Supportive shoes'],tried:['Stretching','New shoes'],course:'Getting worse',severity:'Moderate'}};
+function deskwin(look){return '<div><div class="tag">'+(look==='day'?'Desk · Day':'Desk · Night')+'</div><div class="deskbg '+look+'"><div class="deskwin"><div class="dtitle"><span>Intake · Alex Morgan</span><span>N · Tue 9/15 10:00</span></div><div class="dbody">'+
+ '<div class="g">✓ Front Door complete · signed Sat 9/12 8:41 PM</div>'+
+ '<div class="dl" style="margin-top:8px"><span>Patient</span><div>F · DOB 04/12/1988 · (212) 555-0147</div><span>Insurance</span><div>Aetna Choice POS II · W123456789 <span class="g">· active</span></div><span>Card</span><div>App screenshot on file</div><span>AI scribe</span><div class="g">Yes, consented</div><span>Meds / allergies</span><div>None · NKDA</div><span>History</span><div>No PMH · no surgeries</div></div>'+
+ '<div class="dsec"><div style="color:var(--dd)">Chief complaint</div><div>Right heel pain</div><div style="color:var(--dd);margin-top:6px">Subjective (from Front Door)</div><div>'+esc(subjective(DEMO.c,DEMO.A))+'</div></div>'+
+ '<div class="dsec"><div class="dl"><span>Contract</span><div>Signed PDF · <span class="a">not in Charm yet</span></div></div>'+
+ '<span class="dbtn">Open contract PDF</span><span class="dbtn p">Send contract to Charm</span><span class="dbtn p">Use in note</span></div>'+
+ '</div></div></div></div>';}
+document.getElementById('desk').innerHTML=deskwin('day')+deskwin('night');
+
+var mail='<div class="body" style="padding-top:18px"><div class="card" style="padding:0;overflow:hidden"><div style="background:var(--wal);color:var(--hero-ink);padding:16px"><div class="k" style="font:600 10px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)">Before your visit</div><div style="font:400 21px/1.15 var(--serif);margin-top:5px">You’re booked, Alex.</div></div><div style="padding:14px 16px;font-size:13.5px"><div style="font:500 16px var(--serif)">Tue, Sept 15 · 10:00 AM</div><div style="color:var(--s);font-size:12.5px;margin-bottom:12px">353 Lexington Ave, Rm 1502</div>Finish your Front Door in about 5 minutes, so you can walk straight in.<div class="btnp" style="margin-top:12px">Finish my Front Door</div></div></div><div class="fine">Email · at booking</div></div>';
+var sms='<div class="bar"><span>Messages</span><small>Text</small></div><div class="body"><div class="fine">Today 9:41 AM</div><div class="card" style="border-radius:18px 18px 18px 4px;font-size:13.5px">Lexington Podiatry: You’re booked for Tue 9/15 at 10:00 AM. Finish your Front Door in 5 min: <span class="lnk">lexingtonpodiatry.nyc/fd/K7Q2</span></div><div class="fine">Sat 6:00 PM · only if not finished</div><div class="card" style="border-radius:18px 18px 18px 4px;font-size:13.5px">Lexington Podiatry: Your visit is Tuesday. Your Front Door still needs your signature: <span class="lnk">lexingtonpodiatry.nyc/fd/K7Q2</span></div></div>';
 document.getElementById('outreach').innerHTML=phone(mail,'light')+phone(sms,'dark');
 var t=document.getElementById('t');t.onclick=function(){var r=document.documentElement,d=r.getAttribute('data-theme')==='dark'||(!r.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);r.setAttribute('data-theme',d?'light':'dark');};
 </script>
