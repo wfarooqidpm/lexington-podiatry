@@ -60,3 +60,15 @@ Rollback: remove the one redirect line at the top of `frontdoor.html`.
 ## Deploy order (owner approval needed)
 1. Gateway: clone live, confirm it matches `before/`, push, read back, deploy @40 → @41.
 2. Merge the website PR (publishes v2 and the redirect).
+
+## Deployment
+Deployed 2026-11-28 (owner approved in session, including the AI note-taking wording, the
+question sets and the contract summary):
+- Gateway: fresh clone of live matched `before/` (v0.27.1; bridge and manifest unchanged);
+  `clasp push`; read-back matched; public endpoint `AKfycbxSHMx…HpF` @40 → @41
+  ("Front Door v2 screens · v0.28.0"). Rollback: redeploy @40 and push `before/`.
+- Live checks: `health` reports v0.28.0 and `frontDoorScreens: true`; `booking-config` OK;
+  new-patient slots load; an invalid link returns the usual error.
+- Website: this PR merged after the gateway.
+- No patient lookup, booking, email or Charm write was run. Not yet seen: a real patient
+  completing v2 (the next new-patient booking).
