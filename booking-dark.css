@@ -307,9 +307,6 @@ html[data-theme="dark"] .booking-slot-modes{background:#1B140F;border-color:rgba
 html[data-theme="dark"] body .booking-window .booking-slot-modes button{color:#DDC488}
 html[data-theme="dark"] body .booking-window .booking-slot-modes button[aria-pressed="true"]{background:#C69753;color:#1B140F}
 html[data-theme="dark"] .sex-group legend{color:#CBBBA8}
-html[data-theme="dark"] body .booking-window .sex-option span{background:#1B140F;border-color:rgba(250,247,240,.2);color:#F6EFE4}
-html[data-theme="dark"] body .booking-window .sex-option input:checked+span{background:#3B2E1C;border-color:#C69753;box-shadow:0 0 0 1px #C69753;color:#F5D78E}
-html[data-theme="dark"] body .booking-window .sex-option input:focus-visible+span{outline-color:#C69753}
 html[data-theme="dark"] .match-message{color:#F0A486}
 html[data-theme="dark"] body .booking-window .match-card{box-shadow:0 16px 32px -20px rgba(0,0,0,.85)}
 html[data-theme="dark"] body .booking-window .match-card.match-linked{background:#1B2B26;border-color:#3F7A6A}
@@ -321,3 +318,18 @@ html[data-theme="dark"] .match-new h2{color:#F5D78E}
 html[data-theme="dark"] .match-icon svg{stroke:#1B140F}
 html[data-theme="dark"] .match-card p,html[data-theme="dark"] .match-edit{color:#CBBBA8}
 html[data-theme="dark"] body .booking-calendar-stage .booking-calendar-art{filter:brightness(.95) drop-shadow(0 10px 18px rgba(0,0,0,.5))}
+/* Sex radios and phone picker (2026-11-28) */
+html[data-theme="dark"] body .booking-window .booking-section .sex-option{color:#F6EFE4}
+html[data-theme="dark"] body .booking-window .booking-section .sex-option input{background:#1B140F;border-color:rgba(250,247,240,.45)}
+html[data-theme="dark"] body .booking-window .booking-section .sex-option input::before{background:#DDC488}
+html[data-theme="dark"] body .booking-window .booking-section .sex-option input:checked{border-color:#DDC488}
+html[data-theme="dark"] body .booking-window .booking-section .sex-option input:focus-visible{outline-color:#C69753}
+html[data-theme="dark"] .sex-note{color:#CBBBA8}
+html[data-theme="dark"] body .booking-window .iti__selected-country-primary{color:#F6EFE4}
+html[data-theme="dark"] .iti{--iti-country-selector-bg:#2A2018;--iti-border-color:rgba(250,247,240,.18);--iti-hover-color:rgba(250,247,240,.08);--iti-icon-color:#CBBBA8}
+html[data-theme="dark"] :is(.iti__dropdown-content,.iti__country-list,.iti--container .iti__dropdown-content){background:#2A2018 !important;color:#F6EFE4;border-color:rgba(250,247,240,.18)}
+html[data-theme="dark"] .iti__country-name{color:#F6EFE4}
+html[data-theme="dark"] .iti__search-input{background:#1B140F;color:#F6EFE4}
+html[data-theme="dark"] .iti__country.iti__highlight{background:#3B2E1C}
+html[data-theme="dark"] .iti__dial-code{color:#CBBBA8}
+@media(max-width:640px){html[data-theme="dark"] body{background:#1B140F}html[data-theme="dark"] body .booking-window{border:0;box-shadow:none}}
