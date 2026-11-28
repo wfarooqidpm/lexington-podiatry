@@ -540,6 +540,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <div class="field"><label for="firstName">First name <span class="req">*</span></label><input id="firstName" data-lpignore="true" data-1p-ignore="true" type="text" autocomplete="off"></div>
         <div class="field"><label for="lastName">Last name <span class="req">*</span></label><input id="lastName" data-lpignore="true" data-1p-ignore="true" type="text" autocomplete="off"></div>
         <div class="field"><label for="dob">Date of birth <span class="req">*</span></label><input id="dob" data-lpignore="true" data-1p-ignore="true" type="date" autocomplete="off"></div>
+        <div class="field"><label for="sex">Sex, as listed with your insurance <span class="req">*</span></label><select id="sex" data-lpignore="true" data-1p-ignore="true" autocomplete="off"><option value="">Select</option><option value="Female">Female</option><option value="Male">Male</option></select></div>
         <div class="field"><label for="phone">Mobile / best phone <span class="req">*</span></label><input id="phone" data-lpignore="true" data-1p-ignore="true" type="tel" autocomplete="off"></div>
         <div class="field"><label for="email">Email <span class="req">*</span></label><input id="email" data-lpignore="true" data-1p-ignore="true" type="email" autocomplete="off"></div>
       </div>
@@ -1047,7 +1048,7 @@ function demoFrontDoorResponse_(){
   return {
     success:true,
     capabilities:{selfPayCashPrice:true,followUpReview:true},
-    booking:{source:'WEBSITE',patientType:'NEW',appointmentDisplay:'Tuesday, September 15 at 10:00 AM',visitReason:'',firstName:'Alex',lastName:'Morgan',dob:'1988-04-12',phone:'+1 (212) 555-0147',email:'alex.morgan@example.com',insuranceCarrier:''},
+    booking:{source:'WEBSITE',patientType:'NEW',appointmentDisplay:'Tuesday, September 15 at 10:00 AM',visitReason:'',firstName:'Alex',lastName:'Morgan',dob:'1988-04-12',sex:'Female',phone:'+1 (212) 555-0147',email:'alex.morgan@example.com',insuranceCarrier:''},
     intake:{completed:false,currentStep:1,data:demoData},
     agreement:{version:'Demo',sections:[{title:'Demo patient agreement',paragraphs:['This preview uses a shortened sample agreement. Nothing entered here is saved or sent to the office.']}]},
     eligibility:activeDemo?{success:true,status:'ACTIVE',payerDisplay:'Aetna',planName:'Aetna Choice POS II',groupNumber:'012345',checkedAt:new Date().toISOString(),benefits:{copay:30,coinsurance:10,deductibleRemaining:450}}:{status:'NOT REQUESTED'},
@@ -1228,6 +1229,7 @@ function setVerifiedDemographicsLocked_(locked){
     'firstName',
     'lastName',
     'dob',
+    'sex',
     'phone',
     'email'
   ].forEach(function(id){
@@ -2125,7 +2127,7 @@ function hydrate(){
 
   setValue('firstName',d.firstName||b.firstName);
   setValue('lastName',d.lastName||b.lastName);
-  setValue('dob',d.dob||b.dob);
+  setValue('dob',d.dob||b.dob);   setValue('sex',fdSex_(d.sex)||fdSex_(b.sex));
   setValue('phone',d.phone||b.phone);
   setValue('email',d.email||b.email);
 
@@ -2176,6 +2178,8 @@ function hydrate(){
   updateConditionalFields();renderFinancialEligibility();renderConfirmSummary();renderFinalFinancialSnapshot_();renderTelemedicineWarning_();renderAgreement();renderSignatureDate();renderPharmacySelection();renderStatusSidebar();
 }
 
+// Owner decision 2026-11-28: Female/Male only, matching the booking page and Charm gender.
+function fdSex_(v){var s=String(v==null?'':v).trim().toLowerCase();return s==='female'||s==='f'?'Female':s==='male'||s==='m'?'Male':'';}
 function setValue(id,v){if($(id)&&v!=null)$(id).value=String(v)}
 function setCheck(id,v){if($(id))$(id).checked=!!v}
 function setRadio(name,value){
@@ -2239,7 +2243,7 @@ function renderConfirmSummary(){
 
 function collect(){
   return {
-    firstName:clean($('firstName').value),lastName:clean($('lastName').value),dob:clean($('dob').value),
+    firstName:clean($('firstName').value),lastName:clean($('lastName').value),dob:clean($('dob').value),sex:fdSex_($('sex').value),
     phone:clean($('phone').value),email:clean($('email').value),
     address1:clean($('address1').value),address2:clean($('address2').value),city:clean($('city').value),
     state:clean($('state').value),zip:clean($('zip').value),
@@ -2703,7 +2707,7 @@ function fd230Save(section,submit){
  var snapshot=collect();snapshot.addressConfirmed=!!FD.data.addressConfirmed||!!(submit&&(section==='personal'||section==='contract'));var signing=section==='contract'&&submit,sequence=(FD230.serial[section]||0)+1;FD230.serial[section]=sequence;
  var editsAtRequest=Object.assign({},FD230.edits);
  var button=$(signing?'sectionSignBtn':'sectionSubmit-'+section),note=$('sectionNote-'+section);
- if(submit&&section==='personal'){var missing=['firstName','lastName','dob','phone','email','address1','city','state','zip'].filter(function(k){return !String(snapshot[k]||'').trim();});if(missing.length){note.textContent='Please complete the highlighted personal details, then Save & continue.';missing.forEach(function(k){$(k).setAttribute('aria-invalid','true')});$(missing[0]).focus();return;}['firstName','lastName','dob','phone','email','address1','city','state','zip'].forEach(function(k){$(k).removeAttribute('aria-invalid')});}
+ if(submit&&section==='personal'){var missing=['firstName','lastName','dob','sex','phone','email','address1','city','state','zip'].filter(function(k){return !String(snapshot[k]||'').trim();});if(missing.length){note.textContent='Please complete the highlighted personal details, then Save & continue.';missing.forEach(function(k){$(k).setAttribute('aria-invalid','true')});$(missing[0]).focus();return;}['firstName','lastName','dob','sex','phone','email','address1','city','state','zip'].forEach(function(k){$(k).removeAttribute('aria-invalid')});}
  if(signing){try{if(!FD.agreement||!Array.isArray(FD.agreement.sections)||!FD.agreement.sections.length)throw new Error('Please reload so the contract text is available before signing.');['confirmationPolicyAccepted','noShowPolicyAccepted','privacyAcknowledged','treatmentConsent','financialPolicyAcknowledged','agreementAccepted'].forEach(function(k){if(!snapshot[k])throw new Error('Please review the contract acknowledgements before signing.');});if(!snapshot.signatureName)throw new Error('Please type your name to sign.');if(frontDoorIsVirtual_()&&!snapshot.telemedicineConsent)throw new Error('Please accept telemedicine consent for your video visit.');}catch(e){note.textContent=e.message;return;}}
  var buttonLabel=button&&button.textContent;
  if(submit){FD230.submitting[section]=true;button.disabled=true;button.textContent=signing?'Signing…':'Saving…';button.setAttribute('aria-busy','true');}note.textContent=signing?'Saving your signed contract…':'Saving…';
@@ -3248,7 +3252,7 @@ function fd358Snapshot_(section,res){
  if(section==='personal'){
   var dem=chart.demographics;
   if(!dem||!Object.keys(dem).some(function(k){return !!dem[k];}))throw new Error('Charm details could not be refreshed. Your entries are unchanged.');
-  ['firstName','lastName','dob','phone','email','address1','address2','city','state','zip'].forEach(function(k){if(dem[k]!=null&&String(dem[k]).trim())out[k]=dem[k];});
+  ['firstName','lastName','dob','sex','phone','email','address1','address2','city','state','zip'].forEach(function(k){if(dem[k]!=null&&String(dem[k]).trim())out[k]=dem[k];});
   if(dem.address1&&dem.city&&dem.state&&dem.zip)out.address2=dem.address2||'';
   return {fields:out,source:'Charm'};
  }
