@@ -161,17 +161,21 @@ body .booking-window .mode-card.selected{border-color:var(--choice-accent);box-s
 body .booking-window .booking-slot-modes button{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:6px 14px 6px 11px;border-radius:999px;color:#80591F;font:600 14px var(--sans)}
 .booking-slot-modes svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 body .booking-window .booking-slot-modes button[aria-pressed="true"]{background:#80591F;color:#fff;box-shadow:0 3px 8px -3px rgba(54,38,24,.5)}
-/* Sex (for insurance): two large, clearly labelled choices. */
+/* Sex (for insurance): two plain radio buttons, plus a welcoming note. */
 .sex-group{border:0;padding:0;margin:0;min-width:0}
-.sex-group legend{font:600 12px var(--sans);letter-spacing:.6px;text-transform:uppercase;color:var(--ink-soft);margin-bottom:5px;padding:0}
+.sex-group legend{font:600 12px var(--sans);letter-spacing:.6px;text-transform:uppercase;color:var(--ink-soft);margin-bottom:8px;padding:0}
 .field-hint{font-weight:400;text-transform:none;letter-spacing:0}
-.sex-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.sex-option{position:relative;display:block;cursor:pointer}
-.sex-option input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
-body .booking-window .booking-section .sex-option{text-transform:none;letter-spacing:0;font-weight:400;margin:0}
-body .booking-window .sex-option span{display:flex;align-items:center;justify-content:center;min-height:46px;border:1px solid rgba(54,38,24,.2);border-radius:10px;background:#FBF8F2;font-size:15px;color:var(--ink)}
-body .booking-window .sex-option input:checked+span{background:#F3E7D8;border-color:#80591F;box-shadow:0 0 0 1px #80591F;color:#634416;font-weight:600}
-body .booking-window .sex-option input:focus-visible+span{outline:2px solid #80591F;outline-offset:2px}
+.sex-options{display:flex;flex-wrap:wrap;gap:6px 26px;min-height:46px;align-items:center}
+body .booking-window .booking-section .sex-option{display:inline-flex;align-items:center;gap:10px;margin:0;padding:6px 0;text-transform:none;letter-spacing:0;font:400 16px var(--sans);color:var(--ink);cursor:pointer}
+body .booking-window .booking-section .sex-option input{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;min-height:0;margin:0;padding:0;border:1.5px solid rgba(54,38,24,.45);border-radius:50%;background:#fff;display:grid;place-content:center;cursor:pointer}
+body .booking-window .booking-section .sex-option input::before{content:'';width:12px;height:12px;border-radius:50%;background:#80591F;transform:scale(0);transition:transform .12s ease}
+body .booking-window .booking-section .sex-option input:checked{border-color:#80591F}
+body .booking-window .booking-section .sex-option input:checked::before{transform:scale(1)}
+body .booking-window .booking-section .sex-option input:focus-visible{outline:2px solid #80591F;outline-offset:3px;box-shadow:none}
+.sex-note{margin:8px 0 0;font-size:13px;line-height:1.55;color:var(--ink-soft)}
+/* Phone: the +1 country picker sits inside the field. */
+body .booking-window .iti{display:block;width:100%}
+body .booking-window .iti__selected-country{border-radius:10px 0 0 10px}
 .match-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:22px}
 .match-message{margin:0;font-size:14px;color:#8A3A1E}.match-message:empty{display:none}
 /* Record-check result */
@@ -198,7 +202,24 @@ body .booking-window .match-card.match-new{background:#FBF2E2;border-color:#E2C8
 @keyframes lp-twinkle{0%,100%{transform:scale(.55) rotate(0);opacity:.35}50%{transform:scale(1.15) rotate(20deg);opacity:1}}
 @media (prefers-reduced-motion:reduce){.twinkle{animation:none;opacity:.85}}
 @media(max-width:640px){
- body .booking-window{width:calc(100% - 20px)}
+ /* Phones: drop the outer frame so cards use the full width, one field per row, more air. */
+ body{background:#F6F0E5}
+ body .booking-window{width:100%;margin:0;border:0;border-radius:0;box-shadow:none}
+ body .booking-window .booking-hero{padding:22px 0 24px}
+ body .booking-window .booking-main{padding:16px 0 28px}
+ body .booking-window .booking-main>.wrap{padding-left:12px;padding-right:12px}
+ body .booking-window :is(.booking-path,.booking-finish){margin-bottom:14px;border-radius:16px}
+ body .booking-window .booking-section .form-row{grid-template-columns:1fr;gap:0}
+ body .booking-window .booking-section .form-group{margin-bottom:18px}
+ body .booking-window .booking-section .form-group label{margin-bottom:7px}
+ body .booking-window .booking-section input{min-height:50px;font-size:16px}
+ body .booking-window .booking-subnote{margin:-6px 0 22px;line-height:1.6}
+ body .booking-window .booking-label,body .booking-window .booking-section h2{margin-bottom:14px}
+ body .booking-window #btnFindRecord{width:100%}
+ body .booking-window .match-actions{margin-top:8px}
+ body .booking-window .booking-finish{flex-direction:column;align-items:stretch;gap:14px}
+ body .booking-window .booking-finish .btn{width:100%}
+ .practice-details{margin:20px 12px 24px}
  body .booking-window :is(#visitModeQuestion,.booking-section){padding:20px 18px 22px;border-radius:16px}
  body .booking-window .match-card{grid-template-columns:auto minmax(0,1fr);padding:16px}
  .match-edit{grid-column:2;justify-self:start;padding:0}
