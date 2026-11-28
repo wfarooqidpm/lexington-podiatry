@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Front Door Redesign</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Page chrome (the proposal document itself) */
+:root{--page:#EDE4D3;--doc:#FAF7F0;--ink:#261E17;--soft:#635649;--line:rgba(54,38,24,.14);--brass:#80591F;--walnut:#2B2118;--gold:#DDC488;--card:#fff;
+ --serif:"Jost","Futura","Century Gothic",-apple-system,"Helvetica Neue",Arial,sans-serif;--sans:"Inter",-apple-system,"Helvetica Neue",Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#120D0A;--doc:#1B140F;--ink:#F6EFE4;--soft:#CBBBA8;--line:rgba(250,247,240,.14);--brass:#DDC488;--card:#2A2018}}
+:root[data-theme="dark"]{--page:#120D0A;--doc:#1B140F;--ink:#F6EFE4;--soft:#CBBBA8;--line:rgba(250,247,240,.14);--brass:#DDC488;--card:#2A2018}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.6 var(--sans)}
+.top{background:var(--walnut);color:#FAF7F0;padding:28px 16px 30px}
+.top .in,.wrap{max-width:1180px;margin:0 auto}
+.top .eyebrow{font:600 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.top h1{font:400 clamp(30px,5vw,44px)/1.1 var(--serif);margin:8px 0 10px;letter-spacing:-.02em}
+.top h1 em{font-style:normal;color:var(--gold)}
+.top p{margin:0;max-width:760px;color:#E5D9C6}
+.toggle{float:right;border:1px solid rgba(250,247,240,.3);background:transparent;color:#FAF7F0;border-radius:999px;padding:6px 14px;font:500 13px var(--sans);cursor:pointer}
+.wrap{padding:0 16px}
+h2.sec{font:400 30px/1.15 var(--serif);margin:48px 0 6px;letter-spacing:-.015em}
+p.lead{margin:0 0 20px;color:var(--soft);max-width:780px}
+.compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:24px 0 8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.stat b{display:block;font:500 28px/1.1 var(--serif);margin-bottom:4px}
+.stat span{color:var(--soft);font-size:14px}
+.stat.now b{color:#A8483A}.stat.new b{color:#2E7A55}
+:root[data-theme="dark"] .stat.now b{color:#E59A8A}:root[data-theme="dark"] .stat.new b{color:#8ED0AA}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .stat.now b{color:#E59A8A}:root:not([data-theme="light"]) .stat.new b{color:#8ED0AA}}
+.screen{margin:34px 0 10px}
+.screen h3{font:500 21px/1.25 var(--serif);margin:0 0 4px}
+.screen .why{color:var(--soft);margin:0 0 16px;max-width:820px;font-size:15px}
+.pair{display:flex;flex-wrap:wrap;gap:24px}
+.tag{font:600 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--soft);margin:0 0 8px}
+.note{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--brass);border-radius:12px;padding:14px 18px;margin:18px 0;font-size:15px}
+table.flow{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;font-size:14.5px}
+table.flow th,table.flow td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+table.flow th{font:600 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.scroll{overflow-x:auto;border-radius:14px;border:1px solid var(--line)}
+.ok{color:#2E7A55;font-weight:600}.no{color:#A8483A;font-weight:600}
+:root[data-theme="dark"] .ok{color:#8ED0AA}:root[data-theme="dark"] .no{color:#E59A8A}
+footer{margin:60px 0 40px;color:var(--soft);font-size:13px}
+
+/* ===== Phone mockups: fixed light / dark tokens, matching today's booking page ===== */
+.phone{width:340px;max-width:100%;border-radius:34px;padding:10px;background:#0d0a08;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+.scr{border-radius:26px;overflow:hidden;height:720px;display:flex;flex-direction:column;font:15px/1.5 var(--sans)}
+.light{--oat:#EDE4D3;--wal:#2B2118;--hero-ink:#FAF7F0;--gold:#DDC488;--c:#fff;--c2:#F3E7D8;--i:#261E17;--s:#635649;--ln:rgba(54,38,24,.12);--in:#FBF8F2;--inb:rgba(54,38,24,.2);--btn:#80591F;--btnt:#FAF7F0;--ok:#2E7A55;--okbg:#E5F1EA;--acc:#80591F;--sh:0 1px 2px rgba(54,38,24,.05),0 14px 30px -22px rgba(54,38,24,.45)}
+.dark{--oat:#120D0A;--wal:#2B2118;--hero-ink:#FAF7F0;--gold:#DDC488;--c:#2A2018;--c2:#3A2B1E;--i:#F6EFE4;--s:#CBBBA8;--ln:rgba(250,247,240,.1);--in:#1B140F;--inb:rgba(250,247,240,.2);--btn:#DDC488;--btnt:#2B2118;--ok:#8ED0AA;--okbg:#1F3328;--acc:#DDC488;--sh:inset 0 1px 0 rgba(255,255,255,.04),0 16px 32px -20px rgba(0,0,0,.85)}
+.scr{background:var(--oat);color:var(--i)}
+.bar{background:var(--wal);color:var(--hero-ink);padding:12px 18px 10px;display:flex;justify-content:space-between;align-items:center;font:500 11px var(--sans);letter-spacing:.14em;text-transform:uppercase}
+.bar small{color:var(--gold);letter-spacing:.08em}
+.hero{background:var(--wal);color:var(--hero-ink);padding:6px 18px 20px}
+.hero .k{font:600 10.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.hero h4{font:400 26px/1.12 var(--serif);margin:6px 0 4px;letter-spacing:-.02em}
+.hero h4 em{font-style:normal;color:var(--gold)}
+.hero p{margin:0;color:#D9CCB8;font-size:13.5px}
+.prog{height:5px;background:rgba(250,247,240,.15);border-radius:5px;margin-top:14px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--gold);border-radius:5px}
+.body{padding:14px 14px 0;flex:1;overflow:hidden;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--c);border:1px solid var(--ln);border-radius:16px;padding:14px 15px;box-shadow:var(--sh)}
+.appt{background:var(--c2);border:0;box-shadow:none}
+.appt .when{font:500 18px/1.2 var(--serif)}
+.appt .where{font-size:12.5px;color:var(--s)}
+.lbl{font:600 10.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--s);margin-bottom:6px}
+.row{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--ln)}
+.row:first-of-type{border-top:0}
+.num{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;font:600 12px var(--sans);border:1.5px solid var(--inb);color:var(--s)}
+.num.done{background:var(--ok);border-color:var(--ok);color:var(--c)}
+.row .t{flex:1;font-weight:500;font-size:14px;line-height:1.3}
+.row .t small{display:block;font-weight:400;color:var(--s);font-size:12px}
+.row .m{font-size:12px;color:var(--s)}
+.btnp{display:block;text-align:center;background:var(--btn);color:var(--btnt);border-radius:12px;padding:13px;font:600 15px var(--sans);margin:2px 0}
+.btng{display:block;text-align:center;border:1.5px solid var(--inb);color:var(--i);border-radius:12px;padding:11px;font:500 14px var(--sans)}
+.foot{padding:12px 14px 16px;background:var(--oat)}
+.fine{font-size:12px;color:var(--s);text-align:center;margin-top:8px}
+.f{margin-bottom:9px}
+.f label{display:block;font-size:12px;color:var(--s);margin-bottom:3px}
+.inp{background:var(--in);border:1px solid var(--inb);border-radius:10px;padding:9px 11px;font-size:14px;min-height:40px}
+.inp.pre{border-color:transparent;background:var(--c2)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1.5px solid var(--inb);border-radius:999px;padding:6px 12px;font-size:13px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:var(--btnt)}
+.big{display:flex;gap:12px;align-items:center;padding:13px 14px;border:1.5px solid var(--inb);border-radius:14px;background:var(--c)}
+.big.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.big .ic{width:36px;height:36px;border-radius:10px;background:var(--c2);display:grid;place-items:center;flex:none}
+.big .ic svg{width:20px;height:20px;stroke:var(--acc);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.big b{display:block;font-weight:600;font-size:14px}
+.big span{font-size:12px;color:var(--s)}
+.good{background:var(--okbg);color:var(--ok);border-radius:12px;padding:10px 12px;font-size:13px;font-weight:500}
+.pts{margin:0;padding:0;list-style:none}
+.pts li{padding:5px 0;line-height:1.4;border-top:1px solid var(--ln);font-size:13px;display:flex;gap:9px}
+.pts li:first-child{border-top:0}
+.pts li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc);margin-top:7px;flex:none}
+.pts a,.lnk{color:var(--acc);text-decoration:underline;font-size:12px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:13px}
+.box{width:20px;height:20px;border-radius:6px;background:var(--acc);flex:none;display:grid;place-items:center;color:var(--btnt);font-size:13px;font-weight:700}
+.sig{font:italic 400 22px/1 "Jost",serif;padding:12px 11px}
+.tick{width:64px;height:64px;border-radius:50%;background:var(--okbg);display:grid;place-items:center;margin:4px auto 0}
+.tick svg{width:32px;height:32px;stroke:var(--ok);fill:none;stroke-width:2.4}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--inb);border-radius:10px;overflow:hidden;font-size:12.5px;text-align:center;min-width:130px}
+.seg span{padding:6px 4px}.seg .on{background:var(--acc);color:var(--btnt);font-weight:600}
+/* email + sms */
+.mail{background:var(--c);border-radius:16px;overflow:hidden;border:1px solid var(--ln)}
+.mail .mh{background:var(--wal);color:var(--hero-ink);padding:16px}
+.mail .mh .k{font:600 10px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.mail .mh h5{font:400 21px/1.15 var(--serif);margin:5px 0 0}
+.mail .mb{padding:14px 16px;font-size:13.5px}
+.sms{display:flex;flex-direction:column;gap:8px;padding:14px}
+.bub{background:var(--c);border:1px solid var(--ln);border-radius:18px 18px 18px 4px;padding:10px 13px;font-size:13.5px;max-width:88%}
+.bub a{color:var(--acc)}
+.stamp{font-size:11px;color:var(--s);text-align:center}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+ <button class="toggle" id="t" type="button">Switch page theme</button>
+ <div class="eyebrow">Proposal for Dr. Farooqi · draft, not live</div>
+ <h1>Front Door, redesigned.<br><em>Five minutes on a phone.</em></h1>
+ <p>Each screen is shown twice: light mode on the left, dark mode on the right. The patient is fictional (Alex Morgan). Nothing here is connected to the real system, and all patient-facing wording is a draft for your review.</p>
+</div></header>
+
+<main class="wrap">
+
+<h2 class="sec">What changes, in numbers</h2>
+<p class="lead">Measured on today's live page in its demo mode, on a phone-sized screen.</p>
+<div class="compare">
+ <div class="stat now"><b>1.4 screens</b><span>of scrolling on a phone before the first box to fill in. Proposed: the first tap is on the first screen.</span></div>
+ <div class="stat now"><b>116 fields</b><span>loaded on one long page, with 4 numbered steps, an estimate step and a medical section. Proposed: 4 short screens, about 15 fields, most already filled in.</span></div>
+ <div class="stat now"><b>Red "Not entered"</b><span>circles greet every new patient. Proposed: a calm checklist that ticks green as each step is done.</span></div>
+ <div class="stat now"><b>Manual reminders</b><span>The 3-day and 1-day "finish your forms" emails exist but only go out when someone runs them by hand. Proposed: automatic.</span></div>
+</div>
+
+<div class="note"><b>Key fact behind the design.</b> To count as complete, the system needs only two things: the reason for the visit and the signed agreement. Contact details and insurance are useful but never block completion. Today's page doesn't show that: it presents every section as equally urgent. The new flow asks for the essentials first, and offers everything else as optional.</div>
+
+<h2 class="sec">The new patient flow</h2>
+<p class="lead">One link, the same for every booking source. Answers save after every screen, so a patient can stop and come back with the same link.</p>
+<div id="screens"></div>
+
+<h2 class="sec">Returning (follow-up) patients</h2>
+<p class="lead">We already have their chart. Instead of re-showing every field, we ask one question per area: same, or changed?</p>
+<div id="screens2"></div>
+
+<h2 class="sec">Getting patients to actually finish it</h2>
+<p class="lead">Today the invitation depends on where the booking came from, and some sources get nothing. Proposed: every booking gets the same invitation and the same reminders, which stop as soon as Front Door is complete.</p>
+<div class="scroll"><table class="flow">
+ <tr><th>Booked through</th><th>Today: how they reach Front Door</th><th>Proposed</th></tr>
+ <tr><td>Website</td><td><span class="ok">Good.</span> Sent straight to Front Door after booking, plus an email.</td><td>Same, plus a text.</td></tr>
+ <tr><td>Zocdoc</td><td><span class="ok">Automatic email</span> within minutes ("Your appointment is reserved — Complete your Front Door"). Some bookings are held for staff when the patient match is unclear.</td><td>Same email, plus a text. Held bookings appear on the Daily screen with a one-click "send invitation".</td></tr>
+ <tr><td>Google booking</td><td><span class="ok">Automatic email</span> when the booking is imported.</td><td>Same, plus a text.</td></tr>
+ <tr><td>Phone / booked directly in Charm</td><td><span class="no">Only if staff remember</span> to create and send the link from the desk screen.</td><td>Automatic: any new appointment in Charm without a Front Door link gets one within minutes. Staff can still send it by hand.</td></tr>
+ <tr><td>WebMD</td><td><span class="no">Nothing.</span> There is no WebMD connection in either system. These are presumably entered by hand, so they fall under "phone".</td><td>Covered by the Charm rule above. I need to know how WebMD tells you about a booking (email, fax, portal).</td></tr>
+</table></div>
+
+<h3 style="font:500 21px var(--serif);margin:30px 0 8px">Reminder schedule (stops the moment Front Door is complete)</h3>
+<div class="scroll"><table class="flow">
+ <tr><th>When</th><th>What</th><th>Status today</th></tr>
+ <tr><td>At booking</td><td>Invitation email + text: "You're booked. Finish your Front Door in 5 minutes."</td><td>Email only, and not for phone bookings</td></tr>
+ <tr><td>3 days before</td><td>Reminder, if not finished</td><td>Built, new patients only, <b>runs only by hand</b></td></tr>
+ <tr><td>1 day before</td><td>Last reminder, if not finished. This rides on the existing evening confirmation.</td><td>Built, <b>runs only by hand</b></td></tr>
+ <tr><td>At the front desk</td><td>A QR code at check-in opens the same Front Door on the patient's own phone</td><td>Not available</td></tr>
+</table></div>
+
+<div class="pair" style="margin-top:24px" id="outreach"></div>
+
+<h2 class="sec">Decisions I need from you</h2>
+<div class="scroll"><table class="flow">
+ <tr><th>#</th><th>Question</th><th>My recommendation</th></tr>
+ <tr><td>1</td><td>Text messages. We have no texting service today; emails only. Texting needs a paid service (a few dollars a month plus a cent or two per text).</td><td>Yes. Texts are usually read far more often than emails.</td></tr>
+ <tr><td>2</td><td>Signature: keep the drawn signature, or a typed name only?</td><td>Typed name with an "I agree" box, as on the mockup. Drawing with a finger is fiddly.</td></tr>
+ <tr><td>3</td><td>Medical history (medications, allergies, conditions): keep it optional, offered after signing?</td><td>Keep it optional. Today it doesn't block completion either.</td></tr>
+ <tr><td>4</td><td>The "Your estimate" step: drop it as a step, and show the amount on the "You're ready" screen only when we have a reliable number?</td><td>Yes.</td></tr>
+ <tr><td>5</td><td>Automatic invitations for appointments booked directly in Charm (phone, WebMD, walk-in follow-ups)?</td><td>Yes, for new patients first, then follow-ups.</td></tr>
+ <tr><td>6</td><td>Plain-language summary on the signing screen. The full agreement wording stays word for word behind "Read full text".</td><td>Yes. You approve the summary wording before it goes live.</td></tr>
+</table></div>
+
+<h2 class="sec">How I'd build it, once you approve</h2>
+<p class="lead">Each piece goes on its own branch with a preview. Nothing is published until you say so.</p>
+<div class="scroll"><table class="flow">
+ <tr><th>Piece</th><th>What</th><th>Touches</th></tr>
+ <tr><td>1</td><td>Sex (Female/Male) on "About you", saved to Charm's gender. A small, separate change that can ship first.</td><td>Front Door page, gateway, private system</td></tr>
+ <tr><td>2</td><td>New Front Door screens (new patients), keeping today's saving, signing and Charm sync behind them</td><td>Front Door page</td></tr>
+ <tr><td>3</td><td>Follow-up "same or changed?" screens</td><td>Front Door page</td></tr>
+ <tr><td>4</td><td>Automatic 3-day and 1-day reminders; invitations for Charm-direct bookings</td><td>Private system</td></tr>
+ <tr><td>5</td><td>Texts and the check-in QR code (if you approve texting)</td><td>Private system</td></tr>
+ <tr><td>6</td><td>A counts-only completion report by booking source, so we can see where people stop (no names)</td><td>Private system</td></tr>
+</table></div>
+
+<footer>Mockup only · fictional patient · wording is a draft for Dr. Farooqi's review · not linked from the site</footer>
+</main>
+
+<script>
+var ICON={cam:'<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',kb:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg>',wal:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12h2M3 10h18"/></svg>',card:'<svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6"/></svg>'};
+function phone(inner,theme){return '<div><div class="tag">'+(theme==='light'?'Light':'Dark')+'</div><div class="phone"><div class="scr '+theme+'">'+inner+'</div></div></div>';}
+function head(k,h,p,pct){return '<div class="bar"><span>Lexington Podiatry</span><small>Front Door</small></div><div class="hero"><div class="k">'+k+'</div><h4>'+h+'</h4>'+(p?'<p>'+p+'</p>':'')+(pct!=null?'<div class="prog"><i style="width:'+pct+'%"></i></div>':'')+'</div>';}
+var S=[
+{t:'1 · Welcome',w:'Opens with the appointment and a short checklist with a time estimate, so patients know it is small. Each step ticks green once it is done, and the step we can fill in from the booking says so.',h:
+head('Hi Alex','You’re booked.<br><em>Four quick steps.</em>','About 5 minutes. Your answers save as you go.')+
+'<div class="body"><div class="card appt"><div class="lbl">Your appointment</div><div class="when">Tue, Sept 15 · 10:00 AM</div><div class="where">353 Lexington Ave, Rm 1502 · 2 blocks from Grand Central</div><div style="margin-top:8px"><span class="lnk">Add to calendar</span> &nbsp; <span class="lnk">Directions</span></div></div>'+
+'<div class="card"><div class="row"><div class="num">1</div><div class="t">About you<small>Mostly filled in from your booking</small></div><div class="m">1 min</div></div><div class="row"><div class="num">2</div><div class="t">Insurance<small>Snap a photo of your card</small></div><div class="m">1 min</div></div><div class="row"><div class="num">3</div><div class="t">Reason for your visit</div><div class="m">1 min</div></div><div class="row"><div class="num">4</div><div class="t">Review &amp; sign</div><div class="m">2 min</div></div></div></div>'+
+'<div class="foot"><div class="btnp">Start</div><div class="fine">Questions? (212) 510-8665</div></div>'},
+{t:'2 · About you (now with Sex)',w:'Details from the booking are shown filled in for patients to check, not type again. New: Sex (Female/Male), pre-selected from the booking and saved to Charm. Only the address is new typing.',h:
+head('Step 1 of 4','About you',null,25)+
+'<div class="body"><div class="card"><div class="lbl">From your booking · tap to edit</div><div class="two"><div class="f"><label>First name</label><div class="inp pre">Alex</div></div><div class="f"><label>Last name</label><div class="inp pre">Morgan</div></div></div><div class="two"><div class="f"><label>Date of birth</label><div class="inp pre">04/12/1988</div></div><div class="f"><label>Mobile</label><div class="inp pre">(212) 555-0147</div></div></div><div class="f" style="margin:0"><label>Sex (as on your insurance)</label><div class="chips"><span class="chip on">Female</span><span class="chip">Male</span></div></div></div>'+
+'<div class="card"><div class="lbl">Home address</div><div class="f"><div class="inp">Start typing your address…</div></div><div class="fine" style="text-align:left;margin:0">We fill in city, state and ZIP for you.</div></div></div>'+
+'<div class="foot"><div class="btnp">Looks right · continue</div></div>'},
+{t:'3 · Insurance',w:'One clear choice. The card photo is the main path; your six in-network plans are one tap each. Coverage is checked in the background and never blocks the patient from finishing.',h:
+head('Step 2 of 4','Insurance',null,50)+
+'<div class="body"><div class="big on"><div class="ic">'+ICON.cam+'</div><div><b>Take a photo of my card</b><span>Front of the card is enough</span></div></div><div class="big"><div class="ic">'+ICON.kb+'</div><div><b>Type it in</b><span>Choose your plan, add member ID</span></div></div>'+
+'<div class="card" style="padding:12px 14px"><div class="lbl">In-network plans</div><div class="chips"><span class="chip">Medicare</span><span class="chip">Aetna</span><span class="chip">Anthem BCBS</span><span class="chip">Cigna</span><span class="chip">1199SEIU</span><span class="chip">TRICARE</span><span class="chip">Other</span></div></div>'+
+'<div class="big"><div class="ic">'+ICON.wal+'</div><div><b>Pay myself</b><span>$120 first visit · procedures separate</span></div></div><div style="text-align:center"><span class="lnk">I’ll bring my card to the visit</span></div></div>'+
+'<div class="foot"><div class="btnp">Continue</div></div>'},
+{t:'4 · Reason for your visit',w:'Large tap targets with the reason from the booking pre-selected. The detailed questions (side, how long, what helps) are optional, as you decided on Nov 12.',h:
+head('Step 3 of 4','What brings you in?',null,75)+
+'<div class="body"><div class="card"><div class="chips"><span class="chip on">Heel pain</span><span class="chip">Ingrown toenail</span><span class="chip">Fungal toenail</span><span class="chip">Painful bunion</span><span class="chip">Hammertoe</span><span class="chip">Callus</span><span class="chip">Ankle sprain</span><span class="chip">Foot pain</span><span class="chip">Other</span></div></div>'+
+'<div class="card"><div class="lbl">Optional · helps Dr. Farooqi prepare</div><div class="f"><label>Which side?</label><div class="chips"><span class="chip">Left</span><span class="chip on">Right</span><span class="chip">Both</span></div></div><div class="f" style="margin:0"><label>How long has this been going on?</label><div class="chips"><span class="chip">Days</span><span class="chip on">Weeks</span><span class="chip">Months</span><span class="chip">Years</span></div></div></div></div>'+
+'<div class="foot"><div class="btnp">Continue</div></div>'},
+{t:'5 · Review & sign',w:'Five plain-language points replace pages of fine print. The full agreement stays word for word behind "Read full text", and the signed PDF is unchanged. Summary wording is a draft for your approval.',h:
+head('Step 4 of 4','Review &amp; sign',null,95)+
+'<div class="body"><div class="card"><ul class="pts"><li><span>We ask you to confirm the evening before. An unconfirmed time may be released.</span></li><li><span>Please cancel ahead if you can’t come (no-show policy).</span></li><li><span>We protect your health information (privacy notice).</span></li><li><span>You consent to evaluation and treatment by Dr. Farooqi and his staff.</span></li><li><span>We bill your insurance; you’re responsible for what it doesn’t cover.</span></li></ul><div style="margin-top:6px"><span class="lnk">Read full text</span></div></div>'+
+'<div class="card"><div class="check"><div class="box">✓</div><div>I have read and agree to the Patient Registration, Treatment Consent &amp; Financial Agreement.</div></div><div class="f" style="margin:12px 0 0"><label>Type your full name to sign</label><div class="inp sig">Alex Morgan</div></div></div></div>'+
+'<div class="foot"><div class="btnp">Sign &amp; finish</div></div>'},
+{t:'6 · You’re ready',w:'A clear finish line, with what to bring and how to get there. The medical history is offered here as an optional extra that saves time at check-in.',h:
+head('All done','You’re ready, Alex.',null,100)+
+'<div class="body"><div class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><div class="card appt"><div class="lbl">See you</div><div class="when">Tue, Sept 15 · 10:00 AM</div><div class="where">353 Lexington Ave, Rm 1502</div></div>'+
+'<div class="card"><div class="lbl">Bring</div><ul class="pts"><li><span>Photo ID</span></li><li><span>Your insurance card</span></li></ul></div>'+
+'<div class="card"><div class="lbl">Optional · 3 minutes</div><div style="font-size:13.5px;margin-bottom:8px">Add medications, allergies and history now to skip it at check-in.</div><div class="btng">Add health history</div></div></div>'+
+'<div class="foot"><div class="fine" style="margin:0">Need to change your time? (212) 510-8665</div></div>'}
+];
+var F=[
+{t:'Follow-up · same or changed?',w:'One screen replaces today\'s review cards and padlocks. "Changed" opens only that part. If nothing changed, the patient picks the reason, signs and is done in under a minute.',h:
+head('Welcome back, Alex','Anything changed<br><em>since your last visit?</em>',null,40)+
+'<div class="body"><div class="card"><div class="row"><div class="t">Address &amp; phone<small>Brooklyn, NY · (212) 555-0147</small></div><div class="seg"><span class="on">Same</span><span>Changed</span></div></div><div class="row"><div class="t">Insurance<small>Aetna · ends 6789</small></div><div class="seg"><span>Same</span><span class="on">Changed</span></div></div><div class="row"><div class="t">Medications &amp; allergies</div><div class="seg"><span class="on">Same</span><span>Changed</span></div></div></div>'+
+'<div class="big on"><div class="ic">'+ICON.cam+'</div><div><b>Photo of your new card</b><span>Or type it in</span></div></div></div>'+
+'<div class="foot"><div class="btnp">Continue</div></div>'}
+];
+function render(id,list){document.getElementById(id).innerHTML=list.map(function(s){return '<section class="screen"><h3>'+s.t+'</h3><p class="why">'+s.w+'</p><div class="pair">'+phone(s.h,'light')+phone(s.h,'dark')+'</div></section>';}).join('');}
+render('screens',S);render('screens2',F);
+var mail='<div class="body" style="padding-top:18px"><div class="mail"><div class="mh"><div class="k">Before your visit</div><h5>You’re booked, Alex.</h5></div><div class="mb"><div style="font:500 16px var(--serif)">Tue, Sept 15 · 10:00 AM</div><div style="color:var(--s);font-size:12.5px;margin-bottom:12px">353 Lexington Ave, Rm 1502</div>Finish your Front Door in about 5 minutes, so you can walk straight in.<div class="btnp" style="margin-top:12px">Finish my Front Door</div></div></div><div class="stamp">Email · at booking</div></div>';
+var sms='<div class="bar"><span>Messages</span><small>Text</small></div><div class="sms"><div class="stamp">Today 9:41 AM</div><div class="bub">Lexington Podiatry: You’re booked for Tue 9/15 at 10:00 AM. Finish your Front Door in 5 min: <a>lexingtonpodiatry.nyc/fd/K7Q2</a></div><div class="stamp">Sat 6:00 PM · only if not finished</div><div class="bub">Lexington Podiatry: Your visit is Tuesday. Your Front Door still needs your signature: <a>lexingtonpodiatry.nyc/fd/K7Q2</a></div></div>';
+document.getElementById('outreach').innerHTML=phone(mail,'light')+phone(sms,'dark');
+var t=document.getElementById('t');t.onclick=function(){var r=document.documentElement,d=r.getAttribute('data-theme')==='dark'||(!r.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);r.setAttribute('data-theme',d?'light':'dark');};
+</script>
+</body>
+</html>
