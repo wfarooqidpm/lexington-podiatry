@@ -41,3 +41,16 @@ proposed release. `FrontDoor_BookingBridge.gs` is unchanged.
   overrides, health, page select/prefill/collect/required).
 - `tests/frontdoor-save-responsiveness.cjs`: synthetic patient now includes Sex.
 - All 18 website tests pass. Previewed in demo mode in light and dark.
+
+## Deployment
+Deployed 2026-11-28 (owner approved in session):
+- OS2 first: PR wfarooqidpm/lexington-practice-os2#158 merged, router endpoint @242 → @243,
+  live read-back matched, baseline recorded.
+- Gateway: fresh clone of live "Front Door" matched `before/` exactly (bridge and manifest
+  unchanged); `clasp push`; read-back matched; public endpoint `AKfycbxSHMx…HpF` @39 → @40
+  ("Front Door Sex · v0.27.1"). Rollback: redeploy @39 and push `before/`.
+- Live checks: `health` reports v0.27.1 and `frontDoorSex: true` (after ~1 minute of
+  propagation); `booking-config` OK (gap 15); new-patient slots load.
+- Website: this PR merged after the above.
+- No patient lookup, booking, email or Charm write was run. Not yet seen: a real
+  registration writing Sex to Charm (happens with the next patient who saves My information).
