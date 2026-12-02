@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- A private page reached only from an invitation email. Its key sits after '#' in the address, which is
+     never sent to this website. No analytics or other scripts: keep it that way. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src https://shagufta-booking-343259593981.us-east1.run.app http://localhost:8099; base-uri 'none'; form-action 'none'">
+<title>Your visit | Lexington Podiatry</title>
+<link rel="preconnect" href="https://shagufta-booking-343259593981.us-east1.run.app" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="visit.css?v=1">
+<link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
+<script src="visit.js?v=1" defer></script>
+</head>
+<body>
+<main class="card">
+  <header class="brand">
+    <img src="images/brand-glyph.png" alt="">
+    <p><b>Lexington Podiatry</b><span>Wiqar Farooqi, DPM · NYC</span></p>
+  </header>
+  <section class="hero">
+    <p class="kicker" id="kicker">Your invitation</p>
+    <h1 id="headline">Choose your <em>time</em></h1>
+    <p id="welcome">A short visit with Dr. Farooqi.</p>
+  </section>
+  <section class="body">
+    <div id="loading">
+      <p id="loadingText" role="status">Finding open times…</p>
+      <progress id="bar" max="100" value="4" aria-label="Loading open times"></progress>
+      <p class="quiet" id="loadingHint" hidden>The first visit can take a few seconds.</p>
+    </div>
+
+    <div id="message" hidden>
+      <h2 id="messageTitle"></h2>
+      <p id="messageText"></p>
+      <button type="button" id="retry" class="main" hidden>Try again</button>
+      <p class="quiet">Our office: <a href="tel:+12125108665">(212) 510-8665</a></p>
+    </div>
+
+    <div id="chooser" hidden>
+      <p class="notice" id="notice" role="alert" hidden></p>
+      <div id="modeBlock" hidden>
+        <h2>How would you like to meet?</h2>
+        <div class="choices" id="modes"></div>
+      </div>
+      <h2>Pick a day</h2>
+      <div class="choices days" id="days"></div>
+      <div id="timeBlock" hidden>
+        <h2 id="timeTitle">Pick a time</h2>
+        <div class="choices times" id="times"></div>
+      </div>
+      <p class="quiet">Times are New York time. Visits are 15 minutes.</p>
+      <div class="confirm" id="confirmBar" hidden>
+        <p id="summary"></p>
+        <button type="button" id="confirm" class="main">Confirm booking</button>
+      </div>
+    </div>
+  </section>
+  <footer>
+    Need help scheduling? <a href="tel:+12125108665">(212) 510-8665</a><br>
+    353 Lexington Ave, Room 1502 · New York, NY 10016<br>
+    <a href="mailto:office@lexingtonpodiatry.nyc">office@lexingtonpodiatry.nyc</a>
+  </footer>
+</main>
+<noscript><p class="noscript">Please call us at (212) 510-8665 to book your visit.</p></noscript>
+</body>
+</html>
