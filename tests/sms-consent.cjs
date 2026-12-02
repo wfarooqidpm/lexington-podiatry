@@ -54,8 +54,8 @@ test('page: optional, unticked SMS box with required disclosures; AI screen says
   new vm.Script(pageJs);
   assert.match(pageJs, /id="sms"' \+ \(clean\(d\.smsConsent\) === 'YES' \? ' checked' : ''\)/);
   assert.match(pageJs, /smsConsent: \$\('sms'\)\.checked \? 'YES' : 'NO'/);
-  assert.match(pageJs, /Msg &amp; data rates may apply\. Reply STOP to opt out, HELP for help\./);
+  for (const re of [/Messaging frequency may vary\./, /Message and data rates may apply\./, /You can opt out any time by texting STOP\./, /For assistance, text HELP or visit our website at/, /https:\/\/lexingtonpodiatry\.nyc\/privacy<\/a> for privacy policy/, /https:\/\/lexingtonpodiatry\.nyc\/sms-terms<\/a> for Terms of Service/]) assert.match(pageJs, re);
   assert.match(pageJs, /href="\/sms-terms"/);
   assert.match(pageJs, /secure, HIPAA-compliant AI assistant/);
-  assert.ok(!/sms[^;]{0,80}required/i.test(pageJs.match(/id="sms"[\s\S]*?<\/label>/)[0]), 'SMS must not be required');
+  const box = pageJs.match(/id="sms"[\s\S]*?<\/label>/)[0]; assert.match(box, /^id="sms"' \+ \(clean/); assert.match(box, /Optional:/); assert.match(box, /Not required for care/); assert.ok(!/\$\('sms'\)\.checked\)?\s*\{[^}]*bad/.test(pageJs), 'SMS must not block signing');
 });
