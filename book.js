@@ -86,7 +86,8 @@
     if (!out.ok) return say('We couldn’t load the times', 'Please try again in a moment, or call us.', true);
     clearInterval(timer);
     data = out;
-    mode = data.modes.includes(mode) ? mode : '';
+    const asked = { video: 'Video Consult', 'in-person': 'In Person' }[new URLSearchParams(location.search).get('mode')];
+    mode = data.modes.includes(mode) ? mode : (data.modes.includes(asked) ? asked : '');
     day = data.days.some(d => d.date === day) ? day : '';
     time = '';
     if (!data.days.length) return say('No open times right now', 'Please call us and we’ll find you a time.', false);
