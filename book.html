@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- The practice's booking page, answered by the practice's own booking service on Google Cloud (OS3).
+     People type health-related details here: no analytics or other outside scripts. Keep it that way. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src https://shagufta-booking-343259593981.us-east1.run.app http://localhost:8099; base-uri 'none'; form-action 'none'">
+<title>Book a visit | Lexington Podiatry</title>
+<link rel="preconnect" href="https://shagufta-booking-343259593981.us-east1.run.app" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="visit.css?v=1">
+<link rel="stylesheet" href="book.css?v=1">
+<link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
+<script src="book.js?v=1" defer></script>
+</head>
+<body>
+<main class="card">
+  <header class="brand">
+    <a href="/"><img src="images/brand-glyph.png" alt="Lexington Podiatry home"></a>
+    <p><b>Lexington Podiatry</b><span>Wiqar Farooqi, DPM · NYC</span></p>
+  </header>
+  <section class="hero">
+    <p class="kicker">Appointments</p>
+    <h1 id="headline">Book your <em>visit</em></h1>
+    <p id="welcome">New and returning patients. Pick a time, then tell us who’s coming.</p>
+  </section>
+  <section class="body">
+    <div id="loading">
+      <p id="loadingText" role="status">Finding open times…</p>
+      <progress id="bar" max="100" value="4" aria-label="Loading open times"></progress>
+      <p class="quiet" id="loadingHint" hidden>The first visit can take a few seconds.</p>
+    </div>
+
+    <div id="message" hidden>
+      <h2 id="messageTitle"></h2>
+      <p id="messageText"></p>
+      <button type="button" id="retry" class="main" hidden>Try again</button>
+      <p class="quiet">Our office: <a href="tel:+12125108665">(212) 510-8665</a></p>
+    </div>
+
+    <div id="chooser" hidden>
+      <p class="notice" id="notice" role="alert" hidden></p>
+      <h2>How would you like to meet?</h2>
+      <div class="choices" id="modes"></div>
+      <h2>Pick a day</h2>
+      <div class="choices days" id="days"></div>
+      <div id="timeBlock" hidden>
+        <h2 id="timeTitle">Pick a time</h2>
+        <div class="choices times" id="times"></div>
+      </div>
+      <p class="quiet">Times are New York time.</p>
+
+      <form id="who" novalidate hidden>
+        <h2>Who is the visit for?</h2>
+        <div class="row">
+          <label>First name<input id="first" name="first" autocomplete="given-name" maxlength="35" required></label>
+          <label>Last name<input id="last" name="last" autocomplete="family-name" maxlength="35" required></label>
+        </div>
+        <div class="row">
+          <label>Date of birth<input id="dob" name="dob" type="date" autocomplete="bday" required></label>
+          <label>Sex <small>(as on your insurance)</small>
+            <select id="sex" name="sex"><option value="">Choose</option><option value="F">Female</option><option value="M">Male</option><option value="U">Other / prefer not to say</option></select></label>
+        </div>
+        <div class="row">
+          <label>Mobile phone<input id="phone" name="phone" type="tel" autocomplete="tel-national" inputmode="tel" maxlength="20" required></label>
+          <label>Email<input id="email" name="email" type="email" autocomplete="email" maxlength="120" required></label>
+        </div>
+        <label class="trap" aria-hidden="true">Website<input id="website" name="website" tabindex="-1" autocomplete="off"></label>
+        <p class="quiet">Booking for someone else, like a child or parent? Enter the patient’s own name and date of birth. We use the phone and email to confirm the visit.</p>
+      </form>
+
+      <div class="confirm" id="confirmBar" hidden>
+        <p id="summary"></p>
+        <p class="fix" id="fix" role="alert" hidden></p>
+        <button type="button" id="confirm" class="main">Book this time</button>
+      </div>
+    </div>
+  </section>
+  <footer>
+    Need help scheduling? <a href="tel:+12125108665">(212) 510-8665</a><br>
+    353 Lexington Ave, Room 1502 · New York, NY 10016<br>
+    <a href="mailto:office@lexingtonpodiatry.nyc">office@lexingtonpodiatry.nyc</a> · <a href="/privacy.html">Privacy</a>
+  </footer>
+</main>
+<noscript><p class="noscript">Please call us at (212) 510-8665 to book your visit.</p></noscript>
+</body>
+</html>
