@@ -8,6 +8,7 @@
   const COPY = {
     orthotics: ['Orthotics pickup', 'Pick up your ', 'orthotics', 'Your custom pair is ready. Choose a time to come in and we’ll check the fit.'],
     results: ['Results review', 'Let’s go over your ', 'results', 'Choose a time to review them with Dr. Farooqi.'],
+    followup: ['Follow-up visit', 'Book your ', 'follow-up', 'Choose a time to see Dr. Farooqi.'],
   };
   const MODE = { 'In Person': 'At the office', 'Video Consult': 'By video' };
   const $ = id => document.getElementById(id);
