@@ -42,7 +42,7 @@ var FDR = (function () {
 
   /* ---------- gateway ---------- */
   function post(body, timeout) {
-    if (FD.demo) return Promise.resolve(demoPost(body));
+    if (FD.demo && body.action !== 'demo-questions') return Promise.resolve(demoPost(body));
     var controller = typeof AbortController !== 'undefined' ? new AbortController() : null, timer;
     return new Promise(function (resolve, reject) {
       timer = setTimeout(function () { var e = new Error('We could not confirm the save yet.'); e.uncertain = true; reject(e); if (controller) controller.abort(); }, timeout || 25000);
@@ -149,7 +149,7 @@ var FDR = (function () {
   SCREENS.welcome = function (el) {
     var name = first();
     hero('Front Door', (name ? 'Hi ' + esc(name) + '. ' : '') + 'You’re booked.<br><em>' + (FD.needSign ? 'Four' : 'Three') + ' quick steps.</em>', 'About 5 minutes. Your answers save as you go, so you can stop and come back with the same link.');
-    var steps = [['personal', 'About you', 'Mostly filled in from your booking', '1 min'], ['insurance', 'Insurance', 'A photo, or a screenshot from your app', '1 min'], ['visit', 'What brings you in', 'Tap your answers', '2 min'], ['contract', 'Review & sign', '', '1 min']].slice(0, total());
+    var steps = [['personal', 'About you', 'Mostly filled in from your booking', '1 min'], ['insurance', 'Insurance', 'A photo, or a screenshot from your app', '1 min'], ['visit', 'What brings you in', 'Your own words, then a few questions', '2–3 min'], ['contract', 'Review & sign', '', '1 min']].slice(0, total());
     var done = {personal: submitted('personal'), insurance: submitted('insurance'), visit: submitted('visit'), contract: FD.signed || !FD.needSign};
     el.innerHTML = appointmentCard('Your appointment') +
       '<div class="card"><ol class="steps">' + steps.map(function (s, i) { return '<li><span class="n' + (done[s[0]] ? ' done' : '') + '" aria-hidden="true">' + (done[s[0]] ? ICON.tick.replace('<svg', '<svg style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:3"') : i + 1) + '</span><span class="t">' + s[1] + (s[2] ? '<small>' + s[2] + '</small>' : '') + '<span class="sr">' + (done[s[0]] ? ' (done)' : '') + '</span></span><span class="m">' + (done[s[0]] ? 'Done' : s[3]) + '</span></li>'; }).join('') + '</ol></div>' +
@@ -323,70 +323,98 @@ var FDR = (function () {
   }
   function fillOptions() { var l = $('payers'); if (!l) return; var seen = {}; l.innerHTML = FD.options.filter(function (o) { var k = o.name.toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; }).map(function (o) { return '<option value="' + esc(o.name) + '">'; }).join(''); }
 
-  /* What brings you in: the complaint first, then one relevant question at a time. */
+  /* What brings you in (owner 2026-12-07): the complaint in the patient's own words, then the questions
+   * Dr. Farooqi's assistant picks for it, one at a time. Every question is required except the last. */
   SCREENS.visit = function (el) {
     var h = FD.data.visitHistory || {}, st = FD.visit;
-    if (!st.loaded) { st.loaded = true; st.problem = V.COMPLAINTS.indexOf(h.problem) >= 0 ? h.problem : ''; st.description = clean(h.description); st.answers = Number(FD.data.visitHistoryVersion) === 2 && h.answers ? V.clean(st.problem, h.answers) : {}; st.i = st.problem ? Object.keys(st.answers).length ? V.questions(st.problem).length : 0 : 0; st.pick = !st.problem; st.pending = []; }
-    hero('Step 3 of ' + total() + '', 'What brings you in?', 'Only your main concern is required. Everything else is optional, and it helps Dr. Farooqi prepare for your visit.');
+    if (!st.loaded) {
+      st.loaded = true; st.cc = Number(FD.data.visitHistoryVersion) === 3 ? clean(h.problem) : ''; st.plan = null;
+      st.answers = Number(FD.data.visitHistoryVersion) === 3 && h.answers ? JSON.parse(JSON.stringify(h.answers)) : {};
+      st.i = 0; st.editing = !st.cc;
+    }
+    hero('Step 3 of ' + total() + '', 'What brings you in?', 'Please answer every question. It takes about two minutes, and it lets Dr. Farooqi spend your visit on you instead of on paperwork.');
     el.innerHTML = '<div id="vq"></div><div class="note" id="msg" role="alert"></div><div class="actions"><button class="btn" id="go">Continue</button></div>';
-    drawVisit(false);
+    if (st.cc && !st.plan) { plan(st.cc, true); } else drawVisit(false);
     $('go').onclick = function () {
-      var msg = $('msg');
-      if (!st.problem) { msg.className = 'note bad'; msg.textContent = 'Please choose your main concern.'; return; }
-      if (st.problem === 'Other' && !st.description) { msg.className = 'note bad'; msg.textContent = 'Please describe your concern.'; var d = $('desc'); if (d) d.focus(); return; }
-      var btn = this; busy(btn, true);
+      var msg = $('msg'), btn = this; msg.className = 'note'; msg.textContent = '';
+      var left = unanswered();
+      if (!st.plan || st.editing) { msg.className = 'note bad'; msg.textContent = 'Please tell us what brings you in, then press Next.'; var c = $('cc'); if (c) c.focus(); return; }
+      if (left >= 0) { st.i = left; drawVisit(true); msg.className = 'note bad'; msg.textContent = 'Please answer: ' + st.plan.questions[left].q; return; }
+      busy(btn, true, 'Saving…');
       save('visit', visitData(), true).then(function () { show(FD.needSign && !FD.signed ? 'ai' : 'done'); }).catch(function (e) { busy(btn, false); errorNote(msg, e); });
     };
   };
-  function visitData() {
-    var st = FD.visit, answers = V.clean(st.problem, st.answers);
-    return {visitHistory: {problem: st.problem, description: st.problem === 'Other' ? st.description : '', answers: answers}, visitHistoryVersion: 2, visitSubjective: V.subjective(st.problem, st.description, answers)};
-  }
+  function has(v) { return Array.isArray(v) ? v.length > 0 : v != null && clean(v) !== ''; }
+  function unanswered() { var qs = (FD.visit.plan || {}).questions || []; for (var j = 0; j < qs.length; j++) if (!qs[j].optional && !has(FD.visit.answers[qs[j].id])) return j; return -1; }
+  function visitData() { var st = FD.visit; return {visitHistory: {problem: st.cc, answers: st.answers}, visitHistoryVersion: 3}; }
   var visitTimer;
-  function draftVisit() { clearTimeout(visitTimer); visitTimer = setTimeout(function () { if (FD.visit.problem) save('visit', visitData(), false).catch(function () {}); }, 1500); }
+  function draftVisit() { clearTimeout(visitTimer); visitTimer = setTimeout(function () { if (FD.visit.plan) save('visit', visitData(), false).catch(function () {}); }, 1500); }
+  function plan(cc, restoring) {
+    var st = FD.visit; st.thinking = true; drawVisit(false);
+    post({action: FD.demo ? 'demo-questions' : 'visit-questions', cc: cc}, 45000).then(function (r) {
+      st.thinking = false; st.plan = r.plan; st.cc = r.plan.cc; st.editing = false;
+      var keep = {}; r.plan.questions.forEach(function (q) { if (has(st.answers[q.id])) keep[q.id] = st.answers[q.id]; }); st.answers = keep;
+      var left = unanswered(); st.i = left >= 0 ? left : r.plan.questions.length - 1; st.pending = [];
+      drawVisit(true); if (!restoring) draftVisit();
+    }).catch(function (e) { st.thinking = false; st.editing = true; drawVisit(false); var msg = $('msg'); if (msg) errorNote(msg, e); });
+  }
+  function shown(a) { return esc([].concat(a).join(', ')); }
   function drawVisit(glide) {
-    var st = FD.visit, box = $('vq'); if (!box) return; var h = '';
-    var qs = V.questions(st.problem);
-    if (st.pick) {
-      h += '<div class="card' + (glide ? ' glide' : '') + '"><h2 class="q" id="ccq">Your main concern</h2><div class="chips" role="group" aria-labelledby="ccq">' + V.COMPLAINTS.map(function (c) { return '<button type="button" class="chip" data-cc="' + esc(c) + '" aria-pressed="' + (st.problem === c) + '">' + esc(c) + '</button>'; }).join('') + '</div></div>';
+    var st = FD.visit, box = $('vq'); if (!box) return; var h = '', qs = (st.plan || {}).questions || [];
+    if (st.editing || !st.plan) {
+      h += '<div class="card' + (glide ? ' glide' : '') + '"><h2 class="q"><label for="cc">In your own words, what’s the main problem?</label></h2>' +
+        '<textarea id="cc" maxlength="300" rows="3" placeholder="For example: pain in my left heel for a few months, or an ingrown toenail on my right big toe">' + esc(st.cc) + '</textarea>' +
+        (st.thinking ? '<p class="hint" role="status">Reading your answer and picking the right questions… a few seconds.</p>' : '<p class="hint">Say where, and anything else you’d like Dr. Farooqi to know. The next questions skip what you’ve already told us.</p>') +
+        '<div class="actions" style="margin-top:10px"><button type="button" class="btn" data-plan="1"' + (st.thinking ? ' disabled' : '') + '>' + (st.thinking ? 'One moment…' : 'Next') + '</button></div></div>';
     } else {
-      var rows = ['<button type="button" class="done-row" data-change="1"><span>Main concern</span><b>' + esc(st.problem) + ' · <u>change</u></b></button>'];
-      for (var j = 0; j < st.i && j < qs.length; j++) { var q = qs[j], a = st.answers[q.id]; rows.push('<button type="button" class="done-row" data-back="' + j + '"><span>' + esc(q.q.replace(/\?$|…$/, '')) + '</span><b>' + (a == null || (Array.isArray(a) && !a.length) ? '<span>Skipped</span>' : esc([].concat(a).join(', '))) + '</b></button>'); }
+      var rows = ['<button type="button" class="done-row" data-change="1"><span>Main concern</span><b>' + esc(st.cc) + ' · <u>change</u></b></button>'];
+      for (var j = 0; j < qs.length; j++) { if (j === st.i || !has(st.answers[qs[j].id])) continue; rows.push('<button type="button" class="done-row" data-back="' + j + '"><span>' + esc(qs[j].q.replace(/\?$|…$/, '')) + '</span><b>' + shown(st.answers[qs[j].id]) + '</b></button>'); }
       h += '<div class="card" style="padding:6px 16px">' + rows.join('') + '</div>';
-      if (st.problem === 'Other') h += '<div class="card"><div class="field"><label for="desc">Please describe your concern</label><textarea id="desc" maxlength="500">' + esc(st.description) + '</textarea></div></div>';
-      var cur = qs[st.i];
+      var cur = qs[st.i], n = qs.filter(function (q) { return !q.optional; }).length;
       if (cur) {
-        h += '<div class="card' + (glide ? ' glide' : '') + '" id="vcur"><div class="label">Question ' + (st.i + 1) + ' of ' + qs.length + ' · optional</div><h2 class="q" id="qq">' + esc(cur.q) + '</h2>';
-        if (cur.text) h += '<textarea id="vtext" aria-labelledby="qq" maxlength="1000" placeholder="Type here, or skip">' + esc(st.answers[cur.id] || '') + '</textarea><div class="actions" style="margin-top:10px"><button type="button" class="btn ghost" data-save="1">Save</button></div>';
+        var a = st.answers[cur.id], own = cur.multi ? [].concat(a || []).filter(function (x) { return cur.options.indexOf(x) < 0; })[0] : (a != null && cur.options.indexOf(a) < 0 ? a : '');
+        h += '<div class="card' + (glide ? ' glide' : '') + '" id="vcur"><div class="label">' + (cur.optional ? 'Last question · optional' : 'Question ' + (st.i + 1) + ' of ' + n) + '</div><h2 class="q" id="qq">' + esc(cur.q) + '</h2>';
+        if (cur.text) h += '<textarea id="vtext" aria-labelledby="qq" maxlength="1000" placeholder="Type here, or leave it empty">' + esc(a || '') + '</textarea><div class="actions" style="margin-top:10px"><button type="button" class="btn ghost" data-save="1">' + (has(a) ? 'Save' : 'Nothing else') + '</button></div>';
         else {
-          h += '<div class="chips" role="group" aria-labelledby="qq">' + cur.o.map(function (o) { var on = cur.m ? st.pending.indexOf(o) >= 0 : st.answers[cur.id] === o; return '<button type="button" class="chip" data-o="' + esc(o) + '" aria-pressed="' + on + '">' + esc(o) + '</button>'; }).join('') + '</div>';
-          if (cur.m) h += '<p class="hint">Choose all that apply.</p><div class="actions" style="margin-top:10px"><button type="button" class="btn ghost" data-save="1">' + (st.pending.length ? 'Next' : 'None of these') + '</button></div>';
+          var picked = cur.multi ? [].concat(st.pending.length ? st.pending : (a || [])) : [a];
+          h += '<div class="chips" role="group" aria-labelledby="qq">' + cur.options.map(function (o) { return '<button type="button" class="chip" data-o="' + esc(o) + '" aria-pressed="' + (picked.indexOf(o) >= 0) + '">' + esc(o) + '</button>'; }).join('') +
+            '<button type="button" class="chip" data-own="1" aria-pressed="' + (!!own || !!st.ownOpen) + '">Something else</button></div>';
+          if (own || st.ownOpen) h += '<div class="field" style="margin-top:10px"><label for="vown">In your words</label><input id="vown" type="text" maxlength="200" value="' + esc(own) + '"></div>';
+          if (cur.multi) h += '<p class="hint">Choose all that apply.</p>';
+          if (cur.multi || own || st.ownOpen) h += '<div class="actions" style="margin-top:10px"><button type="button" class="btn ghost" data-save="1">Next</button></div>';
         }
-        h += '<div class="center"><button type="button" class="link" data-skip="1">Skip this question</button></div></div>';
-      } else h += '<div class="note ok">That’s everything. Dr. Farooqi will have this before your visit.</div>';
+        h += '</div>';
+      } else h += '<div class="note ok">That’s everything. Thank you, Dr. Farooqi will have this before your visit.</div>';
     }
     box.innerHTML = h;
-    var pct = st.problem && qs.length ? Math.min(st.i, qs.length) / qs.length : 0; $('prog').style.width = (52 + pct * 28) + '%';
+    var go = $('go'); if (go) go.classList.toggle('hidden', !st.plan || !!st.editing || unanswered() >= 0);
+    var done = qs.length ? qs.filter(function (q) { return has(st.answers[q.id]); }).length / qs.length : 0; $('prog').style.width = (52 + done * 28) + '%';
     if (glide) { var c = $('vcur') || box.querySelector('.glide'); if (c) { c.scrollIntoView({behavior: 'smooth', block: 'center'}); var t = c.querySelector('h2'); if (t) { t.setAttribute('tabindex', '-1'); t.focus({preventScroll: true}); } } }
-    var desc = $('desc'); if (desc) desc.oninput = function () { st.description = clean(desc.value); draftVisit(); };
+    var ccBox = $('cc'); if (ccBox) ccBox.oninput = function () { st.cc = ccBox.value; };
   }
-  function advance() { var st = FD.visit, qs = V.questions(st.problem); st.i++; var q = qs[st.i]; st.pending = q && q.m && Array.isArray(st.answers[q.id]) ? st.answers[q.id].slice() : []; drawVisit(true); draftVisit(); }
+  function nextQuestion() { var st = FD.visit, qs = st.plan.questions; st.pending = []; st.ownOpen = false; var left = unanswered(); st.i = left >= 0 ? left : qs.length - 1; if (left < 0 && has(st.answers[qs[qs.length - 1].id])) st.i = qs.length; drawVisit(true); draftVisit(); }
   document.addEventListener('click', function (e) {
     if (FD.screen !== 'visit') return;
-    var b = e.target.closest('#vq [data-cc],#vq [data-change],#vq [data-back],#vq [data-o],#vq [data-save],#vq [data-skip]'); if (!b) return;
-    var st = FD.visit, q = V.questions(st.problem)[st.i];
-    if (b.dataset.change) { st.pick = true; drawVisit(true); return; }
-    if (b.dataset.cc != null) { if (st.problem !== b.dataset.cc) { st.problem = b.dataset.cc; st.answers = {}; st.i = 0; st.pending = []; } st.pick = false; drawVisit(true); draftVisit(); return; }
-    if (b.dataset.back != null) { st.i = +b.dataset.back; var qq = V.questions(st.problem)[st.i]; st.pending = qq.m && Array.isArray(st.answers[qq.id]) ? st.answers[qq.id].slice() : []; drawVisit(true); return; }
+    var b = e.target.closest('#vq [data-plan],#vq [data-change],#vq [data-back],#vq [data-o],#vq [data-own],#vq [data-save]'); if (!b) return;
+    var st = FD.visit, q = st.plan && st.plan.questions[st.i], msg = $('msg'); if (msg) { msg.className = 'note'; msg.textContent = ''; }
+    if (b.dataset.plan) { var cc = clean(($('cc') || {}).value); if (cc.length < 3 || !/[a-z]{2}/i.test(cc)) { msg.className = 'note bad'; msg.textContent = 'Please tell us in a few words what brings you in.'; $('cc').focus(); return; } st.cc = cc; plan(cc, false); return; }
+    if (b.dataset.change) { st.editing = true; drawVisit(true); return; }
+    if (b.dataset.back != null) { st.i = +b.dataset.back; st.pending = []; st.ownOpen = false; drawVisit(true); return; }
     if (!q) return;
+    if (b.dataset.own) { st.ownOpen = true; drawVisit(false); var f = $('vown'); if (f) f.focus(); return; }
     if (b.dataset.o != null) {
       var o = b.dataset.o;
-      if (q.m) { var k = st.pending.indexOf(o); if (k >= 0) st.pending.splice(k, 1); else st.pending.push(o); st.answers[q.id] = st.pending.slice(); drawVisit(false); var nb = document.querySelector('#vq [data-o="' + CSS.escape(o) + '"]'); if (nb) nb.focus(); }
-      else { st.answers[q.id] = o; drawVisit(false); setTimeout(advance, 200); }
+      if (q.multi) { if (!st.pending.length) st.pending = [].concat(st.answers[q.id] || []).filter(function (x) { return q.options.indexOf(x) >= 0; }); var k = st.pending.indexOf(o); if (k >= 0) st.pending.splice(k, 1); else st.pending.push(o); drawVisit(false); var nb = document.querySelector('#vq [data-o="' + CSS.escape(o) + '"]'); if (nb) nb.focus(); }
+      else { st.answers[q.id] = o; st.ownOpen = false; drawVisit(false); setTimeout(nextQuestion, 200); }
       return;
     }
-    if (b.dataset.save) { if (q.text) { var t = clean($('vtext').value); if (t) st.answers[q.id] = t; else delete st.answers[q.id]; } else if (st.pending.length) st.answers[q.id] = st.pending.slice(); else delete st.answers[q.id]; advance(); return; }
-    if (b.dataset.skip) { delete st.answers[q.id]; advance(); }
+    if (b.dataset.save) {
+      if (q.text) { var t = clean($('vtext').value); if (t) st.answers[q.id] = t; else delete st.answers[q.id]; st.i = q.optional ? st.plan.questions.length : st.i; drawVisit(true); draftVisit(); return; }
+      var mine = clean(($('vown') || {}).value), pick = q.multi ? (st.pending.length ? st.pending.slice() : [].concat(st.answers[q.id] || []).filter(function (x) { return q.options.indexOf(x) >= 0; })) : [];
+      var ans = q.multi ? pick.concat(mine ? [mine] : []) : mine;
+      if (!has(ans)) { msg.className = 'note bad'; msg.textContent = q.multi ? 'Please choose at least one, or tap Something else.' : 'Please choose an answer, or type one.'; return; }
+      st.answers[q.id] = ans; nextQuestion();
+    }
   });
 
   SCREENS.ai = function (el) {
