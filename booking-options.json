@@ -47,19 +47,23 @@
   ],
   "services": [
     {
-      "name": "Bunions and hammertoes",
+      "name": "Bunions and minimally invasive bunion surgery",
       "url": "https://lexingtonpodiatry.nyc/bunions.html"
+    },
+    {
+      "name": "Hammertoes and minimally invasive hammertoe surgery",
+      "url": "https://lexingtonpodiatry.nyc/hammertoes.html"
     },
     {
       "name": "Heel pain and plantar fasciitis",
       "url": "https://lexingtonpodiatry.nyc/heel-pain.html"
     },
     {
-      "name": "Ingrown and fungal toenails",
+      "name": "Toenail fungus treatment, ingrown toenail removal and nail surgery",
       "url": "https://lexingtonpodiatry.nyc/nails.html"
     },
     {
-      "name": "Plantar warts",
+      "name": "Plantar wart removal: excision, deep debridement and SWIFT",
       "url": "https://lexingtonpodiatry.nyc/warts.html"
     },
     {

@@ -1,0 +1,35 @@
+# Lexington Podiatry (New York City)
+
+> Podiatry practice of Dr. Wiqar Farooqi, DPM, foot and ankle surgeon, at 353 Lexington Avenue, Room 1502, New York, NY 10016, in Midtown Manhattan two blocks from Grand Central. Patients and AI assistants can book directly at https://lexingtonpodiatry.nyc/booking. Not affiliated with other practices named "Lexington Podiatry" outside New York City.
+
+- Phone: (212) 510-8665
+- Hours (Eastern Time, by appointment): Monday 10am-6pm, Tuesday 8am-4pm, Wednesday 9am-5pm, Thursday 11am-7pm, Friday 9am-3pm (in person or video). Closed Saturday and Sunday.
+- In network: Medicare, Aetna, Anthem Blue Cross Blue Shield, Cigna, 1199SEIU, TRICARE. Out of network: UnitedHealthcare and EmblemHealth. Self-pay rates are available.
+- Same-week appointments are usually available.
+
+## Booking
+
+- [Book an appointment](https://lexingtonpodiatry.nyc/booking): shows open times before any personal details are entered; the patient confirms the appointment on this page.
+- [New patient, in person](https://lexingtonpodiatry.nyc/booking?visit=new&mode=in-person)
+- [New patient, video visit](https://lexingtonpodiatry.nyc/booking?visit=new&mode=video)
+- [Booking catalog (JSON)](https://lexingtonpodiatry.nyc/booking-options.json) and [its OpenAPI description](https://lexingtonpodiatry.nyc/booking-api.json): practice details, visit types and direct booking links.
+
+## Procedures and conditions
+
+- [Bunions and minimally invasive bunion surgery](https://lexingtonpodiatry.nyc/bunions.html)
+- [Hammertoes and minimally invasive hammertoe surgery](https://lexingtonpodiatry.nyc/hammertoes.html)
+- [Toenail fungus treatment, ingrown toenail removal and nail surgery](https://lexingtonpodiatry.nyc/nails.html): prescription treatment with debridement, microwave therapy, ingrown toenail removal, repair of damaged nails, bone spur correction and correction of angular deformities.
+- [Plantar wart removal](https://lexingtonpodiatry.nyc/warts.html): excision, deep debridement, SWIFT microwave therapy, professional debridement and topical treatment.
+- [Heel pain and plantar fasciitis](https://lexingtonpodiatry.nyc/heel-pain.html)
+- [Shockwave therapy](https://lexingtonpodiatry.nyc/shockwave-therapy.html)
+- [Custom orthotics](https://lexingtonpodiatry.nyc/orthotics.html) and [running orthotics](https://lexingtonpodiatry.nyc/running-orthotics.html)
+- [Foot and ankle sports injuries](https://lexingtonpodiatry.nyc/sports-injuries.html), [ankle sprains](https://lexingtonpodiatry.nyc/ankle-sprains.html) and [Achilles pain](https://lexingtonpodiatry.nyc/achilles-pain.html)
+- [Morton's neuroma](https://lexingtonpodiatry.nyc/mortons-neuroma.html), [flat feet](https://lexingtonpodiatry.nyc/flat-feet.html) and [gout](https://lexingtonpodiatry.nyc/gout.html)
+- [Diabetic foot care](https://lexingtonpodiatry.nyc/diabetic-foot-care.html) and [routine foot care](https://lexingtonpodiatry.nyc/routine-foot-care.html)
+
+## Practice
+
+- [Home](https://lexingtonpodiatry.nyc/)
+- [Office hours](https://lexingtonpodiatry.nyc/hours.html)
+- [Podiatrist near Grand Central: directions](https://lexingtonpodiatry.nyc/podiatrist-near-grand-central)
+- [Privacy policy](https://lexingtonpodiatry.nyc/privacy)
