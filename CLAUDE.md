@@ -19,7 +19,7 @@ Dr. Farooqi describes outcomes; do the work and explain decisions in plain langu
 ## Content rules
 - Every page must be genuinely useful on its own. No thin, templated, keyword-stuffed or hidden search-only pages.
 - All medical content is a **draft for Dr. Farooqi's review**. Never publish clinical claims he hasn't approved. Show him as the reviewing physician.
-- No made-up reviews, testimonials or statistics. Rating claims must match the source (Zocdoc: 4.94 from 142 reviews; Google: 5.0 from 19 reviews (both checked 2026-11-27); re-check before changing).
+- No made-up reviews, testimonials or statistics. Rating claims must match the source (Zocdoc: 4.94 from 142 reviews; Google: 5.0 from 20 reviews (checked 2026-12-10); Zocdoc checked 2026-11-27; re-check before changing).
 - Insurance: focus on in-network care, no surprises. Name only the specific in-network plans (currently Medicare, Aetna, Anthem BCBS, Cigna, 1199SEIU, TRICARE); never "most PPO plans" or "most major insurers". UnitedHealthcare and EmblemHealth are out of network and must be described that way (confirmed by Dr. Farooqi 2026-12-08).
 - No self-serving review-star markup (`aggregateRating`/`review`) in structured data.
 
