@@ -26,7 +26,9 @@ Dr. Farooqi describes outcomes; do the work and explain decisions in plain langu
 ## SEO conventions
 - Main address only (`https://lexingtonpodiatry.nyc/...`) in canonicals, sitemap and JSON-LD; never `www.`.
 - Every condition/service page needs a unique title, meta description, self-referencing canonical, a sitemap entry, and a link from the homepage "Conditions we treat" section.
-- Pages embed images as base64 data URIs, so HTML files are large (index.html ≈ 1 MB). Search with scripts that strip `data:` URIs.
+- Public pages load images from `/images/` (since 2026-12-10) so Google Images can index them; keep new pictures there, not as base64 `data:` URIs. Booking/Front Door pages still embed some data URIs, so search those with scripts that strip `data:` URIs.
+- Structured data: `sameAs`/`hasMap` point to the Google Business Profile (`https://www.google.com/maps?cid=14271669624860430084`) and Instagram. Don't add Zocdoc links: the goal is direct booking on the site.
+- Condition pages end their FAQ with a "Related care" row of links to related pages; keep it when adding a page.
 
 ## Search engines and AI assistants
 - Office hours (confirmed 2026-12-08): Mon 10-6, Tue 8-4, Wed 9-5, Thu 11-7, Fri 9-3. Keep `hours.html`, JSON-LD `openingHours` and `llms.txt` in step.
