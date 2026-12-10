@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Lexington Podiatry public booking discovery",
-    "version": "1.0.0",
-    "description": "Find practice services and booking links. The patient enters personal information and confirms the appointment on the practice booking page. Availability can change before confirmation."
+    "version": "1.1.0",
+    "description": "Find practice services, live open times and booking links. A booking link opens the practice booking page with the time already picked; the patient enters their own details and confirms there. Availability can change before confirmation."
   },
   "servers": [
     {
@@ -92,6 +92,92 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/public/times": {
+      "servers": [
+        {
+          "url": "https://shagufta-booking-343259593981.us-east1.run.app"
+        }
+      ],
+      "get": {
+        "operationId": "getOpenTimes",
+        "summary": "Live open appointment times for the next 30 days (New York time), each with a booking link that has the time picked",
+        "description": "Read-only; contains no patient information. Times are 30 minutes long. To book, open a time's bookingUrl: the patient enters name, date of birth, phone and email and confirms on that page. Add &mode=in-person or &mode=video to choose how they meet.",
+        "responses": {
+          "200": {
+            "description": "Open times",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "timeZone",
+                    "days"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "timeZone": {
+                      "type": "string"
+                    },
+                    "minutes": {
+                      "type": "integer"
+                    },
+                    "modes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "bookingUrlTemplate": {
+                      "type": "string"
+                    },
+                    "howToBook": {
+                      "type": "string"
+                    },
+                    "phone": {
+                      "type": "string"
+                    },
+                    "days": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "date": {
+                            "type": "string",
+                            "format": "date"
+                          },
+                          "times": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "time": {
+                                  "type": "string",
+                                  "pattern": "^\\d{2}:\\d{2}$"
+                                },
+                                "bookingUrl": {
+                                  "type": "string",
+                                  "format": "uri"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Times can't be checked right now; call (212) 510-8665"
           }
         }
       }
