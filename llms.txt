@@ -12,6 +12,8 @@
 - [Book an appointment](https://lexingtonpodiatry.nyc/booking): shows open times before any personal details are entered; the patient confirms the appointment on this page.
 - [New patient, in person](https://lexingtonpodiatry.nyc/booking?visit=new&mode=in-person)
 - [New patient, video visit](https://lexingtonpodiatry.nyc/booking?visit=new&mode=video)
+- [Live open times (JSON)](https://shagufta-booking-343259593981.us-east1.run.app/api/public/times): the next 30 days of open 30-minute times (New York time), each with a booking link that opens the booking page with that time already picked. The patient enters their own details and confirms there.
+- Booking link for a specific time: https://lexingtonpodiatry.nyc/booking?date=YYYY-MM-DD&time=HH:MM (add &mode=in-person or &mode=video).
 - [Booking catalog (JSON)](https://lexingtonpodiatry.nyc/booking-options.json) and [its OpenAPI description](https://lexingtonpodiatry.nyc/booking-api.json): practice details, visit types and direct booking links.
 
 ## Procedures and conditions

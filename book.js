@@ -86,15 +86,28 @@
     if (!out.ok) return say('We couldn’t load the times', 'Please try again in a moment, or call us.', true);
     clearInterval(timer);
     data = out;
-    const asked = { video: 'Video Consult', 'in-person': 'In Person' }[new URLSearchParams(location.search).get('mode')];
+    const q = new URLSearchParams(location.search);
+    const asked = { video: 'Video Consult', 'in-person': 'In Person' }[q.get('mode')];
     mode = data.modes.includes(mode) ? mode : (data.modes.includes(asked) ? asked : '');
     day = data.days.some(d => d.date === day) ? day : '';
     time = '';
     if (!data.days.length) return say('No open times right now', 'Please call us and we’ll find you a time.', false);
+    // A link may pick the time already (?date=2026-12-14&time=10:30), e.g. from the site's chat or an AI assistant.
+    // Only dates and times travel in the address; the patient still types their details and confirms here.
+    const wantDay = q.get('date'), wantTime = q.get('time');
+    if (!notice && wantDay && /^\d{4}-\d{2}-\d{2}$/.test(wantDay)) {
+      const open = data.days.find(d => d.date === wantDay);
+      if (open && open.times.includes(wantTime)) { day = wantDay; time = wantTime; }
+      else {
+        if (open) day = wantDay;
+        notice = 'That time was just taken. Please pick another.';
+      }
+    }
     show('chooser');
     $('notice').hidden = !notice;
     $('notice').textContent = notice || '';
     draw();
+    if (time) $(mode ? 'who' : 'modes').scrollIntoView({ block: 'start' });
   }
 
   function value(id) { return $(id).value.trim(); }

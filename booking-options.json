@@ -78,5 +78,7 @@
       "name": "Routine and diabetic foot care",
       "url": "https://lexingtonpodiatry.nyc/routine-foot-care.html"
     }
-  ]
+  ],
+  "openTimesUrl": "https://shagufta-booking-343259593981.us-east1.run.app/api/public/times",
+  "bookingUrlWithTime": "https://lexingtonpodiatry.nyc/booking?date={YYYY-MM-DD}&time={HH:MM}&mode={in-person|video}"
 }
