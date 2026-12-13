@@ -9,6 +9,7 @@
     orthotics: ['Orthotics pickup', 'Pick up your ', 'orthotics', 'Your custom pair is ready. Choose a time to come in and we’ll check the fit.'],
     results: ['Results review', 'Let’s go over your ', 'results', 'Choose a time to review them with Dr. Farooqi.'],
     followup: ['Follow-up visit', 'Book your ', 'follow-up', 'Choose a time to see Dr. Farooqi.'],
+    reschedule: ['Reschedule', 'Choose a ', 'new time', 'We received a request to change your appointment.'],
   };
   const MODE = { 'In Person': 'At the office', 'Video Consult': 'By video' };
   const $ = id => document.getElementById(id);
@@ -56,12 +57,18 @@
     $('kicker').textContent = kicker;
     const em = document.createElement('em'); em.textContent = word;
     $('headline').replaceChildren(before, em, '.');
-    $('welcome').textContent = (first && first !== 'there' ? `Hi ${first}. ` : '') + welcome;
+    const now = kind === 'reschedule' && data && data.current
+      ? ` Your current appointment is ${longDay(data.current.date)} at ${clock(data.current.time)}. It stays booked until you pick a new one.`
+      : '';
+    $('welcome').textContent = (first && first !== 'there' ? `Hi ${first}, w` + welcome.slice(1) : welcome) + now;
   }
 
   function booked(visit) {
-    $('headline').replaceChildren('You’re ', Object.assign(document.createElement('em'), { textContent: 'booked' }), '.');
-    $('welcome').textContent = 'We look forward to seeing you.';
+    const moved = (data && data.kind === 'reschedule') || visit.kind === 'reschedule';
+    $('headline').replaceChildren(moved ? 'Your visit is ' : 'You’re ',
+      Object.assign(document.createElement('em'), { textContent: moved ? 'moved' : 'booked' }), '.');
+    $('welcome').textContent = moved ? 'Your appointment has been moved to the new time. We look forward to seeing you.'
+      : 'We look forward to seeing you.';
     const where = visit.mode === 'Video Consult'
       ? 'By video. Our office will send your video link before the visit.'
       : 'At the office: 353 Lexington Ave, Room 1502.';
@@ -72,6 +79,7 @@
   function closed(out) {
     if (out.reason === 'booked') return booked(out);
     if (out.reason === 'expired') return say('This link has expired', 'Please call us and we’ll find you a time or send a new link.', false);
+    if (out.reason === 'changed') return say('This appointment has already changed', 'Nothing was moved. Please call us and we’ll help you find a time.', false);
     if (out.reason === 'pending') return say('We’re confirming your booking', 'Please don’t book again. Call us and we’ll confirm your time.', false);
     return say('We couldn’t load the times', 'Please try again in a moment, or call us.', true);
   }
@@ -111,10 +119,13 @@
     if (!out.ok) return closed(out);
     clearInterval(timer);
     data = out;
-    mode = data.modes.length === 1 ? data.modes[0] : (data.modes.includes(mode) ? mode : '');
+    const was = data.current && data.modes.includes(data.current.mode) ? data.current.mode : '';
+    mode = data.modes.length === 1 ? data.modes[0] : (data.modes.includes(mode) ? mode : was);
     day = data.days.some(d => d.date === day) ? day : '';
     time = '';
     headline(data.kind, data.first);
+    $('timesNote').textContent = `Times are New York time. Visits are ${data.minutes || 15} minutes.`;
+    $('confirm').textContent = data.kind === 'reschedule' ? 'Move my visit' : 'Confirm booking';
     if (!data.days.length) return say('No open times right now', 'Please call us and we’ll find you a time.', false);
     show('chooser');
     $('notice').hidden = !notice;
