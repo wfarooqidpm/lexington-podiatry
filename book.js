@@ -4,7 +4,7 @@
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
   const API = local ? 'http://localhost:8099' : 'https://shagufta-booking-343259593981.us-east1.run.app';
   const MODE = { 'In Person': 'At the office', 'Video Consult': 'By video' };
-  const FIELDS = ['first', 'last', 'dob', 'phone', 'email'];
+  const FIELDS = ['first', 'last', 'dob', 'phone', 'email'];   // dob = the Month / Day / Year boxes (birthdate.js)
   const SAY = { name: 'Please check the name.', dob: 'Please check the date of birth.', phone: 'Please enter a 10-digit phone number.',
     email: 'Please check the email address.', mode: 'Please pick how you’d like to meet.' };
   const $ = id => document.getElementById(id);
@@ -110,11 +110,12 @@
     if (time) $(mode ? 'who' : 'modes').scrollIntoView({ block: 'start' });
   }
 
-  function value(id) { return $(id).value.trim(); }
+  function value(id) { return id === 'dob' ? Birthdate.read('dob').iso : $(id).value.trim(); }
 
   function check() {
-    FIELDS.forEach(f => $(f).removeAttribute('aria-invalid'));
-    const bad = FIELDS.find(f => !value(f)) ||
+    FIELDS.forEach(f => f !== 'dob' && $(f).removeAttribute('aria-invalid'));
+    const born = Birthdate.read('dob', true);
+    const bad = FIELDS.find(f => f !== 'dob' && !value(f)) || (born.error ? 'dob' : '') ||
       (value('phone').replace(/\D/g, '').length < 10 ? 'phone' : '') ||
       (!/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(value('email')) ? 'email' : '');
     return bad;
@@ -122,6 +123,14 @@
 
   function wrong(field) {
     const id = { name: 'first', mode: '' }[field] ?? field;
+    if (id === 'dob') {
+      const born = Birthdate.read('dob', true);
+      if (!born.error) Birthdate.read('dob', false);
+      $('dob-' + (!$('dob-m').value ? 'm' : !$('dob-d').value ? 'd' : 'y')).focus();
+      $('fix').hidden = false;
+      $('fix').textContent = born.error || SAY.dob;
+      return;
+    }
     if (id) { $(id).setAttribute('aria-invalid', 'true'); $(id).focus(); }
     $('fix').hidden = false;
     $('fix').textContent = SAY[field] || (field === 'first' || field === 'last' ? SAY.name : 'Please fill in every box.');
@@ -141,7 +150,7 @@
     $('fix').hidden = true;
     const bad = check();
     if (bad) return wrong(bad);
-    const body = { first: value('first'), last: value('last'), dob: value('dob'), sex: $('sex').value,
+    const body = { first: value('first'), last: value('last'), dob: value('dob'), dob_ok: $('dob-baby').checked, sex: $('sex').value,
       phone: value('phone'), email: value('email'), date: day, time, mode, website: $('website').value,
       seconds: (Date.now() - opened) / 1000 };
     $('confirm').disabled = true;
@@ -157,6 +166,7 @@
     return say('We couldn’t book that just now', 'Nothing was booked. Please try again in a moment, or call us.', true);
   }
 
+  Birthdate.wire('dob');
   $('retry').addEventListener('click', () => load());
   $('confirm').addEventListener('click', confirm);
   $('who').addEventListener('submit', e => { e.preventDefault(); confirm(); });

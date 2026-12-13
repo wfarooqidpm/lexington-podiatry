@@ -1,0 +1,14 @@
+/* Birth date as Month / Day / Year boxes (birthdate.js). Uses the page's own input styles; layout only here. */
+.bd{border:0;margin:0;padding:0;min-width:0}
+.bd legend{padding:0;margin-bottom:6px;font:inherit;font-weight:500}
+.bd-boxes{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:8px;max-width:340px}
+.bd-box{display:block;margin:0}
+.bd-box span{display:block;font-size:12px;font-weight:500;letter-spacing:.03em;opacity:.75;margin-bottom:3px}
+.bd-box input{width:100%;margin-top:0;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.06em}
+.bd-say{margin:6px 0 0;font-size:14px;min-height:1.3em}
+.bd-say.ok{color:var(--ok,#2E6B3F)}
+.bd-say.bad{color:var(--bad,#A23B2A)}
+.bd.bad .bd-box input{border-color:var(--bad,#A23B2A)}
+.bd-baby{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:14px;font-weight:400}
+.bd-baby[hidden]{display:none}
+.bd-baby input{width:auto;min-height:0;margin:0}

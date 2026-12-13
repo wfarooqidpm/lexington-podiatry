@@ -142,7 +142,12 @@ var FDR = (function () {
       onPick(b.getAttribute(attr), b);
     });
   }
-  function invalid(ids) { var firstBad = null; ids.forEach(function (id) { var el = $(id); if (!el) return; var bad = !clean(el.value); el.setAttribute('aria-invalid', String(bad)); if (bad && !firstBad) firstBad = el; }); if (firstBad) firstBad.focus(); return !!firstBad; }
+  // Birth dates are Month / Day / Year boxes (birthdate.js), not the phone's date picker.
+  function dobField(id, label, value) { return '<div class="field">' + Birthdate.html(id, label, value) + '</div>'; }
+  function dobValue(id) { return Birthdate.read(id).iso; }
+  function invalid(ids) { var firstBad = null; ids.forEach(function (id) { var el = $(id); if (!el) return;
+    if (el.hasAttribute('data-birthdate')) { if (Birthdate.read(id, true).error && !firstBad) { firstBad = $(id + '-' + (!$(id + '-m').value ? 'm' : !$(id + '-d').value ? 'd' : 'y')); } return; }
+    var bad = !clean(el.value); el.setAttribute('aria-invalid', String(bad)); if (bad && !firstBad) firstBad = el; }); if (firstBad) firstBad.focus(); return !!firstBad; }
 
   /* ---------- screens ---------- */
   var SCREENS = {};
@@ -171,15 +176,16 @@ var FDR = (function () {
     var d = FD.data, b = FD.booking, s = sex(d.sex) || sex(b.sex);
     hero('Step 1 of ' + total() + ' · part 1 of 2', 'About you', 'We filled in what you gave us when you booked. Please check it.');
     el.innerHTML = '<div class="card">' + field('firstName', 'First name', d.firstName || b.firstName, {auto: 'given-name'}) + field('lastName', 'Last name', d.lastName || b.lastName, {auto: 'family-name'}) +
-      field('dob', 'Date of birth', d.dob || b.dob, {type: 'date', auto: 'bday'}) +
+      dobField('dob', 'Date of birth', d.dob || b.dob) +
       '<div class="field"><div class="lab" id="sexLabel">Sex <span>as listed with your insurance</span></div><div class="pair2" role="group" aria-labelledby="sexLabel" id="sexGroup"><button type="button" class="choice" data-sex="Female" aria-pressed="' + (s === 'Female') + '">Female</button><button type="button" class="choice" data-sex="Male" aria-pressed="' + (s === 'Male') + '">Male</button></div></div></div>' +
       '<div class="note" id="msg" role="alert"></div><div class="actions"><button class="btn" id="go">Looks right · continue</button></div>';
     var chosen = s;
+    Birthdate.wire('dob');
     pressGroup($('sexGroup'), 'data-sex', function (v) { chosen = v; $('sexGroup').removeAttribute('aria-invalid'); });
     $('go').onclick = function () {
       if (invalid(['firstName', 'lastName', 'dob'])) { $('msg').className = 'note bad'; $('msg').textContent = 'Please fill in the highlighted details.'; return; }
       if (!chosen) { $('msg').className = 'note bad'; $('msg').textContent = 'Please choose Female or Male, as listed with your insurance.'; $('sexGroup').querySelector('button').focus(); return; }
-      var data = {firstName: clean($('firstName').value), lastName: clean($('lastName').value), dob: $('dob').value, sex: chosen};
+      var data = {firstName: clean($('firstName').value), lastName: clean($('lastName').value), dob: dobValue('dob'), sex: chosen};
       Object.assign(FD.data, data);
       save('personal', data, false).catch(function () {});
       show('contact');
@@ -280,7 +286,7 @@ var FDR = (function () {
       '<div class="note warn hidden" id="uhc">Lexington Podiatry is out of network with UnitedHealthcare. The office will contact you about your options before your visit.</div>' +
       field('memberId', 'Member ID', v.memberId, {auto: 'off'}) + field('groupId', 'Group number', v.groupId, {hint: 'if on your card'}) + field('insurancePlan', 'Plan name', v.insurancePlan, {hint: 'optional'}) +
       '<label class="check"><input type="checkbox" id="otherHolder"' + (FD.data.subscriberIsPatient === false ? ' checked' : '') + '><span>This insurance is in someone else’s name (a parent or spouse)</span></label>' +
-      '<div id="holder" class="' + (FD.data.subscriberIsPatient === false ? '' : 'hidden') + '" style="margin-top:12px">' + field('subscriberFirstName', 'Policyholder first name', FD.data.subscriberFirstName) + field('subscriberLastName', 'Policyholder last name', FD.data.subscriberLastName) + field('subscriberDob', 'Policyholder date of birth', FD.data.subscriberDob, {type: 'date'}) + '</div>' +
+      '<div id="holder" class="' + (FD.data.subscriberIsPatient === false ? '' : 'hidden') + '" style="margin-top:12px">' + field('subscriberFirstName', 'Policyholder first name', FD.data.subscriberFirstName) + field('subscriberLastName', 'Policyholder last name', FD.data.subscriberLastName) + dobField('subscriberDob', 'Policyholder date of birth', FD.data.subscriberDob) + '</div>' +
       '<label class="check"><input type="checkbox" id="second"' + (FD.data.hasSecondaryInsurance ? ' checked' : '') + '><span>I also have a second insurance</span></label>' +
       '<div id="secondWrap" class="' + (FD.data.hasSecondaryInsurance ? '' : 'hidden') + '" style="margin-top:12px">' + field('secondaryCarrier', 'Second insurance company', FD.data.secondaryCarrier) + field('secondaryMemberId', 'Second member ID', FD.data.secondaryMemberId) + '</div>' +
       '</div>';
@@ -288,6 +294,7 @@ var FDR = (function () {
   function currentCarrier() { var on = document.querySelector('#carriers [aria-pressed=true]'); if (!on) return ''; var c = on.getAttribute('data-carrier'); return c === 'Other' ? clean($('otherCarrier').value) : c; }
   function bindInsuranceForm(cardStatus) {
     loadOptions();
+    Birthdate.wire('subscriberDob');
     function uhc() { $('uhc').classList.toggle('hidden', !/united\s*health|^uhc\b/i.test(currentCarrier())); }
     pressGroup($('carriers'), 'data-carrier', function (c) { $('otherWrap').classList.toggle('hidden', c !== 'Other'); if (c === 'Other') $('otherCarrier').focus(); uhc(); });
     $('otherCarrier').addEventListener('input', uhc); uhc();
@@ -300,7 +307,7 @@ var FDR = (function () {
       var other = $('otherHolder').checked;
       if (other && invalid(['subscriberFirstName', 'subscriberLastName', 'subscriberDob'])) { msg.className = 'note bad'; msg.textContent = 'Please add the policyholder’s details.'; return; }
       var data = insuranceData({insuranceCarrier: carrier, memberId: clean($('memberId').value), groupId: clean($('groupId').value), insurancePlan: clean($('insurancePlan').value), insuranceCardStatus: cardStatus,
-        subscriberIsPatient: !other, subscriberFirstName: other ? clean($('subscriberFirstName').value) : '', subscriberLastName: other ? clean($('subscriberLastName').value) : '', subscriberDob: other ? $('subscriberDob').value : '',
+        subscriberIsPatient: !other, subscriberFirstName: other ? clean($('subscriberFirstName').value) : '', subscriberLastName: other ? clean($('subscriberLastName').value) : '', subscriberDob: other ? dobValue('subscriberDob') : '',
         hasSecondaryInsurance: $('second').checked, secondaryCarrier: $('second').checked ? clean($('secondaryCarrier').value) : '', secondaryMemberId: $('second').checked ? clean($('secondaryMemberId').value) : ''});
       var btn = this; busy(btn, true);
       save('insurance', data, true).then(function () { FD.ins.changing = false; show('visit'); }).catch(function (e) { busy(btn, false); errorNote(msg, e); });
@@ -537,12 +544,13 @@ var FDR = (function () {
   }
   SCREENS.dob = function (el, note) {
     hero('Front Door', 'Welcome.', 'To keep your information private, please enter your date of birth.');
-    el.innerHTML = '<form class="card" id="dobForm">' + field('dobGate', 'Date of birth', FD.dob, {type: 'date', auto: 'bday'}) +
+    el.innerHTML = '<form class="card" id="dobForm">' + dobField('dobGate', 'Date of birth', FD.dob) +
       '<div class="note' + (note ? ' bad' : '') + '" id="msg" role="alert">' + esc(note || '') + '</div><div class="actions"><button class="btn" id="go">Continue</button></div></form>';
+    Birthdate.wire('dobGate');
     $('dobForm').onsubmit = function (e) {
       e.preventDefault();
       if (invalid(['dobGate'])) return;
-      FD.dob = $('dobGate').value; var btn = $('go'); busy(btn, true, 'Opening…');
+      FD.dob = dobValue('dobGate'); var btn = $('go'); busy(btn, true, 'Opening…');
       opened();
     };
   };
