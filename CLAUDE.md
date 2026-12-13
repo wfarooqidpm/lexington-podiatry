@@ -15,6 +15,7 @@ Dr. Farooqi describes outcomes; do the work and explain decisions in plain langu
 - `booking.html` (served as `/booking`), `booking-single-page.js`, `booking-agent.js`, `booking-options.json`, `booking-api.json`, `frontdoor*.{html,js}`, `visit-history.js`, `appointments/`, and `releases/*.gs` connect to Charm through the practice's scheduling gateway (Google Apps Script).
 - Don't change booking behavior. Flag anything near it before touching it, and run `for t in tests/*.cjs; do node $t; done` after any change to those files.
 - Booking page goals: simple, clearly labeled, no pop-ups, so people and AI booking agents can complete it.
+- Birth dates (booking page and Front Door `register.js`) are typed Month / Day / Year boxes from `birthdate.js` + `birthdate.css`, never `type="date"` (the phone picker opened on today and patients sent this year as their birth year, 2026-12-13). The booking service checks them again.
 
 ## Content rules
 - Every page must be genuinely useful on its own. No thin, templated, keyword-stuffed or hidden search-only pages.

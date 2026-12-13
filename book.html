@@ -14,8 +14,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="visit.css?v=1">
 <link rel="stylesheet" href="book.css?v=1">
+<link rel="stylesheet" href="birthdate.css?v=1">
 <link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
-<script src="book.js?v=3" defer></script>
+<script src="birthdate.js?v=1" defer></script>
+<script src="book.js?v=4" defer></script>
 </head>
 <body>
 <main class="card">
@@ -61,7 +63,7 @@
           <label>Last name<input id="last" name="last" autocomplete="family-name" maxlength="35" required></label>
         </div>
         <div class="row">
-          <label>Date of birth<input id="dob" name="dob" type="date" autocomplete="bday" required></label>
+          <fieldset class="bd" id="dob" data-birthdate><legend>Date of birth</legend><div class="bd-boxes"><label class="bd-box bd-m"><span>Month</span><input type="text" id="dob-m" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="MM" autocomplete="bday-month" value="" aria-describedby="dob-say"></label><label class="bd-box bd-d"><span>Day</span><input type="text" id="dob-d" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="DD" autocomplete="bday-day" value="" aria-describedby="dob-say"></label><label class="bd-box bd-y"><span>Year</span><input type="text" id="dob-y" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="YYYY" autocomplete="bday-year" value="" aria-describedby="dob-say"></label></div><p class="bd-say" id="dob-say" aria-live="polite"></p><label class="bd-baby" id="dob-babyrow" hidden><input type="checkbox" id="dob-baby"> Yes, the patient is under 1 year old</label></fieldset>
           <label>Sex <small>(as on your insurance)</small>
             <select id="sex" name="sex"><option value="">Choose</option><option value="F">Female</option><option value="M">Male</option><option value="U">Other / prefer not to say</option></select></label>
         </div>
