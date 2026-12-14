@@ -2,6 +2,16 @@
 // wakes up; the bar is timed from a typical wake-up and finishes when the open times arrive. The private key
 // is the part of the address after '#': it is only ever sent to the booking service, in the body of a request.
 (() => {
+  // A page that arrives without its styling looks broken to patients (seen Dec 14 on a pickup link). If a
+  // stylesheet of this site didn't load (a dropped request or a stale cached copy), ask for it once more.
+  document.querySelectorAll('link[rel=stylesheet]').forEach(l => {
+    const href = l.getAttribute('href') || '';
+    if (/^https?:/.test(href)) return;
+    try { if (l.sheet && l.sheet.cssRules.length) return; } catch (e) { return; }
+    const again = l.cloneNode();
+    again.href = href.split('?')[0] + '?r=' + Date.now();
+    l.after(again);
+  });
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
   const API = local ? 'http://localhost:8099' : 'https://shagufta-booking-343259593981.us-east1.run.app';
   const KEY = (location.hash.match(/^#v=([A-Za-z0-9_-]{43})$/) || [])[1];

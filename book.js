@@ -1,6 +1,16 @@
 // The booking page (book.html). Open times come from the practice's booking service; the visit request goes
 // there too, in the body of one POST. Nothing typed here is kept in the browser or put in the address.
 (() => {
+  // A page that arrives without its styling looks broken to patients (seen Dec 14 on a pickup link). If a
+  // stylesheet of this site didn't load (a dropped request or a stale cached copy), ask for it once more.
+  document.querySelectorAll('link[rel=stylesheet]').forEach(l => {
+    const href = l.getAttribute('href') || '';
+    if (/^https?:/.test(href)) return;
+    try { if (l.sheet && l.sheet.cssRules.length) return; } catch (e) { return; }
+    const again = l.cloneNode();
+    again.href = href.split('?')[0] + '?r=' + Date.now();
+    l.after(again);
+  });
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
   const API = local ? 'http://localhost:8099' : 'https://shagufta-booking-343259593981.us-east1.run.app';
   const MODE = { 'In Person': 'At the office', 'Video Consult': 'By video' };
