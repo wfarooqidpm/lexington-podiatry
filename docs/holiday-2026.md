@@ -7,6 +7,5 @@ Asked for by Dr. Farooqi on 2026-12-16.
    and the holiday line in `llms.txt`) when cleaning up.
 2. Festive styling: the `html.holiday ...` rules inside that same block (red banner,
    string of lights under the menu bar, red accent words, light snowfall in the top section).
-3. Santa hat photo: `index.html` shows `/images/dr-farooqi-holiday.webp`. The original photo
-   is unchanged at `/images/dr-farooqi.webp`; point the hero `<img>` back to it and restore
-   the alt text ("... smiling in a white coat").
+3. Santa hat photo: tried in a preview, but Dr. Farooqi chose to keep his original photo
+   (2026-12-16), so `index.html` is unchanged.
