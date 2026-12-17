@@ -47,9 +47,28 @@
   if (Date.now() >= END) return;
   var css = '.holiday-banner{background:#DDC488;color:#2B2118;font-size:15px;line-height:1.4;text-align:center;padding:10px 16px;border-bottom:1px solid rgba(43,33,24,.18);}' +
     '.holiday-banner strong{font-weight:700;}' +
-    '.holiday-banner a{color:#2B2118;font-weight:600;text-decoration:underline;white-space:nowrap;}';
+    '.holiday-banner a{color:#2B2118;font-weight:600;text-decoration:underline;white-space:nowrap;}' +
+    /* Festive touches (Dec 2026). Remove with this block after the holidays. */
+    'html.holiday .holiday-banner{background:#8E1F2B;color:#FAF7F0;border-bottom:0;}' +
+    'html.holiday .holiday-banner a{color:#F3E2B3;}' +
+    'html.holiday .holiday-banner::before{content:"\\2744";margin-right:8px;color:#F3E2B3;}' +
+    'html.holiday header.nav::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:16px;pointer-events:none;' +
+      'background:radial-gradient(circle at 12px 9px,#C8323E 0 4px,transparent 5px) 0 0/72px 16px,' +
+      'radial-gradient(circle at 36px 9px,#E2B93B 0 4px,transparent 5px) 0 0/72px 16px,' +
+      'radial-gradient(circle at 60px 9px,#2F7A55 0 4px,transparent 5px) 0 0/72px 16px;' +
+      'animation:lp-twinkle 2.4s ease-in-out infinite alternate;}' +
+    '@keyframes lp-twinkle{from{opacity:.75}to{opacity:1}}' +
+    'html.holiday h1 em,html.holiday h2 em{color:#A3263A;}' +
+    'html.holiday[data-theme="dark"] h1 em,html.holiday[data-theme="dark"] h2 em{color:#E57A84;}' +
+    'html.holiday .hero::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.55;' +
+      'background-image:radial-gradient(circle,rgba(170,150,120,.55) 0 2px,transparent 3px),radial-gradient(circle,rgba(170,150,120,.4) 0 1.5px,transparent 2.5px);' +
+      'background-size:140px 140px,90px 90px;background-position:0 0,45px 30px;animation:lp-snow 18s linear infinite;}' +
+    'html.holiday .hero>.wrap{position:relative;z-index:1;}' +
+    '@keyframes lp-snow{from{background-position:0 0,45px 30px}to{background-position:40px 560px,85px 390px}}' +
+    '@media (prefers-reduced-motion:reduce){html.holiday header.nav::after,html.holiday .hero::before{animation:none;}}';
   function add() {
     if (document.querySelector('.holiday-banner')) return;
+    document.documentElement.classList.add('holiday');
     var style = document.createElement('style');
     style.textContent = css;
     document.head.appendChild(style);
