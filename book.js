@@ -153,7 +153,7 @@
       ? 'By video. We’ll send your video link before the visit.'
       : 'At the office: 353 Lexington Ave, Room 1502.';
     say(`${longDay(visit.date)} at ${clock(visit.time)}`,
-      `${where} We’ll email you to confirm. To change or cancel, please call us.`, false);
+      `${where} We’ll email you to confirm. Don’t see it in a few minutes? Search your email for “Lexington Podiatry” and check your Spam or Promotions folder. To change or cancel, please call us.`, false);
   }
 
   async function confirm() {

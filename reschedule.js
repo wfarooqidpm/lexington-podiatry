@@ -55,7 +55,7 @@
     if (out && out.ok) {
       return done('Check your email',
         'If those details match an upcoming appointment, a private link to pick a new time is on its way to that address. ' +
-        'Nothing changes until you choose a new time. No email in a few minutes? Please call us.');
+        'Nothing changes until you choose a new time. No email in a few minutes? Check your Spam or Promotions folder, or call us.');
     }
     if (out && out.reason === 'check') return fix('Please check the name, date of birth and email.');
     if (out && out.reason === 'busy') return fix('Too many requests for now. Please call us.');
