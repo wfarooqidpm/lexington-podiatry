@@ -39,3 +39,28 @@
     });
   });
 })();
+
+/* Holiday hours banner (Dec 2026). Shows on every page that loads this file and
+   hides itself after New Year's Day. To remove early, delete this block. */
+(function () {
+  var END = Date.UTC(2027, 0, 2, 5, 0, 0); /* Jan 2, 2027, 12:00 AM Eastern */
+  if (Date.now() >= END) return;
+  var css = '.holiday-banner{background:#DDC488;color:#2B2118;font-size:15px;line-height:1.4;text-align:center;padding:10px 16px;border-bottom:1px solid rgba(43,33,24,.18);}' +
+    '.holiday-banner strong{font-weight:700;}' +
+    '.holiday-banner a{color:#2B2118;font-weight:600;text-decoration:underline;white-space:nowrap;}';
+  function add() {
+    if (document.querySelector('.holiday-banner')) return;
+    var style = document.createElement('style');
+    style.textContent = css;
+    document.head.appendChild(style);
+    var bar = document.createElement('div');
+    bar.className = 'holiday-banner';
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', 'Holiday hours');
+    bar.innerHTML = '<strong>Holiday hours:</strong> Thursday, Dec 24, open until 4 PM. ' +
+      'Closed Friday, Dec 25 and Friday, Jan 1. <a href="/hours.html">See all hours</a>';
+    document.body.insertBefore(bar, document.body.firstChild);
+  }
+  if (document.body) add();
+  else document.addEventListener('DOMContentLoaded', add);
+})();
