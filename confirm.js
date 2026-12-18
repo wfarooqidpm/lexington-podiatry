@@ -64,6 +64,11 @@
   }
 
   function booked(v) {
+    if (v.test) {   // a reviewer's "Test Reviewer" request: the patient's screen, nothing booked
+      headline('Test ', 'confirmed', '.');
+      $('welcome').textContent = 'This was a test request. No time was held and nothing was booked.';
+      return say(when(v), where(v));
+    }
     headline('You’re ', 'booked', '.');
     $('welcome').textContent = 'We look forward to seeing you.';
     say(when(v), `${where(v)} To change or cancel, please call us.`);
@@ -98,6 +103,7 @@
     headline(out.first ? `${out.first}, confirm your ` : 'Confirm your ', 'visit', '.');
     $('when').textContent = when(out);
     $('where').textContent = where(out);
+    if (out.test) $('welcome').textContent = 'Test request: pressing Confirm books nothing.';
   }
 
   document.addEventListener('DOMContentLoaded', () => {
