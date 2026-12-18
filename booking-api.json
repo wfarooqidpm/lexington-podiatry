@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Lexington Podiatry public booking discovery",
-    "version": "1.1.0",
-    "description": "Find practice services, live open times and booking links. A booking link opens the practice booking page with the time already picked; the patient enters their own details and confirms there. Availability can change before confirmation."
+    "version": "1.2.0",
+    "description": "Find practice services, live open times and booking links. A booking link opens the practice booking page with the time already picked; the patient enters their own details and confirms there. An assistant can also send a booking request (POST /api/public/request): the practice holds the time for 30 minutes and emails the patient a Confirm link; nothing is booked until the patient presses Confirm. Availability can change before confirmation."
   },
   "servers": [
     {
@@ -178,6 +178,154 @@
           },
           "503": {
             "description": "Times can't be checked right now; call (212) 510-8665"
+          }
+        }
+      }
+    },
+    "/api/public/request": {
+      "servers": [
+        {
+          "url": "https://shagufta-booking-343259593981.us-east1.run.app"
+        }
+      ],
+      "post": {
+        "operationId": "requestAppointment",
+        "summary": "Ask for an appointment at an open time; the patient confirms it by email",
+        "description": "Only with the patient's own request and details. Takes no symptoms or medical details. Holds the time for 30 minutes and emails the patient a 'Confirm my visit' link (valid 24 hours). The visit is booked only when the patient presses Confirm. Limits apply per phone/email and per hour; over them, call (212) 510-8665.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "first_name",
+                  "last_name",
+                  "date_of_birth",
+                  "phone",
+                  "email",
+                  "date",
+                  "time",
+                  "visit_mode"
+                ],
+                "properties": {
+                  "first_name": {
+                    "type": "string",
+                    "maxLength": 35
+                  },
+                  "last_name": {
+                    "type": "string",
+                    "maxLength": 35
+                  },
+                  "date_of_birth": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "YYYY-MM-DD"
+                  },
+                  "sex": {
+                    "type": "string",
+                    "enum": [
+                      "F",
+                      "M",
+                      "U"
+                    ]
+                  },
+                  "phone": {
+                    "type": "string",
+                    "description": "10-digit US mobile number"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "description": "The patient's own email: the Confirm link goes there"
+                  },
+                  "date": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "An open date from getOpenTimes"
+                  },
+                  "time": {
+                    "type": "string",
+                    "pattern": "^\\d{2}:\\d{2}$",
+                    "description": "An open time from getOpenTimes (HH:MM, New York time)"
+                  },
+                  "visit_mode": {
+                    "type": "string",
+                    "enum": [
+                      "in-person",
+                      "video"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Held and emailed (ok true, status waiting_for_patient, held_until, masked email), or the time is taken (ok false, reason taken, other_times)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "date": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "time": {
+                      "type": "string"
+                    },
+                    "mode": {
+                      "type": "string"
+                    },
+                    "held_until": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "other_times": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "date": {
+                            "type": "string",
+                            "format": "date"
+                          },
+                          "time": {
+                            "type": "string"
+                          },
+                          "bookingUrl": {
+                            "type": "string",
+                            "format": "uri"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Details to check (reason check, field)"
+          },
+          "429": {
+            "description": "Too many requests: call (212) 510-8665"
+          },
+          "503": {
+            "description": "Requests aren't working right now; nothing was held. Call (212) 510-8665"
           }
         }
       }
