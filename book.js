@@ -147,6 +147,15 @@
   }
 
   function done(visit) {
+    // The booking service sometimes asks for an email confirmation first (a form filled in very fast or by a tool,
+    // such as an AI assistant using this page): then nothing is booked until the patient presses Confirm in it.
+    if (visit.confirm === 'email') {
+      $('headline').replaceChildren('Check your ', Object.assign(document.createElement('em'), { textContent: 'email' }), '.');
+      $('welcome').textContent = 'One more step and you’re booked.';
+      return say(`${longDay(visit.date)} at ${clock(visit.time)}`,
+        `We emailed you a Confirm button. Press it by ${visit.held_until || 'the time in the email'} and the visit is booked; ` +
+        'until then nothing is booked. No email in a few minutes? Please call us.', false);
+    }
     $('headline').replaceChildren('Your time is ', Object.assign(document.createElement('em'), { textContent: 'reserved' }), '.');
     $('welcome').textContent = 'We look forward to seeing you.';
     const where = visit.mode === 'Video Consult'
