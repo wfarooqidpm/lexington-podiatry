@@ -23,9 +23,70 @@
   };
   const MODE = { 'In Person': 'At the office', 'Video Consult': 'By video' };
   const $ = id => document.getElementById(id);
-  let data = null, mode = '', day = '', time = '', timer = null;
+  let data = null, mode = '', day = '', time = '', timer = null, gone = false;
+  const CUTOFF_HOURS = 24;                  // owner 2026-12-18: online cancel closes 24 hours before; the server checks too
 
-  const show = id => ['loading', 'message', 'chooser'].forEach(x => { $(x).hidden = x !== id; });
+  function show(id) {
+    ['loading', 'message', 'chooser', 'cancelAsk'].forEach(x => { $(x).hidden = x !== id; });
+    $('bookAgain').hidden = !gone || id !== 'message';
+    offerCancel(!gone && data && data.can_cancel && (id === 'chooser' || id === 'message'));
+  }
+
+  // ---------- cancelling from the same link (owner 2026-12-18) ----------
+  const startOf = c => new Date(`${c.date}T${c.time}:00`);   // the visitor's clock; the server decides for real
+  const tooLate = () => data && data.current && (startOf(data.current) - Date.now()) < CUTOFF_HOURS * 3600e3;
+
+  function offerCancel(on) {
+    const p = $('cancelOffer');
+    p.hidden = !on;
+    if (!on) return;
+    if (tooLate()) {
+      p.replaceChildren('Need to cancel? Within 24 hours of your visit, please call us at ',
+        Object.assign(document.createElement('a'), { href: 'tel:+12125108665', textContent: '(212) 510-8665' }), '.');
+      return;
+    }
+    const b = Object.assign(document.createElement('button'), { type: 'button', className: 'linkish', textContent: 'Cancel this appointment' });
+    b.addEventListener('click', askCancel);
+    p.replaceChildren('Can’t make it at all? ', b);
+  }
+
+  function askCancel() {
+    const c = data.current;
+    clearInterval(timer);
+    show('cancelAsk');
+    $('kicker').textContent = 'Cancel';
+    $('headline').replaceChildren('Cancel your ', Object.assign(document.createElement('em'), { textContent: 'appointment' }), '?');
+    $('welcome').textContent = data.first && data.first !== 'there' ? `Hi ${data.first}, we’re sorry you can’t make it.` : 'We’re sorry you can’t make it.';
+    $('cancelTitle').textContent = `${longDay(c.date)} at ${clock(c.time)}`;
+    $('cancelText').textContent = `${c.mode === 'Video Consult' ? 'Video visit' : 'At the office, 353 Lexington Ave, Room 1502'} with Dr. Farooqi. ` +
+      'Once cancelled, this time goes to another patient.';
+    $('cancelAlt').replaceChildren();
+    if (data.days && data.days.length) {
+      const b = Object.assign(document.createElement('button'), { type: 'button', className: 'linkish', textContent: 'pick a new time instead' });
+      b.addEventListener('click', () => { headline(data.kind, data.first); show('chooser'); draw(); });
+      $('cancelAlt').append('Rather come another day? You can ', b, '.');
+    }
+  }
+
+  function cancelled(c) {
+    gone = true;
+    $('kicker').textContent = 'Cancelled';
+    $('headline').replaceChildren('Your visit is ', Object.assign(document.createElement('em'), { textContent: 'cancelled' }), '.');
+    $('welcome').textContent = 'Thanks for letting us know.';
+    say(c && c.date ? `${longDay(c.date)} at ${clock(c.time)} is cancelled` : 'Your appointment is cancelled',
+      'Nothing else to do. When you’re ready, book a new time below or call us.', false);
+  }
+
+  async function cancelNow() {
+    $('cancelYes').disabled = true;
+    loading('Cancelling your appointment…');
+    let out;
+    try { out = await post('/api/cancel', { v: KEY }); } catch (e) { out = null; }
+    $('cancelYes').disabled = false;
+    if (!out) return say('We didn’t hear back', 'Your appointment may or may not be cancelled. Please call us so we can confirm.', false);
+    if (out.ok) return cancelled(out);
+    return closed(out);
+  }
 
   function loading(text) {
     show('loading');
@@ -88,6 +149,8 @@
 
   function closed(out) {
     if (out.reason === 'booked') return booked(out);
+    if (out.reason === 'cancelled') return cancelled(out);
+    if (out.reason === 'too_late') return say('Within 24 hours of your visit', 'Online cancelling closes 24 hours before your appointment. Please call us and we’ll take care of it.', false);
     if (out.reason === 'expired') return say('This link has expired', 'Please call us and we’ll find you a time or send a new link.', false);
     if (out.reason === 'changed') return say('This appointment has already changed', 'Nothing was moved. Please call us and we’ll help you find a time.', false);
     if (out.reason === 'pending') return say('We’re confirming your booking', 'Please don’t book again. Call us and we’ll confirm your time.', false);
@@ -136,6 +199,7 @@
     headline(data.kind, data.first);
     $('timesNote').textContent = `Times are New York time. Visits are ${data.minutes || 15} minutes.`;
     $('confirm').textContent = data.kind === 'reschedule' ? 'Move my visit' : 'Confirm booking';
+    if (data.want === 'cancel' && data.can_cancel && !tooLate()) return askCancel();
     if (!data.days.length) return say('No open times right now', 'Please call us and we’ll find you a time.', false);
     show('chooser');
     $('notice').hidden = !notice;
@@ -160,6 +224,11 @@
   }
 
   $('retry').addEventListener('click', () => load());
+  $('cancelYes').addEventListener('click', cancelNow);
+  $('cancelNo').addEventListener('click', () => {
+    if (data.days && data.days.length) { headline(data.kind, data.first); show('chooser'); draw(); }
+    else say('Your appointment is still booked', `See you ${longDay(data.current.date)} at ${clock(data.current.time)}.`, false);
+  });
   $('confirm').addEventListener('click', confirm);
   if (!KEY) say('Open your invitation link', 'Please use the button in the email we sent you.', false);
   else load();
