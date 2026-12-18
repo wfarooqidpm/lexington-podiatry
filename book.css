@@ -10,3 +10,8 @@ input[aria-invalid=true]{border-color:#A23B2A;background:#FBEFEA}
 .trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
 .fix{margin:0 0 10px;color:#A23B2A;font-size:14px}
 @media (max-width:480px){.row{grid-template-columns:1fr}}
+.ins{background:var(--ivory);border:1px solid var(--line);border-left:4px solid var(--brass);border-radius:12px;padding:12px 16px;margin:0 0 20px}
+.ins h2{margin:0 0 6px;font-size:16px}
+.ins p{margin:0 0 6px;font-size:14px}
+.ins p:last-child{margin:0}
+.confirm .insnote{margin:0 0 10px;font:13px var(--text)}
