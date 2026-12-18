@@ -3,14 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<!-- Change an existing appointment (owner 2026-12-13: "so people can reschedule without emailing me").
+<!-- Change or cancel an existing appointment (owner 2026-12-13: "so people can reschedule without emailing me";
+     2026-12-18: the Reschedule and Cancel buttons in the confirmation email open this page, Cancel with ?do=cancel).
      The patient types name, birth date and email; the practice's booking service (OS3) emails a private
      reschedule link to the chart's own address when all three match. The page answers the same either way.
      No analytics or other outside scripts: keep it that way. -->
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src https://shagufta-booking-343259593981.us-east1.run.app http://localhost:8099; base-uri 'none'; form-action 'none'">
-<title>Change your appointment | Lexington Podiatry</title>
+<title>Change or cancel your appointment | Lexington Podiatry</title>
 <link rel="preconnect" href="https://shagufta-booking-343259593981.us-east1.run.app" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
@@ -19,7 +20,7 @@
 <link rel="stylesheet" href="birthdate.css?v=1">
 <link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
 <script src="birthdate.js?v=1" defer></script>
-<script src="reschedule.js?v=3" defer></script>
+<script src="reschedule.js?v=4" defer></script>
 </head>
 <body>
 <main class="card">
@@ -28,9 +29,9 @@
     <p><b>Lexington Podiatry</b><span>Wiqar Farooqi, DPM · NYC</span></p>
   </header>
   <section class="hero">
-    <p class="kicker">Reschedule</p>
-    <h1>Change your <em>appointment</em></h1>
-    <p>Tell us who the appointment is for. We’ll email a private link to the address on file, where you can pick a new time. Your current appointment stays booked until you do.</p>
+    <p class="kicker" id="kicker">Your appointment</p>
+    <h1 id="headline">Change or <em>cancel</em></h1>
+    <p id="lead">Tell us who the appointment is for. We’ll email a private link to the address on file, where you can pick a new time or cancel. Nothing changes until you do.</p>
   </section>
   <section class="body">
     <form id="who" novalidate>
@@ -42,8 +43,8 @@
       <label>Email on file<input id="email" type="email" autocomplete="email" maxlength="120" required></label>
       <label class="trap" aria-hidden="true">Website<input id="website" tabindex="-1" autocomplete="off"></label>
       <p class="fix" id="fix" role="alert" hidden></p>
-      <p><button type="submit" id="send" class="main">Email me a reschedule link</button></p>
-      <p class="quiet">Booked through Zocdoc? Please change it in Zocdoc. Need a new visit instead? <a href="/booking">Book here</a>.</p>
+      <p><button type="submit" id="send" class="main">Email me a private link</button></p>
+      <p class="quiet">Changes online close 24 hours before your visit; after that, please call us. Booked through Zocdoc? Please change or cancel it in Zocdoc. Need a new visit instead? <a href="/booking">Book here</a>.</p>
     </form>
     <div id="message" hidden>
       <h2 id="messageTitle"></h2>
@@ -57,6 +58,6 @@
     <a href="mailto:office@lexingtonpodiatry.nyc">office@lexingtonpodiatry.nyc</a> · <a href="/privacy.html">Privacy</a>
   </footer>
 </main>
-<noscript><p class="noscript">Please call us at (212) 510-8665 to change your appointment.</p></noscript>
+<noscript><p class="noscript">Please call us at (212) 510-8665 to change or cancel your appointment.</p></noscript>
 </body>
 </html>

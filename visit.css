@@ -39,6 +39,13 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--brass);outline-offs
 .confirm p{margin:0 0 10px;font:500 16px var(--display)}
 .confirm .main{width:100%}
 .notice{background:#F3E7D8;border:1px solid var(--champagne);border-radius:12px;padding:10px 14px}
+.pair{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 10px}
+.ghost{font:500 15px var(--display);letter-spacing:.04em;color:var(--brass);background:transparent;border:1px solid var(--brass);border-radius:12px;padding:13px 24px;cursor:pointer}
+.ghost:hover{background:var(--ivory)}
+a.main{text-decoration:none;color:#fff}
+.danger{background:#8A2E22}.danger:hover{background:#6E231A}
+.linkish{font:inherit;color:var(--brass);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+.cancelOffer{margin:22px 0 0;padding-top:14px;border-top:1px solid var(--line)}
 footer{background:var(--walnut);color:#D6CABA;padding:20px 24px;font-size:12px;line-height:1.9}
 footer a{color:var(--champagne)}
 .noscript{text-align:center}
