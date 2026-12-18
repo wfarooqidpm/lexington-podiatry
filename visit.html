@@ -12,9 +12,9 @@
 <link rel="preconnect" href="https://shagufta-booking-343259593981.us-east1.run.app" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="visit.css?v=2">
+<link rel="stylesheet" href="visit.css?v=3">
 <link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
-<script src="visit.js?v=2" defer></script>
+<script src="visit.js?v=3" defer></script>
 </head>
 <body>
 <main class="card">
@@ -38,6 +38,7 @@
       <h2 id="messageTitle"></h2>
       <p id="messageText"></p>
       <button type="button" id="retry" class="main" hidden>Try again</button>
+      <p id="bookAgain" hidden><a class="main" href="/booking">Book a new time</a></p>
       <p class="quiet">Our office: <a href="tel:+12125108665">(212) 510-8665</a></p>
     </div>
 
@@ -59,6 +60,18 @@
         <button type="button" id="confirm" class="main">Confirm booking</button>
       </div>
     </div>
+
+    <!-- A reschedule link can also cancel its visit (owner 2026-12-18), up to 24 hours before it. -->
+    <div id="cancelAsk" hidden>
+      <h2 id="cancelTitle">Cancel your appointment?</h2>
+      <p id="cancelText"></p>
+      <div class="pair">
+        <button type="button" id="cancelYes" class="main danger">Yes, cancel it</button>
+        <button type="button" id="cancelNo" class="ghost">Keep my appointment</button>
+      </div>
+      <p class="quiet" id="cancelAlt"></p>
+    </div>
+    <p class="cancelOffer quiet" id="cancelOffer" hidden></p>
   </section>
   <footer>
     Need help scheduling? <a href="tel:+12125108665">(212) 510-8665</a><br>

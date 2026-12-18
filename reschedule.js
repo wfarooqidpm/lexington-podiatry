@@ -1,4 +1,4 @@
-// Change an existing appointment (reschedule.html). Name, birth date and email go to the practice's booking
+// Change or cancel an existing appointment (reschedule.html; ?do=cancel from the confirmation email's Cancel button). Name, birth date and email go to the practice's booking
 // service, which emails a private reschedule link to the chart's own address when all three match. The answer
 // is the same whether or not they match, so this page never says whether someone is a patient.
 (() => {
@@ -17,6 +17,8 @@
   const $ = id => document.getElementById(id);
   const opened = Date.now();
   const EMAIL = /^[^@\s]{1,64}@[^@\s]{1,190}\.[A-Za-z]{2,}$/;
+  const WANT = new URLSearchParams(location.search).get('do') === 'cancel' ? 'cancel' : '';
+  const BUTTON = 'Email me a private link';
 
   function done(title, text) {
     $('who').hidden = true;
@@ -46,16 +48,17 @@
     try {
       const r = await fetch(API + '/api/public/reschedule', { method: 'POST', credentials: 'omit', cache: 'no-store',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ first, last, dob: dob.iso, email, website: $('website').value,
+        body: JSON.stringify({ first, last, dob: dob.iso, email, want: WANT, website: $('website').value,
           seconds: (Date.now() - opened) / 1000 }) });
       out = await r.json();
     } catch (err) { out = null; }
     $('send').disabled = false;
-    $('send').textContent = 'Email me a reschedule link';
+    $('send').textContent = BUTTON;
     if (out && out.ok) {
       return done('Check your email',
-        'If those details match an upcoming appointment, a private link to pick a new time is on its way to that address. ' +
-        'Nothing changes until you choose a new time. No email in a few minutes? Check your Spam or Promotions folder, or call us.');
+        'If those details match an upcoming appointment, a private link is on its way to that address. Open it to ' +
+        (WANT === 'cancel' ? 'cancel your visit, or pick a new time instead. ' : 'pick a new time, or cancel. ') +
+        'Nothing changes until you choose. No email in a few minutes? Check your Spam or Promotions folder, or call us.');
     }
     if (out && out.reason === 'check') return fix('Please check the name, date of birth and email.');
     if (out && out.reason === 'busy') return fix('Too many requests for now. Please call us.');
@@ -63,6 +66,12 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
+    if (WANT === 'cancel') {
+      $('kicker').textContent = 'Cancel';
+      $('headline').replaceChildren('Cancel your ', Object.assign(document.createElement('em'), { textContent: 'appointment' }));
+      $('lead').textContent = 'Tell us who the appointment is for. We’ll email a private link to the address on file, ' +
+        'where you can cancel, or pick a new time instead. Nothing changes until you do.';
+    }
     $('dobSlot').innerHTML = Birthdate.html('dob', 'Date of birth', '');
     Birthdate.wire('dob');
     $('who').addEventListener('submit', send);
