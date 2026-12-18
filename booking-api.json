@@ -99,7 +99,7 @@
     "/api/public/times": {
       "servers": [
         {
-          "url": "https://shagufta-booking-343259593981.us-east1.run.app"
+          "url": "https://book.lexingtonpodiatry.nyc"
         }
       ],
       "get": {
@@ -185,7 +185,7 @@
     "/api/public/request": {
       "servers": [
         {
-          "url": "https://shagufta-booking-343259593981.us-east1.run.app"
+          "url": "https://book.lexingtonpodiatry.nyc"
         }
       ],
       "post": {
