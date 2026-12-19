@@ -34,5 +34,5 @@ Dr. Farooqi describes outcomes; do the work and explain decisions in plain langu
 ## Search engines and AI assistants
 - Office hours (confirmed 2026-12-08): Mon 10-6, Tue 8-4, Wed 9-5, Thu 11-7, Fri 9-3. Keep `hours.html`, JSON-LD `openingHours` and `llms.txt` in step.
 - `llms.txt` is a plain summary for AI assistants: keep it to facts already on the site, and update it when services, hours or insurance change.
-- IndexNow: the key file is the 32-character hex `*.txt` at the root. After publishing changed pages, notify Bing (which also feeds ChatGPT search and Copilot) by POSTing the changed URLs to `https://www.bing.com/indexnow` with that key.
+- IndexNow: the key file is the 32-character hex `*.txt` at the root. Since 2026-12-18 every push to `main` notifies Bing (which also feeds ChatGPT search and Copilot) by itself: `.github/workflows/indexnow.yml` waits for Pages to publish, then `tools/indexnow.cjs` sends the changed sitemap pages and public data files (`llms.txt`, `sitemap.xml`, `booking-*.json`). A new public page reaches it only through `sitemap.xml`; keep private pages out of the sitemap. By hand: `node tools/indexnow.cjs --send <files>`.
 
