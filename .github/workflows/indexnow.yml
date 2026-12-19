@@ -1,0 +1,48 @@
+name: Tell Bing about changed pages
+
+# After every publish to main, tell Bing (IndexNow) which public pages changed, so Bing, and
+# ChatGPT search and Copilot, which read Bing, pick them up within hours (owner 2026-12-18).
+# Only sitemap pages and the public data files are sent (tools/indexnow.cjs). Google reads sitemap.xml.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: read
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
+
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 50
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Wait until GitHub Pages has published this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 30); do
+            NOW="$(gh api "repos/${GITHUB_REPOSITORY}/pages/builds/latest" --jq '"\(.status) \(.commit)"' 2>/dev/null || true)"
+            echo "Pages: ${NOW:-unknown}"
+            [ "$NOW" = "built ${GITHUB_SHA}" ] && exit 0
+            sleep 15
+          done
+          echo "Pages didn't report this commit within 7 minutes; sending anyway."
+      - name: Send the changed pages to Bing
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ -n "${BEFORE}" ] && git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then RANGE="${BEFORE}"; else RANGE="${GITHUB_SHA}~1"; fi
+          mapfile -t FILES < <(git diff --name-only "${RANGE}" "${GITHUB_SHA}")
+          node tools/indexnow.cjs --send "${FILES[@]}"
