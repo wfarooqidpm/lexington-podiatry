@@ -36,7 +36,7 @@ var FDR = (function () {
   function isVirtual() { return /VIDEO|VIRTUAL|TELE/.test(clean(FD.booking.visitMode).toUpperCase()); }
   function first() { return clean(FD.data.firstName || FD.booking.firstName); }
   function stateValue(v) { v = clean(v).toUpperCase(); if (!v) return 'NY'; var hit = STATES.filter(function (s) { return s[0] === v || s[1].toUpperCase() === v; })[0]; return hit ? hit[0] : ''; }
-  function total() { return FD.needSign ? 4 : 3; }
+  function total() { return FD.needSign ? 5 : 4; }
   function rid() { return 'save-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2); }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
@@ -113,7 +113,7 @@ var FDR = (function () {
   }
 
   /* ---------- page frame ---------- */
-  var ORDER = {dob: 0, welcome: 0, about: 10, contact: 20, insurance: 34, readback: 42, manual: 42, allergies: 48, visit: 52, ai: 84, sign: 92, done: 100, health: 100};
+  var ORDER = {dob: 0, welcome: 0, about: 10, contact: 20, insurance: 34, readback: 42, manual: 42, allergies: 48, visit: 52, ai: 84, sign: 92, health: 96, done: 100};
   function hero(kicker, title, lede) {
     $('kicker').textContent = kicker; $('title').innerHTML = title; $('lede').textContent = lede || '';
     $('prog').style.width = (ORDER[FD.screen] || 0) + '%';
@@ -128,7 +128,7 @@ var FDR = (function () {
     window.scrollTo(0, 0);
     var h = $('title'); if (h && push !== false) { h.setAttribute('tabindex', '-1'); h.focus({preventScroll: true}); }
   }
-  var BACK = {about: 'welcome', contact: 'about', insurance: 'contact', readback: 'insurance', manual: 'insurance', allergies: 'insurance', visit: 'allergies', ai: 'visit', sign: 'ai', health: 'done'};
+  var BACK = {about: 'welcome', contact: 'about', insurance: 'contact', readback: 'insurance', manual: 'insurance', allergies: 'insurance', visit: 'allergies', ai: 'visit', sign: 'ai'};
   function errorNote(el, e) { el.className = 'note bad'; el.textContent = (e && e.message) || 'Something went wrong. Please try again.'; }
   function busy(btn, on, label) { if (!btn) return; if (on) { btn.dataset.label = btn.textContent; btn.textContent = label || 'Saving…'; btn.disabled = true; } else { btn.textContent = btn.dataset.label || btn.textContent; btn.disabled = false; } }
   function field(id, label, value, opts) {
@@ -153,21 +153,23 @@ var FDR = (function () {
   var SCREENS = {};
   SCREENS.welcome = function (el) {
     var name = first();
-    hero('Front Door', (name ? 'Hi ' + esc(name) + '. ' : '') + 'You’re booked.<br><em>' + (FD.needSign ? 'Four' : 'Three') + ' quick steps.</em>', 'About 5 minutes. Your answers save as you go, so you can stop and come back with the same link.');
-    var steps = [['personal', 'About you', 'Mostly filled in from your booking', '1 min'], ['insurance', 'Insurance', 'A photo, or a screenshot from your app', '1 min'], ['visit', 'What brings you in', 'Allergies, then your main concern', '2–3 min'], ['contract', 'Review & sign', '', '1 min']].slice(0, total());
-    var done = {personal: submitted('personal'), insurance: submitted('insurance'), visit: submitted('visit'), contract: FD.signed || !FD.needSign};
+    hero('Front Door', (name ? 'Hi ' + esc(name) + '. ' : '') + 'You’re booked.<br><em>' + (FD.needSign ? 'Five' : 'Four') + ' quick steps.</em>', 'About 6 minutes. Your answers save as you go, so you can stop and come back with the same link.');
+    var steps = [['personal', 'About you', 'Mostly filled in from your booking', '1 min'], ['insurance', 'Insurance', 'A photo, or a screenshot from your app', '1 min'], ['visit', 'What brings you in', 'Allergies, then your main concern', '2–3 min'], ['contract', 'Review & sign', '', '1 min'], ['additional', 'Pharmacy & health', 'Optional: your pharmacy, medications and history', '2 min']].filter(function (s) { return FD.needSign || s[0] !== 'contract'; });
+    var done = {personal: submitted('personal'), insurance: submitted('insurance'), visit: submitted('visit'), contract: FD.signed || !FD.needSign, additional: submitted('additional')};
     el.innerHTML = appointmentCard('Your appointment') +
       '<div class="card"><ol class="steps">' + steps.map(function (s, i) { return '<li><span class="n' + (done[s[0]] ? ' done' : '') + '" aria-hidden="true">' + (done[s[0]] ? ICON.tick.replace('<svg', '<svg style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:3"') : i + 1) + '</span><span class="t">' + s[1] + (s[2] ? '<small>' + s[2] + '</small>' : '') + '<span class="sr">' + (done[s[0]] ? ' (done)' : '') + '</span></span><span class="m">' + (done[s[0]] ? 'Done' : s[3]) + '</span></li>'; }).join('') + '</ol></div>' +
       '<div class="actions"><button class="btn" id="go">' + (done.personal || done.insurance || done.visit ? 'Continue' : 'Start') + '</button></div>';
     $('go').onclick = function () { show(nextScreen()); };
   };
+  /* The pharmacy and health page opens by itself (owner 2026-12-22: the form used to go past it); it can be skipped. */
+  function afterSign() { return submitted('additional') ? 'done' : 'health'; }
   function nextScreen() {
     if (!submitted('personal')) return 'about';
     if (!submitted('insurance')) return 'insurance';
     if (!allergiesDone()) return 'allergies';
     if (!submitted('visit')) return 'visit';
     if (!FD.signed && FD.needSign) return 'ai';
-    return 'done';
+    return afterSign();
   }
   function appointmentCard(label) {
     return '<div class="card tint"><div class="label">' + label + '</div><div class="when">' + esc(FD.booking.appointmentDisplay || 'Your appointment') + '</div><div class="muted">' + (isVirtual() ? 'Video visit with Dr. Farooqi' : '353 Lexington Ave, Rm 1502 · 2 blocks from Grand Central') + '</div>' + (isVirtual() ? '' : '<div style="margin-top:6px"><a class="small" href="https://maps.google.com/?q=353+Lexington+Ave+New+York+NY+10016" target="_blank" rel="noopener">Directions</a></div>') + '</div>';
@@ -347,7 +349,7 @@ var FDR = (function () {
       if (pick === 'yes' && !text) { msg.className = 'note bad'; msg.textContent = 'Please tell us what you’re allergic to.'; $('allergies').focus(); return; }
       busy(btn, true, 'Saving…');
       save('allergies', {noKnownAllergies: pick === 'no', allergies: pick === 'no' ? '' : text}, true)
-        .then(function () { show(!submitted('visit') ? 'visit' : FD.needSign && !FD.signed ? 'ai' : 'done'); }).catch(function (e) { busy(btn, false); errorNote(msg, e); });
+        .then(function () { show(!submitted('visit') ? 'visit' : FD.needSign && !FD.signed ? 'ai' : afterSign()); }).catch(function (e) { busy(btn, false); errorNote(msg, e); });
     };
   };
 
@@ -369,7 +371,7 @@ var FDR = (function () {
       if (!st.plan || st.editing) { msg.className = 'note bad'; msg.textContent = 'Please tell us what brings you in, then press Next.'; var c = $('cc'); if (c) c.focus(); return; }
       if (left >= 0) { st.i = left; drawVisit(true); msg.className = 'note bad'; msg.textContent = 'Please answer: ' + st.plan.questions[left].q; return; }
       busy(btn, true, 'Saving…');
-      save('visit', visitData(), true).then(function () { show(FD.needSign && !FD.signed ? 'ai' : 'done'); }).catch(function (e) { busy(btn, false); errorNote(msg, e); });
+      save('visit', visitData(), true).then(function () { show(FD.needSign && !FD.signed ? 'ai' : afterSign()); }).catch(function (e) { busy(btn, false); errorNote(msg, e); });
     };
   };
   function has(v) { return Array.isArray(v) ? v.length > 0 : v != null && clean(v) !== ''; }
@@ -476,7 +478,7 @@ var FDR = (function () {
       '<div class="card"><label class="check"><input type="checkbox" id="agree"><span>I have read and agree to the Patient Registration, Treatment Consent &amp; Financial Agreement.</span></label>' +
       '<div class="field" style="margin-top:12px"><label for="sigName">Type your full name to sign</label><input id="sigName" class="sig" type="text" autocomplete="name" placeholder="' + esc([first(), clean(d.lastName || FD.booking.lastName)].join(' ').trim()) + '"></div>' +
       '<p class="hint">Signed today, ' + esc(new Date().toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'})) + '.</p></div>' +
-      '<div class="note" id="msg" role="alert"></div><div class="actions"><button class="btn" id="go">Sign &amp; finish</button></div>';
+      '<div class="note" id="msg" role="alert"></div><div class="actions"><button class="btn" id="go">Sign &amp; continue</button></div>';
     var a = FD.agreement, box = $('agreement');
     box.innerHTML = a && Array.isArray(a.sections) ? '<p class="small muted">' + esc(a.title || '') + ' · version ' + esc(a.version || '') + '</p>' + a.sections.map(function (s) { return '<h4>' + esc(s.title) + '</h4>' + (s.paragraphs || []).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join(''); }).join('') : '<p>Please reload the page to see the agreement.</p>';
     $('aiChange').onclick = function () { show('ai'); };
@@ -493,7 +495,7 @@ var FDR = (function () {
       var btn = this; busy(btn, true, 'Signing…'); msg.className = 'note'; msg.textContent = 'Saving your signed agreement…';
       FD.queue.then(function () { return post({action: 'sign-contract', token: FD.token, step: 'contract', submit: true, clientVersion: CLIENT, data: data, uploads: []}, 60000); })
         .then(remember).then(function (r) { if (r.contractSigned) return r; return pollSigned(0); })
-        .then(function () { show('done'); })
+        .then(function () { show(afterSign()); })
         .catch(function (e) { busy(btn, false); errorNote(msg, e.uncertain ? new Error('We could not confirm your signature yet. Please tap Sign again; you won’t be signed twice.') : e); });
     };
   };
@@ -511,40 +513,47 @@ var FDR = (function () {
     var healthDone = submitted('additional');
     el.innerHTML = '<div class="tick">' + ICON.tick + '</div>' + appointmentCard('See you') +
       '<div class="card"><div class="label">Please bring</div><ul class="pts"><li>A photo ID</li>' + (selfPay ? '' : '<li>Your insurance card, or your insurer’s app' + (hasCard ? ' (we have your picture on file)' : '') + '</li>') + '</ul></div>' +
-      (healthDone ? '<div class="note ok">Thanks for adding your health history.</div>' : '<div class="card"><div class="label">Optional · about 3 minutes</div><p style="margin:0 0 12px">Add your medications, health history and pharmacy now to save time at check-in.</p><button class="btn ghost" id="health">Add health history</button></div>') +
+      (healthDone ? '<div class="note ok">Thanks, we have your pharmacy and health answers.</div>' : '<div class="card"><div class="label">Optional · about 3 minutes</div><p style="margin:0 0 12px">You skipped your pharmacy, medications and health history. Add them now to save time at check-in.</p><button class="btn ghost" id="health">Add them now</button></div>') +
       '<p class="center muted small">Need to change your time? Call <a href="tel:+12125108665">(212) 510-8665</a>.</p>';
     if (!healthDone) $('health').onclick = function () { show('health'); };
   };
 
   SCREENS.health = function (el) {
     var d = FD.data, hist = Array.isArray(d.medicalHistory) ? d.medicalHistory : [];
-    hero('Optional', 'Your health history', 'Anything you skip, we’ll ask at check-in.');
+    hero('Step ' + total() + ' of ' + total() + ' · optional', 'Your pharmacy and health', (FD.needSign ? 'Your forms are signed. ' : '') + 'Fill in what you can. Anything you skip, we’ll ask at check-in.');
     function block(id, label, noneLabel, none, value, ph) {
       return '<div class="card"><div class="lab" style="font-weight:500;margin-bottom:8px">' + label + '</div><label class="check"><input type="checkbox" id="' + id + 'None"' + (none ? ' checked' : '') + '><span>' + noneLabel + '</span></label><div id="' + id + 'Wrap" class="' + (none ? 'hidden' : '') + '" style="margin-top:8px"><textarea id="' + id + '" aria-label="' + esc(label) + '" placeholder="' + esc(ph) + '">' + esc(value) + '</textarea></div></div>';
     }
-    el.innerHTML = block('medications', 'Medications', 'I don’t take any medications', !!d.noCurrentMedications, d.medications, 'Name and dose, one per line') +
-      '<div class="card"><div class="lab" id="pmh" style="font-weight:500;margin-bottom:8px">Do you have any of these?</div><div class="chips" role="group" aria-labelledby="pmh" id="conds">' + CONDITIONS.map(function (c) { return '<button type="button" class="chip" data-cond="' + esc(c[0]) + '" aria-pressed="' + (hist.indexOf(c[0]) >= 0) + '">' + esc(c[1]) + '</button>'; }).join('') + '</div>' + field('medicalOther', 'Anything else', d.medicalOther, {hint: 'optional'}).replace('class="field"', 'class="field" style="margin-top:14px"') + '</div>' +
+    el.innerHTML = '<div class="card"><div class="lab" style="font-weight:500;margin-bottom:8px">Which pharmacy do you use?</div>' + (d.pharmacy ? '<p style="margin:0 0 10px"><b>' + esc(d.pharmacy) + '</b><br><span class="muted">' + esc(d.pharmacyAddress || '') + '</span></p>' : '') + field('phName', 'Pharmacy name', '', {ph: 'e.g. CVS'}) + field('phZip', 'ZIP code', d.zip, {mode: 'numeric'}) + '<button class="btn ghost" id="phFind" type="button">Find pharmacy</button><div id="phList" style="margin-top:10px"></div></div>' +
+      block('medications', 'Medications', 'I don’t take any medications', !!d.noCurrentMedications, d.medications, 'Name and dose, one per line') +
+      '<div class="card"><div class="lab" id="pmh" style="font-weight:500;margin-bottom:8px">Do you have any of these?</div><div class="chips" role="group" aria-labelledby="pmh" id="conds">' + CONDITIONS.map(function (c) { return '<button type="button" class="chip" data-cond="' + esc(c[0]) + '" aria-pressed="' + (hist.indexOf(c[0]) >= 0) + '">' + esc(c[1]) + '</button>'; }).join('') + '<button type="button" class="chip" data-none="1" aria-pressed="' + (submitted('additional') && !!d.noMedicalHistory) + '">None of these</button></div>' + field('medicalOther', 'Anything else', d.medicalOther, {hint: 'optional'}).replace('class="field"', 'class="field" style="margin-top:14px"') + '</div>' +
       block('surgicalHistory', 'Past surgeries', 'No past surgeries', !!d.noSurgicalHistory, d.surgicalHistory, 'What and when') +
-      '<div class="card"><div class="label">Preferred pharmacy</div>' + (d.pharmacy ? '<p style="margin:0 0 10px"><b>' + esc(d.pharmacy) + '</b><br><span class="muted">' + esc(d.pharmacyAddress || '') + '</span></p>' : '') + field('phName', 'Pharmacy name', '', {ph: 'e.g. CVS'}) + field('phZip', 'ZIP code', d.zip, {mode: 'numeric'}) + '<button class="btn ghost" id="phFind" type="button">Find pharmacy</button><div id="phList" style="margin-top:10px"></div></div>' +
-      '<div class="note" id="msg" role="alert"></div><div class="actions"><button class="btn" id="go">Save health history</button></div>';
+      '<div class="note" id="msg" role="alert"></div><div class="actions"><button class="btn" id="go">Save and finish</button></div><div class="center"><button class="link" id="skip">Skip for now</button></div>';
+    $('skip').onclick = function () { show('done'); };
     ['medications', 'surgicalHistory'].forEach(function (id) { $(id + 'None').onchange = function () { $(id + 'Wrap').classList.toggle('hidden', this.checked); }; });
-    $('conds').addEventListener('click', function (e) { var b = e.target.closest('[data-cond]'); if (b) b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); });
-    var pharmacy = {pharmacy: d.pharmacy || '', pharmacyNpi: d.pharmacyNpi || '', pharmacyPhone: d.pharmacyPhone || '', pharmacyAddress: d.pharmacyAddress || ''};
+    $('conds').addEventListener('click', function (e) { var b = e.target.closest('[data-cond]'); if (!b) b = e.target.closest('[data-none]'); if (!b) return; var on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on));
+      if (on) Array.prototype.forEach.call(this.querySelectorAll(b.hasAttribute('data-none') ? '[data-cond]' : '[data-none]'), function (x) { x.setAttribute('aria-pressed', 'false'); }); });
+    var pharmacy = {pharmacy: d.pharmacy || '', pharmacyNpi: d.pharmacyNpi || '', pharmacyPhone: d.pharmacyPhone || '', pharmacyAddress: d.pharmacyAddress || ''}, phPicked = false;
+    $('phName').oninput = function () { phPicked = false; };
     $('phFind').onclick = function () {
       var list = $('phList'); list.textContent = 'Searching…';
       getJSON({action: 'pharmacy-search', name: clean($('phName').value), location: clean($('phZip').value), zip: clean($('phZip').value), city: clean(d.city), state: clean(d.state)}).then(function (r) {
         var rows = (r && r.results) || [];
-        if (!r || !r.success || !rows.length) { list.textContent = 'No match found. Try another name or ZIP, or skip this.'; return; }
+        if (!r || !r.success || !rows.length) { list.textContent = 'No match found. Try another name or ZIP, or leave it: we’ll save the name you typed.'; return; }
         list.innerHTML = rows.slice(0, 8).map(function (x, i) { return '<button type="button" class="choice" data-ph="' + i + '"><b>' + esc(x.name) + '</b><small>' + esc(x.address || '') + (x.phone ? ' · ' + esc(x.phone) : '') + '</small></button>'; }).join('');
-        pressGroup(list, 'data-ph', function (i) { var x = rows[+i]; pharmacy = {pharmacy: x.name || '', pharmacyNpi: x.npi || '', pharmacyPhone: x.phone || '', pharmacyAddress: x.address || ''}; });
-      }).catch(function () { list.textContent = 'Pharmacy search isn’t available right now. You can skip this.'; });
+        pressGroup(list, 'data-ph', function (i) { var x = rows[+i]; phPicked = true; pharmacy = {pharmacy: x.name || '', pharmacyNpi: x.npi || '', pharmacyPhone: x.phone || '', pharmacyAddress: x.address || ''}; });
+      }).catch(function () { list.textContent = 'Pharmacy search isn’t available right now. We’ll save the name you typed.'; });
     };
     $('go').onclick = function () {
-      var picked = Array.prototype.map.call(document.querySelectorAll('#conds [aria-pressed=true]'), function (b) { return b.getAttribute('data-cond'); });
+      var picked = Array.prototype.map.call(document.querySelectorAll('#conds [data-cond][aria-pressed=true]'), function (b) { return b.getAttribute('data-cond'); });
+      var typed = clean($('phName').value); // a pharmacy typed but not picked from the list still counts
+      if (typed && !phPicked) pharmacy = {pharmacy: typed, pharmacyNpi: '', pharmacyPhone: '', pharmacyAddress: clean($('phZip').value)};
       var data = Object.assign({noCurrentMedications: $('medicationsNone').checked, medications: $('medicationsNone').checked ? '' : $('medications').value.trim(),
-        medicalHistory: picked, noMedicalHistory: !picked.length && !clean($('medicalOther').value), medicalOther: clean($('medicalOther').value),
+        medicalHistory: picked, noMedicalHistory: $('conds').querySelector('[data-none]').getAttribute('aria-pressed') === 'true' && !picked.length && !clean($('medicalOther').value), medicalOther: clean($('medicalOther').value),
         noSurgicalHistory: $('surgicalHistoryNone').checked, surgicalHistory: $('surgicalHistoryNone').checked ? '' : clean($('surgicalHistory').value)}, pharmacy);
-      var btn = this, msg = $('msg'); busy(btn, true);
+      var btn = this, msg = $('msg');
+      if (!Object.keys(data).some(function (k) { return Array.isArray(data[k]) ? data[k].length : !!data[k]; })) { show('done'); return; } // nothing filled in = skipped, never saved as "none"
+      busy(btn, true);
       save('additional', data, true).then(function () { show('done'); }).catch(function (e) { busy(btn, false); errorNote(msg, e); });
     };
   };
@@ -578,7 +587,7 @@ var FDR = (function () {
       FD.booking = r.booking || {}; FD.data = (r.intake && r.intake.data) || {}; FD.agreement = r.agreement || null; FD.cashPrice = r.cashPrice || null;
       FD.signed = !!(r.intake && r.intake.contractSigned); FD.uploads = (r.intake && r.intake.uploadsOnFile) || [];
       FD.needSign = r.needSign !== false;
-      var target = (FD.signed || !FD.needSign) && submitted('visit') ? 'done' : FD.signed ? (allergiesDone() ? 'visit' : 'allergies') : 'welcome';
+      var target = FD.signed && !allergiesDone() ? 'allergies' : (FD.signed || !FD.needSign) && submitted('visit') && allergiesDone() ? 'done' : FD.signed ? 'visit' : 'welcome';
       try { history.replaceState({s: target}, '', location.pathname + location.search + location.hash); } catch (e) {}
       show(target, false);
     }).catch(function (e) {
