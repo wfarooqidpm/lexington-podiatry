@@ -104,7 +104,7 @@
       ],
       "get": {
         "operationId": "getOpenTimes",
-        "summary": "Live open appointment times for the next 30 days (New York time), each with a booking link that has the time picked",
+        "summary": "Live open appointment times for the next 60 days (New York time), each with a booking link that has the time picked",
         "description": "Read-only; contains no patient information. Times are 30 minutes long. To book, open a time's bookingUrl: the patient enters name, date of birth, phone and email and confirms on that page. Add &mode=in-person or &mode=video to choose how they meet.",
         "responses": {
           "200": {
