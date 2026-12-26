@@ -74,6 +74,7 @@
   .invoices li{grid-template-columns:1fr auto;padding:16px}
   .ib{grid-column:1/-1;min-width:0;padding-top:8px}
   .ib button{flex:1}
+  .invoices .state{grid-column:1/-1;justify-self:start}
   .visit h3{padding-left:16px}
   /* each service becomes a small block: its words, then its amounts by name */
   .t thead{display:none}
