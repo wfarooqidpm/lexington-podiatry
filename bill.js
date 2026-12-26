@@ -130,9 +130,9 @@
       ${one && one.table ? '<p class="links"><button class="linkish" id="pdf">Download this invoice as a PDF</button></p><p class="fix" id="pdfSay" role="status" hidden></p>' : ''}
       <section class="tell" id="tell"></section>`;
     $('bill').querySelectorAll('[data-w]').forEach(el => { el.style.flex = el.dataset.w + ' 1 0'; });
-    $('bill').querySelectorAll('[data-pay]').forEach(b => { b.onclick = () => pay(Number(b.dataset.pay), b); });
+    $('bill').querySelectorAll('[data-pay]').forEach(b => { b.onclick = () => choose(Number(b.dataset.pay), b); });
     $('bill').querySelectorAll('[data-see]').forEach(b => { b.onclick = () => go(Number(b.dataset.see)); });
-    if ($('payAll')) $('payAll').onclick = () => pay(null, $('payAll'));
+    if ($('payAll')) $('payAll').onclick = () => choose(null, $('payAll'));
     if ($('seeAll')) $('seeAll').onclick = () => go(null);
     if ($('pdf')) $('pdf').onclick = pdf;
     drawTell();
@@ -187,14 +187,47 @@
     if (text) sayOn(n, text);
   }
 
-  async function pay(n, button) {
-    const label = button.textContent, asked = n === null ? bill.total : bill.visits.find(v => v.n === n).amount;
+  // First the way to pay: a larger balance leads with the bank (a card costs the practice about 3%), and New York wants
+  // every patient told, each time and before paying, what using a credit card for a medical bill gives up, and wants them to
+  // say they understand (General Business Law 519-a). Our server won't open the card box without that (owner 2026-12-26).
+  const owed = n => n === null ? bill.total : bill.visits.find(v => v.n === n).amount;
+  function panel(n, html, picks) {
+    document.querySelectorAll('.how').forEach(el => el.remove());
+    if (!html) return;
+    const el = document.createElement('div');
+    el.className = 'how';
+    el.innerHTML = html;
+    sayOn(n, '').after(el);
+    Object.entries(picks).forEach(([k, act]) => { const b = el.querySelector(`[data-by=${k}]`); if (b) b.onclick = act; });
+    el.querySelector('h3').focus();
+    el.scrollIntoView({block: 'nearest'});
+  }
+
+  function choose(n, button) {
+    const bank = () => { panel(); pay(n, button, 'bank'); }, card = () => notice(n, button, bank), sum = owed(n);
+    if (!bill.bank) return card();
+    const lead = bill.bank_first > 0 && sum > bill.bank_first;
+    panel(n, `<h3 tabindex="-1">How would you like to pay ${usd(sum)}?</h3>
+      <div class="choices">${lead ? '<button type="button" class="main" data-by="bank">Pay from my bank account</button><button type="button" class="linkish" data-by="card">Use a card, HSA or FSA instead</button>'
+        : '<button type="button" data-by="bank">Bank account</button><button type="button" data-by="card">Card or Google Pay</button>'}</div>`, {bank, card});
+  }
+
+  function notice(n, button, bank) {
+    panel(n, `<h3 tabindex="-1">Before you pay by credit card</h3>
+      <p>New York State requires us to tell you this each time. A medical bill paid with a credit card is no longer medical debt, so you give up federal and state protections that come with medical debt, including:</p>
+      <ul><li>limits on taking your wages or placing a lien on your home</li><li>the ban on reporting medical debt to credit bureaus</li><li>limits on the interest you can be charged</li></ul>
+      <div class="choices"><button type="button" class="main" data-by="card">I understand, pay by card</button>${bill.bank ? '<button type="button" class="linkish" data-by="bank">Use my bank account instead</button>' : ''}</div>`,
+    {bank, card: () => { panel(); pay(n, button, 'card'); }});
+  }
+
+  async function pay(n, button, by) {
+    const label = button.textContent, asked = owed(n), how = {by, agreed: by === 'card'};
     const buttons = [...$('bill').querySelectorAll('[data-pay], #payAll')];          // one payment box at a time
     const back = () => { buttons.forEach(b => { b.disabled = false; }); button.textContent = label; };
     buttons.forEach(b => { b.disabled = true; });
     button.textContent = 'Opening…';
     sayOn(n, '');
-    const r = n === null ? await ask('payall') : await ask('pay', {n});
+    const r = n === null ? await ask('payall', how) : await ask('pay', {n, ...how});
     if (!r.ok) { back(); return sayOn(n, r.error, true); }
     if (r.paid) return reload(n);
     if (r.changed || Math.abs(r.amount - asked) > 0.004) return reload(n, 'The amount changed since you opened this page. Please check it, then press Pay again.');
