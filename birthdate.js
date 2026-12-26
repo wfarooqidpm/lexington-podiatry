@@ -1,6 +1,6 @@
 /* Birth date as three typed boxes (Month / Day / Year) instead of the phone's date picker.
  * The picker opened on today's date and buried the year, so patients sent this year as their birth year.
- * Number keypad on phones, 4-digit year, the date read back in words with the age, and plain checks:
+ * Number keypad on phones, 4-digit year, the date read back in words, and plain checks:
  * a real calendar day, not in the future, not over 120 years ago, and a tick to confirm a baby under 1.
  * Used by the booking page (book.js) and Front Door (register.js). Nothing is stored in the browser.
  *   Birthdate.html(id, label, value)  -> markup ('YYYY-MM-DD' value, or '')
@@ -68,8 +68,8 @@
     ['m', 'd', 'y'].forEach(function (k) { $(id + '-' + k).setAttribute('aria-invalid', String(!!err)); });
     if (problem) { say.textContent = problem; say.className = 'bd-say bad'; return; }
     if (p.full) {
-      var y = +p.y, m = +p.m, d = +p.d, a = age(y, m, d);
-      say.textContent = MONTHS[m - 1] + ' ' + d + ', ' + y + ' · ' + (a < 1 ? 'under 1 year old' : a + (a === 1 ? ' year' : ' years') + ' old');
+      // The date only, never the age (owner 2026-12-26).
+      say.textContent = MONTHS[+p.m - 1] + ' ' + +p.d + ', ' + p.y;
       say.className = 'bd-say ok';
     } else { say.textContent = ''; say.className = 'bd-say'; }
   }
