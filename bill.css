@@ -1,6 +1,6 @@
 /* The bill page, on top of visit.css (palette, type, header). Tables follow the desk's Patient Ledger, which the owner
    asked for by picture on 2026-12-25; the five money colours are the ledger's own. */
-:root{--ins:#257de0;--pt:#008a17;--off:#b8bcc4;--owes:#dc3c3d}
+:root{--ins:#257de0;--pt:#008a17;--off:#b8bcc4;--courtesy:#8a63d2;--owes:#dc3c3d}
 .billcard{max-width:920px}
 .billcard .body{min-height:180px}
 #gate{max-width:380px}
@@ -15,10 +15,23 @@
 .vhead h2{margin:0;font-size:21px}
 .vhead p{margin:2px 0 0;color:var(--soft);font-size:14px}
 .vpay{display:flex;align-items:center;gap:16px}
-.vpay b{font:500 22px var(--display);font-variant-numeric:tabular-nums}
 .vpay .main{padding:12px 22px;white-space:nowrap}
 .state{font:500 14px var(--display);color:#0B6B1B;background:#E8F4EA;border-radius:10px;padding:8px 14px}
 .state.none{color:var(--soft);background:var(--stone)}
+/* the list of invoices */
+#payAll{margin:14px 0 0;white-space:nowrap}
+.others{margin:0 0 18px;font-size:14px}
+.invoices{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;background:#fff}
+.invoices li{display:grid;grid-template-columns:1fr auto auto;gap:4px 24px;align-items:center;padding:18px 20px;border-top:1px solid var(--line)}
+.invoices li:first-child{border-top:0}
+.invoices h2{margin:0;font-size:18px}
+.iv p{margin:2px 0 0;color:var(--soft);font-size:14px}
+.ia{font:500 22px var(--display);font-variant-numeric:tabular-nums}
+.ib{display:flex;gap:10px;min-width:248px;justify-content:flex-end}
+.ib .main,.ib .plain{padding:11px 18px;white-space:nowrap}
+.ib .plain{font:500 15px var(--display);color:var(--ink);background:none;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.invoices .say{grid-column:1/-1;padding:8px 0 0}
+.say.all{padding:0 0 16px}
 .why{margin:0;padding:0 20px 16px}
 .also{margin:0 20px 16px;font-size:14px}
 @media (max-width:640px){.also{margin:0 16px 16px}}
@@ -28,8 +41,8 @@
 .key b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px}
 .bar .ins,.sw.ins{background:var(--ins)}.bar .pt,.sw.pt{background:var(--pt)}.bar .off,.sw.off{background:var(--off)}
+.bar .courtesy,.sw.courtesy{background:var(--courtesy)}.bar .other,.sw.other{background:#7d8590}
 .bar .owes,.sw.owes{background:var(--owes)}.bar .open,.sw.open{background:#fbb315}
-.sw.charge{background:var(--ink)}.sw.info{border:1.5px solid var(--soft)}.sw.other{background:var(--champagne)}
 .visit h3{margin:0;padding:14px 20px 8px;font:500 15px var(--display);border-top:1px solid var(--line)}
 .t{width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.5;font-variant-numeric:tabular-nums}
 .t th{padding:8px 10px;background:var(--stone);color:var(--soft);font-size:12px;font-weight:600;text-align:left;vertical-align:bottom}
@@ -42,9 +55,6 @@
 .t small{display:block;color:var(--soft);font-size:12.5px}
 .t tfoot td{border-top:2px solid var(--ink);border-bottom:0;font-weight:700}
 .t .due{font-weight:700}
-.act td:first-child{white-space:nowrap}
-.act tr.k-info td{color:var(--soft)}
-.act tbody tr:last-child td{border-bottom:0}
 .tell{border-top:1px solid var(--line);padding:22px 0 0;margin:26px 0 0}
 .tell h2{margin:0 0 4px}
 .tell .choices{margin:14px 0}
@@ -59,9 +69,14 @@
   .owe b{font-size:36px}
   .vhead,.why,.key,.say{padding-left:16px;padding-right:16px}
   .bar{margin-left:16px;margin-right:16px}
-  .vpay{width:100%;justify-content:space-between}
+  .vpay .main,#payAll{width:100%}
+  .vpay,.top>div{width:100%}
+  .invoices li{grid-template-columns:1fr auto;padding:16px}
+  .ib{grid-column:1/-1;min-width:0;padding-top:8px}
+  .ib button{flex:1}
+  .invoices .state{grid-column:1/-1;justify-self:start}
   .visit h3{padding-left:16px}
-  /* each service and each event becomes a small block: its words, then its amounts by name */
+  /* each service becomes a small block: its words, then its amounts by name */
   .t thead{display:none}
   .t,.t tbody,.t tfoot,.t tr,.t td{display:block}
   .t tr{padding:12px 16px;border-bottom:1px solid var(--line)}
@@ -72,6 +87,5 @@
   .t td.n::before{content:attr(data-l);color:var(--soft);font-weight:400}
   .t td.n.nil{display:none}
   .t tfoot td{border:0}
-  .act td:first-child{color:var(--soft);font-size:12.5px}
 }
-@media print{body{background:#fff;padding:0}.card{border:0}.tell,.links,.vpay .main,footer{display:none}}
+@media print{body{background:#fff;padding:0}.card{border:0}.tell,.links,.others,.vpay .main,.ib,#payAll,footer{display:none}}
