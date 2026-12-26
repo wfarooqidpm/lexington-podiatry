@@ -29,7 +29,6 @@
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px}
 .bar .ins,.sw.ins{background:var(--ins)}.bar .pt,.sw.pt{background:var(--pt)}.bar .off,.sw.off{background:var(--off)}
 .bar .owes,.sw.owes{background:var(--owes)}.bar .open,.sw.open{background:#fbb315}
-.sw.charge{background:var(--ink)}.sw.info{border:1.5px solid var(--soft)}.sw.other{background:var(--champagne)}
 .visit h3{margin:0;padding:14px 20px 8px;font:500 15px var(--display);border-top:1px solid var(--line)}
 .t{width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.5;font-variant-numeric:tabular-nums}
 .t th{padding:8px 10px;background:var(--stone);color:var(--soft);font-size:12px;font-weight:600;text-align:left;vertical-align:bottom}
@@ -42,9 +41,6 @@
 .t small{display:block;color:var(--soft);font-size:12.5px}
 .t tfoot td{border-top:2px solid var(--ink);border-bottom:0;font-weight:700}
 .t .due{font-weight:700}
-.act td:first-child{white-space:nowrap}
-.act tr.k-info td{color:var(--soft)}
-.act tbody tr:last-child td{border-bottom:0}
 .tell{border-top:1px solid var(--line);padding:22px 0 0;margin:26px 0 0}
 .tell h2{margin:0 0 4px}
 .tell .choices{margin:14px 0}
@@ -61,7 +57,7 @@
   .bar{margin-left:16px;margin-right:16px}
   .vpay{width:100%;justify-content:space-between}
   .visit h3{padding-left:16px}
-  /* each service and each event becomes a small block: its words, then its amounts by name */
+  /* each service becomes a small block: its words, then its amounts by name */
   .t thead{display:none}
   .t,.t tbody,.t tfoot,.t tr,.t td{display:block}
   .t tr{padding:12px 16px;border-bottom:1px solid var(--line)}
@@ -72,6 +68,5 @@
   .t td.n::before{content:attr(data-l);color:var(--soft);font-weight:400}
   .t td.n.nil{display:none}
   .t tfoot td{border:0}
-  .act td:first-child{color:var(--soft);font-size:12.5px}
 }
 @media print{body{background:#fff;padding:0}.card{border:0}.tell,.links,.vpay .main,footer{display:none}}

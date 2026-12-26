@@ -66,14 +66,15 @@
   }
 
   // ---------- drawing ----------
-  const COLS = [['charge', 'Charge'], ['ins', 'Insurance paid'], ['off', 'Discount'], ['pt', 'You paid'], ['due', 'You owe']];
+  const PART = {ins: 'Insurance paid', pt: 'You paid', off: 'Contracted adjustment', open: 'With insurance', owes: 'You owe'};
+  const COLS = [['charge', 'Charge'], ['off', PART.off], ['ins', PART.ins], ['pt', PART.pt], ['due', PART.owes]];
   const money = (row, k, label) => {
     const has = row[k] !== undefined && (row[k] !== 0 || k === 'due');
     return `<td class="n ${k}${has ? '' : ' nil'}" data-l="${label}">${has ? usd(k === 'charge' || k === 'due' ? row[k] : -row[k]) : '–'}</td>`;
   };
 
-  function lines(t) {
-    const cols = COLS.filter(([k]) => k === 'charge' || k === 'due' || t.total[k]);
+  function lines(t, off) {
+    const cols = COLS.filter(([k]) => k === 'charge' || k === 'due' || t.total[k]).map(([k, w]) => [k, k === 'off' ? off : w]);
     return `<h3>Services</h3><table class="t lines"><thead><tr><th>Code</th><th>Description</th>${cols.map(c => `<th class="n">${c[1]}</th>`).join('')}</tr></thead>
       <tbody>${t.rows.map(r => `<tr>${r.whole ? `<td></td><td>${esc(r.what)}</td>`
         : `<td class="code">${esc(r.code)}${r.mods ? ` <small>${esc(r.mods)}</small>` : ''}</td><td>${esc(r.what)}${r.units !== 1 ? ` × ${esc(r.units)}` : ''}${r.share ? `<small>${esc(r.share)}</small>` : ''}</td>`}
@@ -81,18 +82,8 @@
       <tfoot><tr><td></td><td>Total</td>${cols.map(c => money(t.total, ...c)).join('')}</tr></tfoot></table>`;
   }
 
-  function activity(list) {
-    if (!list.length) return '';
-    return `<h3>Activity</h3><table class="t act"><thead><tr><th>Date</th><th>What happened</th><th class="n">Charge</th><th class="n">Paid or taken off</th><th class="n">Balance</th></tr></thead>
-      <tbody>${list.map(a => `<tr class="k-${esc(a.kind)}"><td>${day(a.day)}</td><td><i class="sw ${esc(a.kind)}"></i>${esc(a.what)}</td>
-        <td class="n${a.amount > 0 ? '' : ' nil'}" data-l="Charge">${a.amount > 0 ? usd(a.amount) : ''}</td>
-        <td class="n${a.amount < 0 ? '' : ' nil'}" data-l="Paid or taken off">${a.amount < 0 ? usd(a.amount) : ''}</td>
-        <td class="n" data-l="Balance">${usd(a.balance)}</td></tr>`).join('')}</tbody></table>`;
-  }
-
-  const PART = {ins: 'Insurance paid', pt: 'You paid', off: 'Discounts and adjustments', open: 'With insurance', owes: 'You owe'};
   function visit(v) {
-    const bar = v.bar.filter(p => p[1] > 0);
+    const bar = v.bar.filter(p => p[1] > 0), off = v.off_name || PART.off;      // the server says when more than the contract came off
     const pay = v.state === 'paid' ? `<span class="state">Paid ${esc(day(v.paid.day))}. Thank you</span>`
       : v.state === 'due' ? `<b>${usd(v.amount)}</b><button class="main" data-pay="${v.n}">Pay ${usd(v.amount)}</button>`
       : '<span class="state none">Nothing to pay right now</span>';
@@ -101,11 +92,10 @@
       <p class="say" role="status" hidden></p>
       ${v.why ? `<p class="why">${esc(v.why)}</p>` : ''}
       ${v.also && v.state === 'due' ? `<p class="notice also">${esc(v.also)}</p>` : ''}
-      ${v.state === 'paid' && !v.posted ? '<p class="why">Your payment reached us. The tables below will show it once it is on your account, usually within a day.</p>' : ''}
+      ${v.state === 'paid' && !v.posted ? '<p class="why">Your payment reached us. The table below will show it once it is on your account, usually within a day.</p>' : ''}
       ${bar.length ? `<div class="bar" aria-hidden="true">${bar.map(p => `<i class="${esc(p[0])}" data-w="${p[1]}"></i>`).join('')}</div>
-        <ul class="key">${bar.map(p => `<li><i class="sw ${esc(p[0])}"></i>${PART[p[0]] || 'Other'} <b>${usd(p[1])}</b></li>`).join('')}</ul>` : ''}
-      ${v.table ? lines(v.table) : '<p class="why">We’re checking the numbers on this visit. Please call us with any question.</p>'}
-      ${activity(v.activity)}</article>`;
+        <ul class="key">${bar.map(p => `<li><i class="sw ${esc(p[0])}"></i>${p[0] === 'off' ? off : PART[p[0]] || 'Other'} <b>${usd(p[1])}</b></li>`).join('')}</ul>` : ''}
+      ${v.table ? lines(v.table, off) : '<p class="why">We’re checking the numbers on this visit. Please call us with any question.</p>'}</article>`;
   }
 
   function show(r) {
