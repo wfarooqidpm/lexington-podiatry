@@ -1,13 +1,13 @@
 /* The billing statement page, on top of visit.css. Tables follow the desk's Patient Ledger, which the owner asked for by
-   picture on 2026-12-25; the five money colours are the ledger's own. Look: billing is teal and green, shaded, less dressy
+   picture on 2026-12-25; the five money colours are the ledger's own. Look: billing is navy and cream, shaded, less dressy
    than the tan and brown of the rest of the site (his rule, 2026-12-26). The emails and PDFs from billing@ wear the same
    colours (lexington-assistant app/billstyle.py). */
-:root{--ivory:#F4FAF7;--stone:#DCEEE8;--tint:#EDF6F2;--page:#D5E6E1;--card:#FFFFFF;--ink:#17302E;--soft:#4C6562;--brass:#0F6466;--deep:#0E3F40;--champagne:#9FDCBF;--walnut:#0E3F40;--line:#C3DAD4;--green:#2C7A53;--display:Helvetica,Arial,sans-serif;--text:Helvetica,Arial,sans-serif;
+:root{--ivory:#FFFFFF;--stone:#F4EFE4;--tint:#FAF7F0;--page:#ECE7DC;--card:#FFFFFF;--ink:#1F2A3A;--soft:#626468;--brass:#22385A;--deep:#1B2C48;--champagne:#E8CF9A;--walnut:#1B2C48;--line:#DDD6C8;--gold:#94702F;--display:Helvetica,Arial,sans-serif;--text:Helvetica,Arial,sans-serif;
 --ins:#257de0;--pt:#008a17;--off:#b8bcc4;--courtesy:#8a63d2;--owes:#dc3c3d}
 .card{border-radius:16px}
 .brand{padding:16px 24px;gap:12px;font-weight:700;font-size:17px;color:var(--brass);border-bottom:3px solid var(--brass)}
 .brand img{height:40px;display:block}
-.brand span{margin-left:auto;font-weight:700;font-size:13px;color:var(--green)}
+.brand span{margin-left:auto;font-weight:700;font-size:13px;color:var(--gold)}
 .hero{padding:26px 24px 24px}
 h1{font-size:27px;font-weight:700;color:var(--brass)}
 h2,.choices button,.main,.ghost,.confirm p{font-weight:700;letter-spacing:0}
@@ -15,7 +15,7 @@ h2,.choices button,.main,.ghost,.confirm p{font-weight:700;letter-spacing:0}
 .main,.ghost{font-size:14px;padding:12px 20px}
 .choices button{background:#fff;color:var(--brass);border-color:var(--brass)}
 .notice{background:var(--tint);border-color:var(--line)}
-footer{color:#CFE3DD}
+footer{color:#DDD9CE}
 .billcard{max-width:920px}
 .billcard .body{min-height:180px}
 #gate{max-width:380px}
