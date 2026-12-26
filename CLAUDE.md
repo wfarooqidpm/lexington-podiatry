@@ -36,3 +36,8 @@ Dr. Farooqi describes outcomes; do the work and explain decisions in plain langu
 - `llms.txt` is a plain summary for AI assistants: keep it to facts already on the site, and update it when services, hours or insurance change.
 - IndexNow: the key file is the 32-character hex `*.txt` at the root. Since 2026-12-18 every push to `main` notifies Bing (which also feeds ChatGPT search and Copilot) by itself: `.github/workflows/indexnow.yml` waits for Pages to publish, then `tools/indexnow.cjs` sends the changed sitemap pages and public data files (`llms.txt`, `sitemap.xml`, `booking-*.json`). A new public page reaches it only through `sitemap.xml`; keep private pages out of the sitemap. By hand: `node tools/indexnow.cjs --send <files>`.
 
+
+## The bill page (`bill.html`, `bill.js`, `bill.css`)
+- A patient's bill, opened from the link in the bill email (`/bill#b=<key>`) with their birth date. The numbers, the PDF and the messages come from the practice's own server (repo `lexington-assistant`: `app/billpublic.py`, `app/billpage.py`); the card box is Helcim's (HelcimPay.js).
+- Private: `noindex`, not in the sitemap, no analytics. The key stays after the `#`; nothing is kept in the browser.
+- The bill email looks for this page (it must answer at `/bill` and load `bill.js`) and falls back to Helcim's own page when it is gone, so don't rename the files.

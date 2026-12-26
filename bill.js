@@ -1,0 +1,240 @@
+// The patient's bill (bill.html). The key sits after the # in the emailed link, so it never reaches a server log.
+// The date of birth is asked for on every opening and is kept only in this page's memory, never in the browser's storage.
+(() => {
+  // A page that arrives without its styling looks broken to patients: ask once more for a stylesheet that didn't load.
+  document.querySelectorAll('link[rel=stylesheet]').forEach(l => {
+    const href = l.getAttribute('href') || '';
+    if (/^https?:/.test(href)) return;
+    try { if (l.sheet && l.sheet.cssRules.length) return; } catch (e) { return; }
+    const again = l.cloneNode();
+    again.href = href.split('?')[0] + '?r=' + Date.now();
+    l.after(again);
+  });
+  const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+  const API = local ? 'http://localhost:8099' : 'https://shagufta-booking-343259593981.us-east1.run.app';
+  const HELCIM = 'https://secure.helcim.app';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const KEY = hash.get('b') || '', KINDS = {paid: 'I already paid', explain: 'Please explain this bill', error: 'Something looks wrong'};
+  let dob = '', bill = null, kind = KINDS[hash.get('tell')] ? hash.get('tell') : '', words = '', first = true;
+
+  const usd = n => (n < 0 ? '−' : '') + '$' + Math.abs(n || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  const day = (iso, long) => {
+    const p = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    return p ? new Date(+p[1], +p[2] - 1, +p[3]).toLocaleDateString('en-US', {month: long ? 'long' : 'short', day: 'numeric', year: 'numeric'}) : '';
+  };
+
+  async function ask(action, more) {
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 120000);
+    try {
+      const r = await fetch(API + '/api/bill', {method: 'POST', headers: {'Content-Type': 'application/json'}, signal: stop.signal,
+        body: JSON.stringify({action, key: KEY, dob, ...more})});
+      return await r.json();
+    } catch (e) {
+      return {ok: false, error: 'We couldn’t connect. Please check your internet and try again.'};
+    } finally { clearTimeout(timer); }
+  }
+
+  function message(title, text) {
+    $('gate').hidden = $('bill').hidden = true;
+    $('message').hidden = false;
+    $('messageTitle').textContent = title;
+    $('messageText').textContent = text;
+  }
+
+  // ---------- opening ----------
+  async function open(e) {
+    e.preventDefault();
+    const d = Birthdate.read('dob', true);
+    if (d.error) return;
+    dob = d.iso;
+    $('fix').hidden = true;
+    $('open').disabled = true;
+    $('open').textContent = 'Opening your bill…';
+    const r = await ask('view');
+    $('open').disabled = false;
+    $('open').textContent = 'Open my bill';
+    if (r.gone) return message('This link has ended', r.error);
+    if (!r.ok) { $('fix').hidden = false; $('fix').textContent = r.error; return; }
+    $('gate').hidden = true;
+    $('bill').hidden = false;
+    show(r);
+    const v = hash.has('v') ? $('visit-' + Number(hash.get('v'))) : null, to = kind ? $('tell') : v;
+    if (to && first) to.scrollIntoView({block: 'start'});
+    first = false;
+  }
+
+  // ---------- drawing ----------
+  const COLS = [['charge', 'Charge'], ['ins', 'Insurance paid'], ['off', 'Discount'], ['pt', 'You paid'], ['due', 'You owe']];
+  const money = (row, k, label) => {
+    const has = row[k] !== undefined && (row[k] !== 0 || k === 'due');
+    return `<td class="n ${k}${has ? '' : ' nil'}" data-l="${label}">${has ? usd(k === 'charge' || k === 'due' ? row[k] : -row[k]) : '–'}</td>`;
+  };
+
+  function lines(t) {
+    const cols = COLS.filter(([k]) => k === 'charge' || k === 'due' || t.total[k]);
+    return `<h3>Services</h3><table class="t lines"><thead><tr><th>Code</th><th>Description</th>${cols.map(c => `<th class="n">${c[1]}</th>`).join('')}</tr></thead>
+      <tbody>${t.rows.map(r => `<tr>${r.whole ? `<td></td><td>${esc(r.what)}</td>`
+        : `<td class="code">${esc(r.code)}${r.mods ? ` <small>${esc(r.mods)}</small>` : ''}</td><td>${esc(r.what)}${r.units !== 1 ? ` × ${esc(r.units)}` : ''}${r.share ? `<small>${esc(r.share)}</small>` : ''}</td>`}
+        ${cols.map(c => money(r, ...c)).join('')}</tr>`).join('')}</tbody>
+      <tfoot><tr><td></td><td>Total</td>${cols.map(c => money(t.total, ...c)).join('')}</tr></tfoot></table>`;
+  }
+
+  function activity(list) {
+    if (!list.length) return '';
+    return `<h3>Activity</h3><table class="t act"><thead><tr><th>Date</th><th>What happened</th><th class="n">Charge</th><th class="n">Paid or taken off</th><th class="n">Balance</th></tr></thead>
+      <tbody>${list.map(a => `<tr class="k-${esc(a.kind)}"><td>${day(a.day)}</td><td><i class="sw ${esc(a.kind)}"></i>${esc(a.what)}</td>
+        <td class="n${a.amount > 0 ? '' : ' nil'}" data-l="Charge">${a.amount > 0 ? usd(a.amount) : ''}</td>
+        <td class="n${a.amount < 0 ? '' : ' nil'}" data-l="Paid or taken off">${a.amount < 0 ? usd(a.amount) : ''}</td>
+        <td class="n" data-l="Balance">${usd(a.balance)}</td></tr>`).join('')}</tbody></table>`;
+  }
+
+  const PART = {ins: 'Insurance paid', pt: 'You paid', off: 'Discounts and adjustments', open: 'With insurance', owes: 'You owe'};
+  function visit(v) {
+    const bar = v.bar.filter(p => p[1] > 0);
+    const pay = v.state === 'paid' ? `<span class="state">Paid ${esc(day(v.paid.day))}. Thank you</span>`
+      : v.state === 'due' ? `<b>${usd(v.amount)}</b><button class="main" data-pay="${v.n}">Pay ${usd(v.amount)}</button>`
+      : '<span class="state none">Nothing to pay right now</span>';
+    return `<article class="visit" id="visit-${v.n}"><div class="vhead"><div><h2>Visit on ${esc(day(v.day, true))}</h2>
+        ${v.payer ? `<p>Billed to ${esc(v.payer)}</p>` : ''}</div><div class="vpay">${pay}</div></div>
+      <p class="say" role="status" hidden></p>
+      ${v.why ? `<p class="why">${esc(v.why)}</p>` : ''}
+      ${v.also && v.state === 'due' ? `<p class="notice also">${esc(v.also)}</p>` : ''}
+      ${v.state === 'paid' && !v.posted ? '<p class="why">Your payment reached us. The tables below will show it once it is on your account, usually within a day.</p>' : ''}
+      ${bar.length ? `<div class="bar" aria-hidden="true">${bar.map(p => `<i class="${esc(p[0])}" data-w="${p[1]}"></i>`).join('')}</div>
+        <ul class="key">${bar.map(p => `<li><i class="sw ${esc(p[0])}"></i>${PART[p[0]] || 'Other'} <b>${usd(p[1])}</b></li>`).join('')}</ul>` : ''}
+      ${v.table ? lines(v.table) : '<p class="why">We’re checking the numbers on this visit. Please call us with any question.</p>'}
+      ${activity(v.activity)}</article>`;
+  }
+
+  function show(r) {
+    bill = r;
+    $('kicker').textContent = 'Billed ' + day(r.billed, true);
+    $('lead').textContent = 'What was charged, what your insurance did, and what is left for you.';
+    $('bill').innerHTML = `<div class="top"><p class="owe"><span>${r.total > 0 ? 'You owe' : 'Balance on this bill'}</span><b>${usd(r.total)}</b></p>
+        <p class="who"><b>${esc(r.name)}</b><br>Account ${esc(r.record)}</p></div>
+      ${r.visits.map(visit).join('')}
+      <p class="links"><button class="linkish" id="pdf">Download this bill as a PDF</button></p><p class="fix" id="pdfSay" role="status" hidden></p>
+      <section class="tell" id="tell"></section>`;
+    $('bill').querySelectorAll('[data-w]').forEach(el => { el.style.flex = el.dataset.w + ' 1 0'; });
+    $('bill').querySelectorAll('[data-pay]').forEach(b => { b.onclick = () => pay(Number(b.dataset.pay), b); });
+    $('pdf').onclick = pdf;
+    drawTell();
+  }
+
+  // ---------- writing back ----------
+  function drawTell(done) {
+    const box = $('tell'), sent = bill.notes.map(n => `<p class="sent">You wrote to us on ${esc(day(n.at))}: ${esc(KINDS[n.kind].toLowerCase())}.${n.answered ? '' : ' We’ll get back to you.'}</p>`).join('');
+    box.innerHTML = `<h2>Something to tell us first?</h2>${done ? '<p class="notice">Thank you, we have your message. We’ll reply by email or phone. You don’t need to pay until you hear from us.</p>' : `
+      <p class="quiet">It goes straight to our billing desk.</p>${sent}
+      <div class="choices">${Object.entries(KINDS).map(([k, t]) => `<button type="button" data-k="${k}" aria-pressed="${k === kind}">${t}</button>`).join('')}</div>
+      ${kind ? `<label for="words">${{paid: 'When and how did you pay? (optional)', explain: 'What should we explain?', error: 'What looks wrong?'}[kind]}</label>
+        <textarea id="words" maxlength="1000">${esc(words)}</textarea><p class="fix" id="tellSay" role="alert" hidden></p>
+        <button class="main" id="tellSend">Send to the billing desk</button>` : ''}`}`;
+    box.querySelectorAll('[data-k]').forEach(b => { b.onclick = () => { words = $('words') ? $('words').value : words; kind = b.dataset.k; drawTell(); $('words').focus(); }; });
+    if ($('tellSend')) $('tellSend').onclick = async () => {
+      words = $('words').value.trim();
+      const say = t => { $('tellSay').hidden = false; $('tellSay').textContent = t; };
+      if (kind !== 'paid' && words.length < 3) return say('Please write a few words so we know what to look at.');
+      $('tellSend').disabled = true;
+      const r = await ask('tell', {kind, words});
+      if (!r.ok) { $('tellSend').disabled = false; return say(r.error); }
+      kind = words = '';
+      drawTell(true);
+    };
+  }
+
+  // ---------- paying ----------
+  const sayOn = (n, text, bad) => {
+    const el = $('visit-' + n).querySelector('.say');
+    el.hidden = !text; el.textContent = text || ''; el.classList.toggle('bad', !!bad);
+    return el;
+  };
+  let script;
+  const helcim = () => script = script || new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = HELCIM + '/helcim-pay/services/start.js';
+    s.onload = () => (window.appendHelcimPayIframe ? ok() : no());
+    s.onerror = () => { script = null; s.remove(); no(); };
+    document.head.append(s);
+  });
+
+  async function reload(n, text) {
+    const r = await ask('view');
+    if (r.ok) show(r);
+    if (text) sayOn(n, text);
+  }
+
+  async function pay(n, button) {
+    const label = button.textContent, asked = bill.visits.find(v => v.n === n).amount;
+    const back = () => { button.disabled = false; button.textContent = label; };
+    button.disabled = true;
+    button.textContent = 'Opening…';
+    sayOn(n, '');
+    const r = await ask('pay', {n});
+    if (!r.ok) { back(); return sayOn(n, r.error, true); }
+    if (r.paid) return reload(n);
+    if (r.changed || Math.abs(r.amount - asked) > 0.004) return reload(n, 'The amount changed since you opened this page. Please check it, then press Pay again.');
+    const hosted = () => {              // the card box can't open here: Helcim's own page takes the same payment
+      back();
+      const el = sayOn(n, 'Please pay on our card processor’s secure page: ');
+      const a = document.createElement('a');
+      a.href = r.url; a.rel = 'noreferrer'; a.textContent = 'Continue to pay ' + usd(r.amount);
+      el.append(a);
+    };
+    if (!r.token || !r.url.startsWith('https://')) return hosted();
+    try { await helcim(); } catch (e) { return hosted(); }
+    let done = false;
+    const heard = async ev => {
+      if (ev.origin !== HELCIM || !ev.data || ev.data.eventName !== 'helcim-pay-js-' + r.token) return;
+      const st = ev.data.eventStatus;
+      if (st === 'SUCCESS' && !done) {
+        done = true;
+        window.removeEventListener('message', heard);
+        try { window.removeHelcimPayIframe(); } catch (e) { /* already closed */ }
+        button.textContent = 'Confirming…';
+        for (const wait of [0, 3000, 6000]) {          // Helcim is asked, not this browser
+          await new Promise(ok => setTimeout(ok, wait));
+          if ((await ask('paid', {n})).paid) return reload(n);
+        }
+        button.hidden = true;                          // never invite a second payment
+        sayOn(n, 'Your payment went through. We’re still recording it, so please don’t pay again. Your receipt comes by email.');
+      } else if (st === 'ABORTED' && !done) {
+        window.removeEventListener('message', heard);
+        try { window.removeHelcimPayIframe(); } catch (e) { /* already closed */ }
+        back();
+        sayOn(n, 'The card wasn’t accepted and nothing was charged. Please try again or use another card.', true);
+      } else if (st === 'HIDE') {
+        try { window.removeHelcimPayIframe(); } catch (e) { /* already closed */ }
+        if (!done) { window.removeEventListener('message', heard); back(); }
+      }
+    };
+    window.addEventListener('message', heard);
+    button.textContent = 'Card box open';
+    window.appendHelcimPayIframe(r.token, true);
+  }
+
+  async function pdf() {
+    $('pdf').disabled = true;
+    $('pdf').textContent = 'Making the PDF…';
+    const r = await ask('pdf');
+    $('pdf').disabled = false;
+    $('pdf').textContent = 'Download this bill as a PDF';
+    $('pdfSay').hidden = r.ok;
+    if (!r.ok) { $('pdfSay').textContent = r.error; return; }
+    const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(r.pdf), c => c.charCodeAt(0))], {type: 'application/pdf'}));
+    const a = document.createElement('a');
+    a.href = url; a.download = 'Bill from Lexington Podiatry.pdf';
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+
+  if (!/^[A-Za-z0-9_-]{43}$/.test(KEY)) message('Please open your bill from the email', 'Use the button in the email we sent you, or call us at (212) 510-8665.');
+  else {
+    $('dobSlot').innerHTML = Birthdate.html('dob', 'Patient’s date of birth', '');
+    Birthdate.wire('dob');
+    $('gate').hidden = false;
+    $('gate').addEventListener('submit', open);
+  }
+})();
