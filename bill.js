@@ -1,4 +1,5 @@
-// The patient's bill (bill.html). The key sits after the # in the emailed link, so it never reaches a server log.
+// The patient's bill (bill.html). Each visit is an invoice of its own; with more than one, a list of them all with "Pay all"
+// at the top (owner 2026-12-26). The email's buttons open one invoice (&v=<place in the list>) or the list. The key sits after the # in the emailed link, so it never reaches a server log.
 // The date of birth is asked for on every opening and is kept only in this page's memory, never in the browser's storage.
 (() => {
   // A page that arrives without its styling looks broken to patients: ask once more for a stylesheet that didn't load.
@@ -17,7 +18,8 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const hash = new URLSearchParams(location.hash.slice(1));
   const KEY = hash.get('b') || '', KINDS = {paid: 'I already paid', explain: 'Please explain this bill', error: 'Something looks wrong'};
-  let dob = '', bill = null, kind = KINDS[hash.get('tell')] ? hash.get('tell') : '', words = '', first = true;
+  // at: the invoice on the screen by its place in the list, null = the list
+  let dob = '', bill = null, at = /^\d+$/.test(hash.get('v') || '') ? Number(hash.get('v')) : null, kind = KINDS[hash.get('tell')] ? hash.get('tell') : '', words = '', first = true;
 
   const usd = n => (n < 0 ? '−' : '') + '$' + Math.abs(n || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
   const day = (iso, long) => {
@@ -60,21 +62,20 @@
     $('gate').hidden = true;
     $('bill').hidden = false;
     show(r);
-    const v = hash.has('v') ? $('visit-' + Number(hash.get('v'))) : null, to = kind ? $('tell') : v;
-    if (to && first) to.scrollIntoView({block: 'start'});
+    if (kind && first) $('tell').scrollIntoView({block: 'start'});
     first = false;
   }
 
   // ---------- drawing ----------
-  const PART = {ins: 'Insurance paid', pt: 'You paid', off: 'Contracted adjustment', open: 'With insurance', owes: 'You owe'};
-  const COLS = [['charge', 'Charge'], ['off', PART.off], ['ins', PART.ins], ['pt', PART.pt], ['due', PART.owes]];
+  const PART = {ins: 'Insurance paid', pt: 'You paid', off: 'Contracted adjustment', courtesy: 'Courtesy', other: 'Other credit', open: 'With insurance', owes: 'You owe'};
+  const COLS = [['charge', 'Charge'], ['off', PART.off], ['courtesy', PART.courtesy], ['ins', PART.ins], ['pt', PART.pt], ['due', PART.owes]];
   const money = (row, k, label) => {
     const has = row[k] !== undefined && (row[k] !== 0 || k === 'due');
     return `<td class="n ${k}${has ? '' : ' nil'}" data-l="${label}">${has ? usd(k === 'charge' || k === 'due' ? row[k] : -row[k]) : '–'}</td>`;
   };
 
-  function lines(t, off) {
-    const cols = COLS.filter(([k]) => k === 'charge' || k === 'due' || t.total[k]).map(([k, w]) => [k, k === 'off' ? off : w]);
+  function lines(t) {
+    const cols = COLS.filter(([k]) => k === 'charge' || k === 'due' || t.total[k]);
     return `<h3>Services</h3><table class="t lines"><thead><tr><th>Code</th><th>Description</th>${cols.map(c => `<th class="n">${c[1]}</th>`).join('')}</tr></thead>
       <tbody>${t.rows.map(r => `<tr>${r.whole ? `<td></td><td>${esc(r.what)}</td>`
         : `<td class="code">${esc(r.code)}${r.mods ? ` <small>${esc(r.mods)}</small>` : ''}</td><td>${esc(r.what)}${r.units !== 1 ? ` × ${esc(r.units)}` : ''}${r.share ? `<small>${esc(r.share)}</small>` : ''}</td>`}
@@ -83,10 +84,7 @@
   }
 
   function visit(v) {
-    const bar = v.bar.filter(p => p[1] > 0), off = v.off_name || PART.off;      // the server says when more than the contract came off
-    const pay = v.state === 'paid' ? `<span class="state">Paid ${esc(day(v.paid.day))}. Thank you</span>`
-      : v.state === 'due' ? `<b>${usd(v.amount)}</b><button class="main" data-pay="${v.n}">Pay ${usd(v.amount)}</button>`
-      : '<span class="state none">Nothing to pay right now</span>';
+    const bar = v.bar.filter(p => p[1] > 0), pay = v.state === 'due' ? `<button class="main" data-pay="${v.n}">Pay ${usd(v.amount)}</button>` : state(v);
     return `<article class="visit" id="visit-${v.n}"><div class="vhead"><div><h2>Visit on ${esc(day(v.day, true))}</h2>
         ${v.payer ? `<p>Billed to ${esc(v.payer)}</p>` : ''}</div><div class="vpay">${pay}</div></div>
       <p class="say" role="status" hidden></p>
@@ -94,23 +92,50 @@
       ${v.also && v.state === 'due' ? `<p class="notice also">${esc(v.also)}</p>` : ''}
       ${v.state === 'paid' && !v.posted ? '<p class="why">Your payment reached us. The table below will show it once it is on your account, usually within a day.</p>' : ''}
       ${bar.length ? `<div class="bar" aria-hidden="true">${bar.map(p => `<i class="${esc(p[0])}" data-w="${p[1]}"></i>`).join('')}</div>
-        <ul class="key">${bar.map(p => `<li><i class="sw ${esc(p[0])}"></i>${p[0] === 'off' ? off : PART[p[0]] || 'Other'} <b>${usd(p[1])}</b></li>`).join('')}</ul>` : ''}
-      ${v.table ? lines(v.table, off) : '<p class="why">We’re checking the numbers on this visit. Please call us with any question.</p>'}</article>`;
+        <ul class="key">${bar.map(p => `<li><i class="sw ${esc(p[0])}"></i>${PART[p[0]] || 'Other'} <b>${usd(p[1])}</b></li>`).join('')}</ul>` : ''}
+      ${v.table ? lines(v.table) : '<p class="why">We’re checking the numbers on this invoice. Please call us with any question.</p>'}</article>`;
   }
+
+  const state = v => v.state === 'paid' ? `<span class="state">Paid ${esc(day(v.paid.day))}. Thank you</span>` : '<span class="state none">Nothing to pay right now</span>';
+
+  // every invoice on one screen: the total with "Pay all", then a line for each
+  const list = r => `<p class="say all" id="allSay" role="status" hidden></p>
+    <ul class="invoices">${[...r.visits].sort((a, b) => (b.state === 'due') - (a.state === 'due') || (a.day < b.day ? 1 : -1)).map(v => `<li id="visit-${v.n}">
+      <div class="iv"><h2>Visit on ${esc(day(v.day, true))}</h2>${v.payer ? `<p>Billed to ${esc(v.payer)}</p>` : ''}</div>
+      ${v.state === 'due' ? `<b class="ia">${usd(v.amount)}</b>` : state(v)}
+      <div class="ib"><button class="plain" data-see="${v.n}">See invoice</button>${v.state === 'due' ? `<button class="main" data-pay="${v.n}">Pay ${usd(v.amount)}</button>` : ''}</div>
+      <p class="say" role="status" hidden></p></li>`).join('')}</ul>`;
 
   function show(r) {
     bill = r;
+    if (r.visits.length === 1) at = r.visits[0].n;
+    const one = at === null ? null : r.visits.find(v => v.n === at), due = r.visits.filter(v => v.state === 'due'), rest = one ? due.filter(v => v !== one) : [];
+    if (!one) at = null;
+    const owe = one ? one.amount : r.total;
     $('kicker').textContent = 'Billed ' + day(r.billed, true);
-    $('lead').textContent = 'What was charged, what your insurance did, and what is left for you.';
-    $('bill').innerHTML = `<div class="top"><p class="owe"><span>${r.total > 0 ? 'You owe' : 'Balance on this bill'}</span><b>${usd(r.total)}</b></p>
+    $('headline').innerHTML = one ? 'Your <em>invoice</em>' : 'Your <em>invoices</em>';
+    $('lead').textContent = one ? 'What was charged, what your insurance did, and what is left for you.' : 'One for each visit. Pay them together or one at a time.';
+    $('bill').innerHTML = `<div class="top"><div><p class="owe"><span>${one ? (owe > 0 ? 'You owe for this visit' : 'Balance for this visit') : (owe > 0 ? 'You owe in all' : 'Your balance')}</span><b>${usd(owe)}</b></p>
+          ${!one && due.length > 1 ? `<button class="main" id="payAll">Pay all ${usd(owe)}</button>` : ''}</div>
         <p class="who"><b>${esc(r.name)}</b><br>Account ${esc(r.record)}</p></div>
-      ${r.visits.map(visit).join('')}
-      <p class="links"><button class="linkish" id="pdf">Download this bill as a PDF</button></p><p class="fix" id="pdfSay" role="status" hidden></p>
+      ${one && r.visits.length > 1 ? `<p class="others">${rest.length ? `You have ${rest.length} other open invoice${rest.length > 1 ? 's' : ''}, ${usd(r.total)} in all.` : 'You have other invoices.'}
+        <button class="linkish" id="seeAll">${rest.length && owe > 0 ? 'See all and pay together' : 'See all invoices'}</button></p>` : ''}
+      ${one ? visit(one) : list(r)}
+      ${one && one.table ? '<p class="links"><button class="linkish" id="pdf">Download this invoice as a PDF</button></p><p class="fix" id="pdfSay" role="status" hidden></p>' : ''}
       <section class="tell" id="tell"></section>`;
     $('bill').querySelectorAll('[data-w]').forEach(el => { el.style.flex = el.dataset.w + ' 1 0'; });
     $('bill').querySelectorAll('[data-pay]').forEach(b => { b.onclick = () => pay(Number(b.dataset.pay), b); });
-    $('pdf').onclick = pdf;
+    $('bill').querySelectorAll('[data-see]').forEach(b => { b.onclick = () => go(Number(b.dataset.see)); });
+    if ($('payAll')) $('payAll').onclick = () => pay(null, $('payAll'));
+    if ($('seeAll')) $('seeAll').onclick = () => go(null);
+    if ($('pdf')) $('pdf').onclick = pdf;
     drawTell();
+  }
+
+  function go(n) {
+    at = n;
+    show(bill);
+    $('headline').scrollIntoView({block: 'center'});
   }
 
   // ---------- writing back ----------
@@ -128,16 +153,16 @@
       const say = t => { $('tellSay').hidden = false; $('tellSay').textContent = t; };
       if (kind !== 'paid' && words.length < 3) return say('Please write a few words so we know what to look at.');
       $('tellSend').disabled = true;
-      const r = await ask('tell', {kind, words});
+      const r = await ask('tell', {kind, words, n: at});
       if (!r.ok) { $('tellSend').disabled = false; return say(r.error); }
       kind = words = '';
       drawTell(true);
     };
   }
 
-  // ---------- paying ----------
+  // ---------- paying (n: one invoice, null: all of them together) ----------
   const sayOn = (n, text, bad) => {
-    const el = $('visit-' + n).querySelector('.say');
+    const el = (n !== null && $('visit-' + n) || $('bill')).querySelector('.say');
     el.hidden = !text; el.textContent = text || ''; el.classList.toggle('bad', !!bad);
     return el;
   };
@@ -157,12 +182,13 @@
   }
 
   async function pay(n, button) {
-    const label = button.textContent, asked = bill.visits.find(v => v.n === n).amount;
-    const back = () => { button.disabled = false; button.textContent = label; };
-    button.disabled = true;
+    const label = button.textContent, asked = n === null ? bill.total : bill.visits.find(v => v.n === n).amount;
+    const buttons = [...$('bill').querySelectorAll('[data-pay], #payAll')];          // one card box at a time
+    const back = () => { buttons.forEach(b => { b.disabled = false; }); button.textContent = label; };
+    buttons.forEach(b => { b.disabled = true; });
     button.textContent = 'Opening…';
     sayOn(n, '');
-    const r = await ask('pay', {n});
+    const r = n === null ? await ask('payall') : await ask('pay', {n});
     if (!r.ok) { back(); return sayOn(n, r.error, true); }
     if (r.paid) return reload(n);
     if (r.changed || Math.abs(r.amount - asked) > 0.004) return reload(n, 'The amount changed since you opened this page. Please check it, then press Pay again.');
@@ -186,9 +212,9 @@
         button.textContent = 'Confirming…';
         for (const wait of [0, 3000, 6000]) {          // Helcim is asked, not this browser
           await new Promise(ok => setTimeout(ok, wait));
-          if ((await ask('paid', {n})).paid) return reload(n);
+          if ((await (n === null ? ask('paidall') : ask('paid', {n}))).paid) return reload(n);
         }
-        button.hidden = true;                          // never invite a second payment
+        buttons.forEach(b => { b.hidden = true; });    // never invite a second payment
         sayOn(n, 'Your payment went through. We’re still recording it, so please don’t pay again. Your receipt comes by email.');
       } else if (st === 'ABORTED' && !done) {
         window.removeEventListener('message', heard);
@@ -208,14 +234,14 @@
   async function pdf() {
     $('pdf').disabled = true;
     $('pdf').textContent = 'Making the PDF…';
-    const r = await ask('pdf');
+    const r = await ask('pdf', {n: at});
     $('pdf').disabled = false;
-    $('pdf').textContent = 'Download this bill as a PDF';
+    $('pdf').textContent = 'Download this invoice as a PDF';
     $('pdfSay').hidden = r.ok;
     if (!r.ok) { $('pdfSay').textContent = r.error; return; }
     const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(r.pdf), c => c.charCodeAt(0))], {type: 'application/pdf'}));
     const a = document.createElement('a');
-    a.href = url; a.download = 'Bill from Lexington Podiatry.pdf';
+    a.href = url; a.download = `Lexington Podiatry invoice ${bill.visits.find(v => v.n === at).day}.pdf`;
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
