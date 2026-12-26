@@ -203,21 +203,16 @@
     el.scrollIntoView({block: 'nearest'});
   }
 
-  function choose(n, button) {
-    const bank = () => { panel(); pay(n, button, 'bank'); }, card = () => notice(n, button, bank), sum = owed(n);
-    if (!bill.bank) return card();
-    const lead = bill.bank_first > 0 && sum > bill.bank_first;
-    panel(n, `<h3 tabindex="-1">How would you like to pay ${usd(sum)}?</h3>
-      <div class="choices">${lead ? '<button type="button" class="main" data-by="bank">Pay from my bank account</button><button type="button" class="linkish" data-by="card">Use a card, HSA or FSA instead</button>'
-        : '<button type="button" data-by="bank">Bank account</button><button type="button" data-by="card">Card or Google Pay</button>'}</div>`, {bank, card});
-  }
+  // New York (General Business Law 519-a) asks for this each time a medical bill is paid by credit card.
+  const CARD_LINE = 'Paid by credit card, this is no longer medical debt under New York law, and you accept losing its protections on wages, liens, credit reporting and interest. Debit, HSA and FSA cards aren’t affected.';
 
-  function notice(n, button, bank) {
-    panel(n, `<h3 tabindex="-1">Before you pay by credit card</h3>
-      <p>New York State requires us to tell you this each time. A medical bill paid with a credit card is no longer medical debt, so you give up federal and state protections that come with medical debt, including:</p>
-      <ul><li>limits on taking your wages or placing a lien on your home</li><li>the ban on reporting medical debt to credit bureaus</li><li>limits on the interest you can be charged</li></ul>
-      <div class="choices"><button type="button" class="main" data-by="card">I understand, pay by card</button>${bill.bank ? '<button type="button" class="linkish" data-by="bank">Use my bank account instead</button>' : ''}</div>`,
-    {bank, card: () => { panel(); pay(n, button, 'card'); }});
+  function choose(n, button) {
+    const way = by => () => { panel(); pay(n, button, by); }, sum = owed(n);
+    const lead = bill.bank && bill.bank_first > 0 && sum > bill.bank_first;
+    panel(n, `<h3 tabindex="-1">${bill.bank ? `How would you like to pay ${usd(sum)}?` : `Pay ${usd(sum)}`}</h3>
+      <div class="choices">${lead ? '<button type="button" class="main" data-by="bank">Pay from my bank account</button><button type="button" class="linkish" data-by="card">Use a card, HSA or FSA instead</button>'
+        : `${bill.bank ? '<button type="button" data-by="bank">Bank account</button>' : ''}<button type="button" data-by="card">Card or Google Pay</button>`}</div>
+      <p class="fine">${CARD_LINE}</p>`, {bank: way('bank'), card: way('card')});
   }
 
   async function pay(n, button, by) {
