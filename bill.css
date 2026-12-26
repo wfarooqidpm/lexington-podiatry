@@ -80,7 +80,17 @@ footer{color:#DDD9CE}
 .links{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:14px;margin:4px 0 0}
 .say{margin:0;padding:0 20px 16px;font-size:14px}
 .say.bad{color:#A23B2A}
+/* how to pay, with the credit card line */
+.how{margin:0 20px 18px;padding:18px 20px;border:1px solid var(--brass);border-radius:12px;background:#fff}
+.invoices .how{grid-column:1/-1;margin:10px 0 0}
+#allSay+.how{margin:0 0 18px}
+.visit .how h3,.how h3{margin:0;padding:0;border:0;font:700 16px var(--display);color:var(--brass);outline:0}
+.how .fine{margin:14px 0 0;font-size:12.5px;line-height:1.5;color:#5b6472}
+.how .choices{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin:16px 0 0}
+.how .choices .main{background:var(--brass);color:#fff}
+.how .choices .linkish{border:0;padding:6px 0;background:none;font-weight:600}
 @media (max-width:640px){
+  .visit .how{margin-left:14px;margin-right:14px}
   .billcard .body{padding:20px 14px}
   .brand{padding:14px}.hero{padding:22px 14px 20px}footer{padding:18px 14px}
   .vhead,.why,.key,.say{padding-left:16px;padding-right:16px}
@@ -104,4 +114,4 @@ footer{color:#DDD9CE}
   .t td.n.nil{display:none}
   .t tfoot td{border:0}
 }
-@media print{body{background:#fff;padding:0}.card{border:0}.tell,.links,.others,.vpay .main,.ib,#payAll,footer{display:none}}
+@media print{body{background:#fff;padding:0}.card{border:0}.tell,.links,.others,.how,.vpay .main,.ib,#payAll,footer{display:none}}
