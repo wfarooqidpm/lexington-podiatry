@@ -88,6 +88,7 @@
     return `<article class="visit" id="visit-${v.n}"><div class="vhead"><div><h2>Visit on ${esc(day(v.day, true))}</h2>
         ${v.payer ? `<p>Billed to ${esc(v.payer)}</p>` : ''}</div><div class="vpay">${pay}</div></div>
       <p class="say" role="status" hidden></p>
+      ${note(v)}
       ${v.why ? `<p class="why">${esc(v.why)}</p>` : ''}
       ${v.state === 'paid' && !v.posted ? '<p class="why">Your payment reached us. The table below will show it once it is on your account, usually within a day.</p>' : ''}
       ${bar.length ? `<div class="bar" aria-hidden="true">${bar.map(p => `<i class="${esc(p[0])}" data-w="${p[1]}"></i>`).join('')}</div>
@@ -95,7 +96,12 @@
       ${v.table ? lines(v.table) : '<p class="why">We’re checking the numbers on this invoice. Please call us with any question.</p>'}</article>`;
   }
 
-  const state = v => v.state === 'paid' ? `<span class="state">Paid ${esc(day(v.paid.day))}. Thank you</span>` : '<span class="state none">Nothing to pay right now</span>';
+  // a payment straight from the bank takes days, and the bank can still say no (owner 2026-12-26)
+  const note = v => v.state === 'coming' ? `<p class="why">Thank you, you paid from your bank account on ${esc(day(v.coming.day, true))}. That usually takes 3 to 5 business days to clear, and until then the invoice still shows it as owed. There is nothing more to do.</p>`
+    : v.returned && v.state === 'due' ? `<p class="why back">Your bank didn’t complete the payment you made on ${esc(day(v.returned, true))}, so this is still open. Please pay again, or call us with any question.</p>` : '';
+  const HSA = '<p class="hsa">HSA and FSA cards welcome.</p>';
+  const state = v => v.state === 'paid' ? `<span class="state">Paid ${esc(day(v.paid.day))}. Thank you</span>`
+    : v.state === 'coming' ? `<span class="state">${usd(v.coming.amount)} on its way</span>` : '<span class="state none">Nothing to pay right now</span>';
 
   // every invoice on one screen: the total with "Pay all", then a line for each
   const list = r => `<p class="say all" id="allSay" role="status" hidden></p>
@@ -103,7 +109,7 @@
       <div class="iv"><h2>Visit on ${esc(day(v.day, true))}</h2>${v.payer ? `<p>Billed to ${esc(v.payer)}</p>` : ''}</div>
       ${v.state === 'due' ? `<b class="ia">${usd(v.amount)}</b>` : state(v)}
       <div class="ib"><button class="plain" data-see="${v.n}">See invoice</button>${v.state === 'due' ? `<button class="main" data-pay="${v.n}">Pay ${usd(v.amount)}</button>` : ''}</div>
-      <p class="say" role="status" hidden></p></li>`).join('')}</ul>`;
+      <p class="say" role="status" hidden></p>${note(v)}</li>`).join('')}</ul>`;
 
   function show(r) {
     bill = r;
@@ -119,6 +125,7 @@
       ${one && r.visits.length > 1 ? `<p class="others">${rest.length ? `You have ${rest.length} other open invoice${rest.length > 1 ? 's' : ''}, ${usd(r.total)} in all.` : 'You have other invoices.'}
         <button class="linkish" id="seeAll">${rest.length && owe > 0 ? 'See all and pay together' : 'See all invoices'}</button></p>` : ''}
       ${one ? visit(one) : list(r)}
+      ${owe > 0 ? HSA : ''}
       ${also ? `<p class="notice">${esc(also)}</p>` : ''}
       ${one && one.table ? '<p class="links"><button class="linkish" id="pdf">Download this invoice as a PDF</button></p><p class="fix" id="pdfSay" role="status" hidden></p>' : ''}
       <section class="tell" id="tell"></section>`;
@@ -159,7 +166,7 @@
     };
   }
 
-  // ---------- paying (n: one invoice, null: all of them together) ----------
+  // ---------- paying by card, Google Pay or from a bank account (n: one invoice, null: all of them together) ----------
   const sayOn = (n, text, bad) => {
     const el = (n !== null && $('visit-' + n) || $('bill')).querySelector('.say');
     el.hidden = !text; el.textContent = text || ''; el.classList.toggle('bad', !!bad);
@@ -182,7 +189,7 @@
 
   async function pay(n, button) {
     const label = button.textContent, asked = n === null ? bill.total : bill.visits.find(v => v.n === n).amount;
-    const buttons = [...$('bill').querySelectorAll('[data-pay], #payAll')];          // one card box at a time
+    const buttons = [...$('bill').querySelectorAll('[data-pay], #payAll')];          // one payment box at a time
     const back = () => { buttons.forEach(b => { b.disabled = false; }); button.textContent = label; };
     buttons.forEach(b => { b.disabled = true; });
     button.textContent = 'Opening…';
@@ -191,9 +198,9 @@
     if (!r.ok) { back(); return sayOn(n, r.error, true); }
     if (r.paid) return reload(n);
     if (r.changed || Math.abs(r.amount - asked) > 0.004) return reload(n, 'The amount changed since you opened this page. Please check it, then press Pay again.');
-    const hosted = () => {              // the card box can't open here: Helcim's own page takes the same payment
+    const hosted = () => {              // the payment box can't open here: Helcim's own page takes the same payment
       back();
-      const el = sayOn(n, 'Please pay on our card processor’s secure page: ');
+      const el = sayOn(n, 'Please pay on our payment company’s secure page: ');
       const a = document.createElement('a');
       a.href = r.url; a.rel = 'noreferrer'; a.textContent = 'Continue to pay ' + usd(r.amount);
       el.append(a);
@@ -211,22 +218,23 @@
         button.textContent = 'Confirming…';
         for (const wait of [0, 3000, 6000]) {          // Helcim is asked, not this browser
           await new Promise(ok => setTimeout(ok, wait));
-          if ((await (n === null ? ask('paidall') : ask('paid', {n}))).paid) return reload(n);
+          const got = await (n === null ? ask('paidall') : ask('paid', {n}));
+          if (got.paid || got.pending) return reload(n);
         }
         buttons.forEach(b => { b.hidden = true; });    // never invite a second payment
-        sayOn(n, 'Your payment went through. We’re still recording it, so please don’t pay again. Your receipt comes by email.');
+        sayOn(n, 'We have your payment and are still recording it, so please don’t pay again.');
       } else if (st === 'ABORTED' && !done) {
         window.removeEventListener('message', heard);
         try { window.removeHelcimPayIframe(); } catch (e) { /* already closed */ }
         back();
-        sayOn(n, 'The card wasn’t accepted and nothing was charged. Please try again or use another card.', true);
+        sayOn(n, 'The payment wasn’t accepted and nothing was charged. Please try again or pay another way.', true);
       } else if (st === 'HIDE') {
         try { window.removeHelcimPayIframe(); } catch (e) { /* already closed */ }
         if (!done) { window.removeEventListener('message', heard); back(); }
       }
     };
     window.addEventListener('message', heard);
-    button.textContent = 'Card box open';
+    button.textContent = 'Payment box open';
     window.appendHelcimPayIframe(r.token, true);
   }
 
