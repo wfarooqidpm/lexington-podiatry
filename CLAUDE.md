@@ -40,4 +40,5 @@ Dr. Farooqi describes outcomes; do the work and explain decisions in plain langu
 ## The bill page (`bill.html`, `bill.js`, `bill.css`)
 - A patient's bill, opened from the link in the bill email (`/bill#b=<key>`) with their birth date. The numbers, the PDF and the messages come from the practice's own server (repo `lexington-assistant`: `app/billpublic.py`, `app/billpage.py`); the card box is Helcim's (HelcimPay.js).
 - Private: `noindex`, not in the sitemap, no analytics. The key stays after the `#`; nothing is kept in the browser.
+- Its look is billing's own (owner 2026-12-26): navy and cream with a touch of gold, shaded bands and real buttons, plain type (the rest of the site is tan and brown; plain white was "boring", teal and green "terrible"). It lives in `bill.css`, on top of `visit.css`; the emails and PDFs from billing@ match it (`app/billstyle.py` in `lexington-assistant`). Patients read "billing statement", not "bill".
 - The bill email looks for this page (it must answer at `/bill` and load `bill.js`) and falls back to Helcim's own page when it is gone, so don't rename the files.

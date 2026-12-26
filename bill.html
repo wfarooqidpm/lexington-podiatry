@@ -10,35 +10,32 @@
      Private: noindex, and not in sitemap.xml. -->
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://secure.helcim.app; frame-src https://secure.helcim.app; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src https://shagufta-booking-343259593981.us-east1.run.app http://localhost:8099; base-uri 'none'; form-action 'none'">
-<title>Your bill | Lexington Podiatry</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://secure.helcim.app; frame-src https://secure.helcim.app; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src https://shagufta-booking-343259593981.us-east1.run.app http://localhost:8099; base-uri 'none'; form-action 'none'">
+<title>Your billing statement | Lexington Podiatry</title>
 <link rel="preconnect" href="https://shagufta-booking-343259593981.us-east1.run.app" crossorigin>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="visit.css?v=2">
 <link rel="stylesheet" href="book.css?v=1">
 <link rel="stylesheet" href="birthdate.css?v=1">
-<link rel="stylesheet" href="bill.css?v=2">
+<link rel="stylesheet" href="bill.css?v=3">
 <link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
 <script src="birthdate.js?v=1" defer></script>
-<script src="bill.js?v=2" defer></script>
+<script src="bill.js?v=3" defer></script>
 </head>
 <body>
 <main class="card billcard">
   <header class="brand">
-    <a href="/"><img src="images/brand-glyph.png" alt="Lexington Podiatry home"></a>
-    <p><b>Lexington Podiatry</b><span>Wiqar Farooqi, DPM · NYC</span></p>
+    <a href="/"><img src="images/brand-glyph-billing.png" alt="Lexington Podiatry home"></a>
+    Lexington Podiatry<span>Billing</span>
   </header>
   <section class="hero">
-    <p class="kicker" id="kicker">Billing</p>
-    <h1 id="headline">Your <em>bill</em></h1>
+    <h1 id="headline">Billing statement</h1>
     <p id="lead">Enter the patient’s date of birth to open it.</p>
   </section>
   <section class="body">
     <form id="gate" novalidate hidden>
       <div id="dobSlot"></div>
       <p class="fix" id="fix" role="alert" hidden></p>
-      <p><button type="submit" id="open" class="main">Open my bill</button></p>
+      <p><button type="submit" id="open" class="main">Open my statement</button></p>
     </form>
     <div id="bill" hidden></div>
     <div id="message" role="status" hidden>
@@ -47,11 +44,11 @@
     </div>
   </section>
   <footer>
-    Questions about a bill? <a href="tel:+12125108665">(212) 510-8665</a> · <a href="mailto:billing@lexingtonpodiatry.nyc">billing@lexingtonpodiatry.nyc</a><br>
+    Questions about your statement? <a href="tel:+12125108665">(212) 510-8665</a> · <a href="mailto:billing@lexingtonpodiatry.nyc">billing@lexingtonpodiatry.nyc</a><br>
     353 Lexington Ave, Room 1502 · New York, NY 10016<br>
     <a href="/privacy.html">Privacy</a>
   </footer>
 </main>
-<noscript><p class="noscript">Please call us at (212) 510-8665 about your bill.</p></noscript>
+<noscript><p class="noscript">Please call us at (212) 510-8665 about your statement.</p></noscript>
 </body>
 </html>
