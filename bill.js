@@ -17,7 +17,7 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const hash = new URLSearchParams(location.hash.slice(1));
-  const KEY = hash.get('b') || '', KINDS = {paid: 'I already paid', explain: 'Please explain this bill', error: 'Something looks wrong'};
+  const KEY = hash.get('b') || '', KINDS = {paid: 'I already paid', explain: 'Please explain this statement', error: 'Something looks wrong'};
   // at: the invoice on the screen by its place in the list, null = the list
   let dob = '', bill = null, at = /^\d+$/.test(hash.get('v') || '') ? Number(hash.get('v')) : null, kind = KINDS[hash.get('tell')] ? hash.get('tell') : '', words = '', first = true;
 
@@ -53,10 +53,10 @@
     dob = d.iso;
     $('fix').hidden = true;
     $('open').disabled = true;
-    $('open').textContent = 'Opening your bill…';
+    $('open').textContent = 'Opening your statement…';
     const r = await ask('view');
     $('open').disabled = false;
-    $('open').textContent = 'Open my bill';
+    $('open').textContent = 'Open my statement';
     if (r.gone) return message('This link has ended', r.error);
     if (!r.ok) { $('fix').hidden = false; $('fix').textContent = r.error; return; }
     $('gate').hidden = true;
@@ -89,7 +89,6 @@
         ${v.payer ? `<p>Billed to ${esc(v.payer)}</p>` : ''}</div><div class="vpay">${pay}</div></div>
       <p class="say" role="status" hidden></p>
       ${v.why ? `<p class="why">${esc(v.why)}</p>` : ''}
-      ${v.also && v.state === 'due' ? `<p class="notice also">${esc(v.also)}</p>` : ''}
       ${v.state === 'paid' && !v.posted ? '<p class="why">Your payment reached us. The table below will show it once it is on your account, usually within a day.</p>' : ''}
       ${bar.length ? `<div class="bar" aria-hidden="true">${bar.map(p => `<i class="${esc(p[0])}" data-w="${p[1]}"></i>`).join('')}</div>
         <ul class="key">${bar.map(p => `<li><i class="sw ${esc(p[0])}"></i>${PART[p[0]] || 'Other'} <b>${usd(p[1])}</b></li>`).join('')}</ul>` : ''}
@@ -112,15 +111,15 @@
     const one = at === null ? null : r.visits.find(v => v.n === at), due = r.visits.filter(v => v.state === 'due'), rest = one ? due.filter(v => v !== one) : [];
     if (!one) at = null;
     const owe = one ? one.amount : r.total;
-    $('kicker').textContent = 'Billed ' + day(r.billed, true);
-    $('headline').innerHTML = one ? 'Your <em>invoice</em>' : 'Your <em>invoices</em>';
-    $('lead').textContent = one ? 'What was charged, what your insurance did, and what is left for you.' : 'One for each visit. Pay them together or one at a time.';
+    const also = ((one ? [one] : r.visits).find(v => v.also && v.state === 'due') || {}).also;      // said once, under the invoices
+    $('lead').textContent = 'Billed ' + day(r.billed, true) + '. ' + (one ? 'What was charged, what your insurance did, and what is left for you.' : 'One invoice for each visit. Pay them together or one at a time.');
     $('bill').innerHTML = `<div class="top"><div><p class="owe"><span>${one ? (owe > 0 ? 'You owe for this visit' : 'Balance for this visit') : (owe > 0 ? 'You owe in all' : 'Your balance')}</span><b>${usd(owe)}</b></p>
           ${!one && due.length > 1 ? `<button class="main" id="payAll">Pay all ${usd(owe)}</button>` : ''}</div>
-        <p class="who"><b>${esc(r.name)}</b><br>Account ${esc(r.record)}</p></div>
+        <p class="who"><b>${esc(r.name)}</b></p></div>
       ${one && r.visits.length > 1 ? `<p class="others">${rest.length ? `You have ${rest.length} other open invoice${rest.length > 1 ? 's' : ''}, ${usd(r.total)} in all.` : 'You have other invoices.'}
         <button class="linkish" id="seeAll">${rest.length && owe > 0 ? 'See all and pay together' : 'See all invoices'}</button></p>` : ''}
       ${one ? visit(one) : list(r)}
+      ${also ? `<p class="notice">${esc(also)}</p>` : ''}
       ${one && one.table ? '<p class="links"><button class="linkish" id="pdf">Download this invoice as a PDF</button></p><p class="fix" id="pdfSay" role="status" hidden></p>' : ''}
       <section class="tell" id="tell"></section>`;
     $('bill').querySelectorAll('[data-w]').forEach(el => { el.style.flex = el.dataset.w + ' 1 0'; });
@@ -246,7 +245,7 @@
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
 
-  if (!/^[A-Za-z0-9_-]{43}$/.test(KEY)) message('Please open your bill from the email', 'Use the button in the email we sent you, or call us at (212) 510-8665.');
+  if (!/^[A-Za-z0-9_-]{43}$/.test(KEY)) message('Please open your statement from the email', 'Use the button in the email we sent you, or call us at (212) 510-8665.');
   else {
     $('dobSlot').innerHTML = Birthdate.html('dob', 'Patient’s date of birth', '');
     Birthdate.wire('dob');

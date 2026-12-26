@@ -1,40 +1,53 @@
-/* The bill page, on top of visit.css (palette, type, header). Tables follow the desk's Patient Ledger, which the owner
-   asked for by picture on 2026-12-25; the five money colours are the ledger's own. */
-:root{--ins:#257de0;--pt:#008a17;--off:#b8bcc4;--courtesy:#8a63d2;--owes:#dc3c3d}
+/* The billing statement page, on top of visit.css. Tables follow the desk's Patient Ledger, which the owner asked for by
+   picture on 2026-12-25; the five money colours are the ledger's own. Look: billing is plainer than the rest of the site
+   (his rule, 2026-12-26: "less fancy. Less dressy. Still classy, but different"): white and slate, one plain typeface,
+   thin lines, square corners. The emails and PDFs from billing@ match (lexington-assistant app/billstyle.py). */
+:root{--ivory:#FFFFFF;--stone:#F5F7F8;--page:#F2F4F6;--card:#FFFFFF;--ink:#1F2933;--soft:#5B6672;--brass:#27435E;--deep:#1B3045;--champagne:#C9D3DC;--walnut:#FFFFFF;--line:#D9DEE4;--display:Helvetica,Arial,sans-serif;--text:Helvetica,Arial,sans-serif;
+--ins:#257de0;--pt:#008a17;--off:#b8bcc4;--courtesy:#8a63d2;--owes:#dc3c3d}
+.card{border-radius:6px}
+.brand{padding:14px 24px;gap:10px;font-weight:700;font-size:15px}
+.brand img{height:28px;display:block}
+.brand span{margin-left:auto;font-weight:400;font-size:13px;color:var(--soft)}
+.hero{background:none;padding:26px 24px 0}
+h1{font-size:23px;font-weight:700}
+h2,.choices button,.main,.ghost,.confirm p{font-weight:700;letter-spacing:0}
+.main,.ghost,.choices button,.notice{border-radius:5px}
+.main,.ghost{font-size:14px;padding:12px 20px}
+.notice{background:var(--stone);border-color:var(--line)}
+footer{color:var(--soft);border-top:1px solid var(--line)}
+footer a{color:var(--brass)}
 .billcard{max-width:920px}
 .billcard .body{min-height:180px}
 #gate{max-width:380px}
 .top{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:flex-end;justify-content:space-between;margin:0 0 24px}
 .owe{margin:0}
-.owe span{display:block;font:500 13px var(--display);letter-spacing:.04em;color:var(--soft)}
-.owe b{font:500 40px/1.15 var(--display);font-variant-numeric:tabular-nums}
+.owe span{display:block;font:13px var(--display);color:var(--soft)}
+.owe b{font:700 22px/1.3 var(--display);font-variant-numeric:tabular-nums}
 .who{margin:0;color:var(--soft);font-size:14px}
 .who b{color:var(--ink);font-weight:600}
-.visit{border:1px solid var(--line);border-radius:14px;background:#fff;margin:0 0 22px;overflow:clip}
+.visit{border:1px solid var(--line);border-radius:5px;background:#fff;margin:0 0 22px;overflow:clip}
 .vhead{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:18px 20px 14px}
-.vhead h2{margin:0;font-size:21px}
+.vhead h2{margin:0;font-size:17px}
 .vhead p{margin:2px 0 0;color:var(--soft);font-size:14px}
 .vpay{display:flex;align-items:center;gap:16px}
 .vpay .main{padding:12px 22px;white-space:nowrap}
-.state{font:500 14px var(--display);color:#0B6B1B;background:#E8F4EA;border-radius:10px;padding:8px 14px}
+.state{font:700 14px var(--display);color:#0B6B1B;background:#E8F4EA;border-radius:5px;padding:8px 14px}
 .state.none{color:var(--soft);background:var(--stone)}
 /* the list of invoices */
 #payAll{margin:14px 0 0;white-space:nowrap}
 .others{margin:0 0 18px;font-size:14px}
-.invoices{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;background:#fff}
+.invoices{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:5px;background:#fff}
 .invoices li{display:grid;grid-template-columns:1fr auto auto;gap:4px 24px;align-items:center;padding:18px 20px;border-top:1px solid var(--line)}
 .invoices li:first-child{border-top:0}
-.invoices h2{margin:0;font-size:18px}
+.invoices h2{margin:0;font-size:16px}
 .iv p{margin:2px 0 0;color:var(--soft);font-size:14px}
-.ia{font:500 22px var(--display);font-variant-numeric:tabular-nums}
+.ia{font:700 17px var(--display);font-variant-numeric:tabular-nums}
 .ib{display:flex;gap:10px;min-width:248px;justify-content:flex-end}
 .ib .main,.ib .plain{padding:11px 18px;white-space:nowrap}
-.ib .plain{font:500 15px var(--display);color:var(--ink);background:none;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.ib .plain{font:700 14px var(--display);color:var(--ink);background:none;border:1px solid var(--line);border-radius:5px;cursor:pointer}
 .invoices .say{grid-column:1/-1;padding:8px 0 0}
 .say.all{padding:0 0 16px}
 .why{margin:0;padding:0 20px 16px}
-.also{margin:0 20px 16px;font-size:14px}
-@media (max-width:640px){.also{margin:0 16px 16px}}
 .bar{display:flex;gap:2px;height:14px;margin:0 20px 10px;border-radius:5px;overflow:hidden}
 .bar i{display:block;min-width:3px}
 .key{display:flex;flex-wrap:wrap;gap:4px 20px;margin:0;padding:0 20px 18px;font-size:13px;color:var(--soft);list-style:none}
@@ -43,7 +56,7 @@
 .bar .ins,.sw.ins{background:var(--ins)}.bar .pt,.sw.pt{background:var(--pt)}.bar .off,.sw.off{background:var(--off)}
 .bar .courtesy,.sw.courtesy{background:var(--courtesy)}.bar .other,.sw.other{background:#7d8590}
 .bar .owes,.sw.owes{background:var(--owes)}.bar .open,.sw.open{background:#fbb315}
-.visit h3{margin:0;padding:14px 20px 8px;font:500 15px var(--display);border-top:1px solid var(--line)}
+.visit h3{margin:0;padding:14px 20px 8px;font:700 14px var(--display);border-top:1px solid var(--line)}
 .t{width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.5;font-variant-numeric:tabular-nums}
 .t th{padding:8px 10px;background:var(--stone);color:var(--soft);font-size:12px;font-weight:600;text-align:left;vertical-align:bottom}
 .t td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -58,7 +71,7 @@
 .tell{border-top:1px solid var(--line);padding:22px 0 0;margin:26px 0 0}
 .tell h2{margin:0 0 4px}
 .tell .choices{margin:14px 0}
-.tell textarea{display:block;width:100%;min-height:104px;margin:5px 0 12px;font:16px/1.5 var(--text);color:var(--ink);background:var(--ivory);border:1px solid var(--line);border-radius:10px;padding:11px 12px;resize:vertical}
+.tell textarea{display:block;width:100%;min-height:104px;margin:5px 0 12px;font:16px/1.5 var(--text);color:var(--ink);background:var(--ivory);border:1px solid var(--line);border-radius:5px;padding:11px 12px;resize:vertical}
 .tell textarea:focus{outline:2px solid var(--brass);outline-offset:1px}
 .sent{color:var(--soft);font-size:14px;margin:0 0 6px}
 .links{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:14px;margin:4px 0 0}
@@ -66,7 +79,8 @@
 .say.bad{color:#A23B2A}
 @media (max-width:640px){
   .billcard .body{padding:20px 14px}
-  .owe b{font-size:36px}
+  .brand{padding:14px}.hero{padding:22px 14px 0}footer{padding:18px 14px}
+  
   .vhead,.why,.key,.say{padding-left:16px;padding-right:16px}
   .bar{margin-left:16px;margin-right:16px}
   .vpay .main,#payAll{width:100%}
