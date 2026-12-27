@@ -1,15 +1,20 @@
 /* The billing statement page, on top of visit.css. Tables follow the desk's Patient Ledger, which the owner asked for by
-   picture on 2026-12-25; the five money colours are the ledger's own. Look: billing is navy and cream, shaded, less dressy
-   than the tan and brown of the rest of the site (his rule, 2026-12-26). The emails and PDFs from billing@ wear the same
+   picture on 2026-12-25; the five money colours are the ledger's own. Look: billing is navy with cream boxes, so it
+   inspires trust; the gold logo, its lettering and the page behind are the same as the rest of the site, and all of it
+   should feel premium (his rule, 2026-12-26). The emails and PDFs from billing@ wear the same
    colours (lexington-assistant app/billstyle.py). */
-:root{--ivory:#FFFFFF;--stone:#F4EFE4;--tint:#FAF7F0;--page:#ECE7DC;--card:#FFFFFF;--ink:#1F2A3A;--soft:#626468;--brass:#22385A;--deep:#1B2C48;--champagne:#E8CF9A;--walnut:#1B2C48;--line:#DDD6C8;--gold:#94702F;--display:Helvetica,Arial,sans-serif;--text:Helvetica,Arial,sans-serif;
+/* the logo's lettering, served from here: nothing on this page loads from elsewhere except the payment box */
+@font-face{font-family:Jost;src:url(fonts/jost-medium.ttf) format("truetype");font-weight:400 500;font-display:swap}
+:root{--ivory:#FFFFFF;--stone:#F4EFE4;--tint:#FAF7F0;--page:#F4F3F0;--card:#FFFFFF;--ink:#1F2A3A;--soft:#626468;--brass:#22385A;--deep:#1B2C48;--champagne:#E8CF9A;--walnut:#1B2C48;--line:#DDD6C8;--gold:#94702F;--logo:#D4A72C;--head:Jost,"Century Gothic",Futura,Helvetica,Arial,sans-serif;--display:Helvetica,Arial,sans-serif;--text:Helvetica,Arial,sans-serif;
 --ins:#257de0;--pt:#008a17;--off:#b8bcc4;--courtesy:#8a63d2;--owes:#dc3c3d}
-.card{border-radius:16px}
-.brand{padding:16px 24px;gap:12px;font-weight:700;font-size:17px;color:var(--brass);border-bottom:3px solid var(--brass)}
-.brand img{height:40px;display:block}
-.brand span{margin-left:auto;font-weight:700;font-size:13px;color:var(--gold)}
-.hero{padding:26px 24px 24px}
-h1{font-size:27px;font-weight:700;color:var(--brass)}
+.brand{padding:22px 24px;border-bottom:3px solid var(--logo)}
+.brand img{display:block}
+.brand p{font-family:var(--head)}
+.brand b{font-size:15px;color:var(--deep)}
+.brand span{font-size:12px}
+.hero{background:var(--deep);padding:30px 24px 28px}
+h1{font:400 34px/1.2 var(--head);color:#fff}
+.hero p:last-child{color:#DDD9CE}
 h2,.choices button,.main,.ghost,.confirm p{font-weight:700;letter-spacing:0}
 .main,.ghost,.choices button,.notice{border-radius:9px}
 .main,.ghost{font-size:14px;padding:12px 20px}
@@ -61,7 +66,7 @@ footer{color:#DDD9CE}
 .bar .owes,.sw.owes{background:var(--owes)}.bar .open,.sw.open{background:#fbb315}
 .visit h3{margin:0;padding:14px 20px 8px;font:700 14px var(--display);border-top:1px solid var(--line)}
 .t{width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.5;font-variant-numeric:tabular-nums}
-.t th{padding:8px 10px;background:var(--stone);color:var(--soft);font-size:12px;font-weight:600;text-align:left;vertical-align:bottom}
+.t th{padding:9px 10px;background:var(--deep);color:#fff;font-size:12px;font-weight:600;text-align:left;vertical-align:bottom}
 .t td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
 .t th:first-child,.t td:first-child{padding-left:20px}
 .t th:last-child,.t td:last-child{padding-right:20px}
@@ -92,7 +97,7 @@ footer{color:#DDD9CE}
 @media (max-width:640px){
   .visit .how{margin-left:14px;margin-right:14px}
   .billcard .body{padding:20px 14px}
-  .brand{padding:14px}.hero{padding:22px 14px 20px}footer{padding:18px 14px}
+  .brand{padding:16px 14px}.hero{padding:24px 14px 22px}footer{padding:18px 14px}
   .vhead,.why,.key,.say{padding-left:16px;padding-right:16px}
   .bar{margin-left:16px;margin-right:16px}
   .vpay .main,#payAll{width:100%}
@@ -114,4 +119,4 @@ footer{color:#DDD9CE}
   .t td.n.nil{display:none}
   .t tfoot td{border:0}
 }
-@media print{body{background:#fff;padding:0}.card{border:0}.tell,.links,.others,.how,.vpay .main,.ib,#payAll,footer{display:none}}
+@media print{.hero{background:#fff}h1{color:var(--deep)}.hero p:last-child{color:var(--soft)}.t th{background:#fff;color:var(--soft)}body{background:#fff;padding:0}.card{border:0}.tell,.links,.others,.how,.vpay .main,.ib,#payAll,footer{display:none}}
