@@ -51,9 +51,14 @@
   th{font-weight:500;padding-right:16px}td.t{text-align:right;white-space:nowrap;color:var(--muted)}
   .tag{display:block;font-family:var(--display);font-size:.7rem;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--teal)}
   .plans{display:flex;flex-wrap:wrap;gap:10px;list-style:none;padding:0;margin:14px 0 6px}
-  .faq details{border-bottom:1px solid var(--line);padding:12px 0;max-width:68ch}
-  .faq summary{cursor:pointer;font-weight:500}
-  .faq p{margin:8px 0 0;color:var(--muted)}
+  .faq details{border-bottom:1px solid var(--line)}
+  .faq details:first-of-type{border-top:1px solid var(--line)}
+  .faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:24px;padding:24px 4px;font-family:var(--display);font-size:21px;line-height:1.35}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary:hover{color:var(--slate)}
+  .faq .plus{color:var(--teal);font-size:26px;font-weight:300;flex-shrink:0;line-height:1;transition:transform .2s ease}
+  .faq details[open] .plus{transform:rotate(45deg)}
+  .faq details p{margin:0;padding:0 4px 26px;color:var(--muted);max-width:44em;font-size:16.5px}
   .plans li{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px}
   @media(max-width:520px){.brand-text b{font-size:12px;letter-spacing:.2em}.brand-text i{display:none}.glyph{height:38px}}
 </style>
@@ -168,35 +173,35 @@
 <h2>Common questions</h2>
 <div class="faq">
   <details>
-    <summary>Do you take Medicare?</summary>
+    <summary>Do you take Medicare?<span class="plus" aria-hidden="true">+</span></summary>
     <p>Yes. Lexington Podiatry is in network with Medicare, and takes Medicare Advantage plans from Aetna Medicare, HealthSpring (formerly Cigna Medicare) and Humana. See <a href="/medicare-podiatrist.html">what Medicare covers at a podiatry visit</a>.</p>
   </details>
   <details>
-    <summary>Do you take Aetna?</summary>
+    <summary>Do you take Aetna?<span class="plus" aria-hidden="true">+</span></summary>
     <p>Yes. Lexington Podiatry is in network with Aetna, two blocks from Grand Central in Midtown Manhattan, and also takes Aetna Medicare Advantage plans. Some HMO plans need a referral, so call <a href="tel:+12125108665">(212) 510-8665</a> with your card if you're unsure, or <a href="/booking">book online</a>.</p>
   </details>
   <details>
-    <summary>Do you take 1199SEIU?</summary>
+    <summary>Do you take 1199SEIU?<span class="plus" aria-hidden="true">+</span></summary>
     <p>Yes. Lexington Podiatry is in network with 1199SEIU. Bring your 1199SEIU card to your visit. The office is at 353 Lexington Avenue in Midtown Manhattan, two blocks from Grand Central, and you can <a href="/booking">book online</a>.</p>
   </details>
   <details>
-    <summary>Do you take Cigna or Anthem Blue Cross Blue Shield?</summary>
+    <summary>Do you take Cigna or Anthem Blue Cross Blue Shield?<span class="plus" aria-hidden="true">+</span></summary>
     <p>Yes. Cigna and Anthem Blue Cross Blue Shield are both in network, along with Medicare, Aetna, 1199SEIU and TRICARE.</p>
   </details>
   <details>
-    <summary>Do you take UnitedHealthcare or EmblemHealth?</summary>
+    <summary>Do you take UnitedHealthcare or EmblemHealth?<span class="plus" aria-hidden="true">+</span></summary>
     <p>These plans are out of network. UnitedHealthcare PPO and EmblemHealth plans are accepted out of network, and self-pay rates are available.</p>
   </details>
   <details>
-    <summary>Do I need a referral to see a podiatrist?</summary>
+    <summary>Do I need a referral to see a podiatrist?<span class="plus" aria-hidden="true">+</span></summary>
     <p>Most plans let you see a podiatrist directly, though some HMO plans require a referral. Call the office at <a href="tel:+12125108665">(212) 510-8665</a> with your insurance details and we'll help you check before you book.</p>
   </details>
   <details>
-    <summary>What if I don't have insurance?</summary>
+    <summary>What if I don't have insurance?<span class="plus" aria-hidden="true">+</span></summary>
     <p>Self-pay rates are available. Call <a href="tel:+12125108665">(212) 510-8665</a> to ask about the cost of a visit.</p>
   </details>
   <details>
-    <summary>Can I book online with my insurance?</summary>
+    <summary>Can I book online with my insurance?<span class="plus" aria-hidden="true">+</span></summary>
     <p>Yes. The <a href="/booking">booking page</a> shows open times before you enter any details. Have your insurance card handy for the visit.</p>
   </details>
 </div>
