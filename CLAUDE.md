@@ -28,6 +28,8 @@ Dr. Farooqi describes outcomes; do the work and explain decisions in plain langu
 ## Colors and sizes
 - Soft charcoal and gold (owner 2026-12-26: "too oatmealish", then "black and gold", "the black is too black"): buttons and dark bands `#3B3834`, never pure black; gold for highlights; white behind. Colors live in `theme.css` (all pages, loads last), `visit.css`/`book.css` (booking) and `frontdoor-v2.css` (registration). How to change the look everywhere: `docs/guide/10-changing-the-look.md` in `lexington-assistant`. Emails, letters and Charm's templates use the same ones (`app/officestyle.py` in `lexington-assistant`): change them together. The bill page is billing, and billing always looks and feels different (navy and cream, `bill.css`): never put these colors there or its colors here (owner 2026-12-26).
 - No tiny text beside big pictures: body 16px, nothing under 12px.
+- Pages match the front page (owner 2026-12-26): same menu (Conditions, Surgery, Services, About, Insurance, Visit), same "Call (212) 510-8665" button beside Book, same dropdowns (`.faq` rules, `.plus` sign). Copy the front page's parts; don't draw new ones. A menu change goes on every page with `nav.links`.
+- No prices on the site (owner 2026-12-26). Custom orthotics take 2 to 3 weeks.
 
 ## SEO conventions
 - Main address only (`https://lexingtonpodiatry.nyc/...`) in canonicals, sitemap and JSON-LD; never `www.`.
