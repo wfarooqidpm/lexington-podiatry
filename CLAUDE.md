@@ -26,7 +26,7 @@ Dr. Farooqi describes outcomes; do the work and explain decisions in plain langu
 - No self-serving review-star markup (`aggregateRating`/`review`) in structured data.
 
 ## Colors and sizes
-- Soft charcoal and gold (owner 2026-12-26: "too oatmealish", then "black and gold", "the black is too black"): buttons and dark bands `#3B3834`, never pure black; gold for highlights; white behind. Colors live in `theme.css` (all pages, loads last), `visit.css`/`book.css` (booking) and `frontdoor-v2.css` (registration). Emails, letters and Charm's templates use the same ones (`app/officestyle.py` in `lexington-assistant`): change them together. The bill page keeps its own look.
+- Soft charcoal and gold (owner 2026-12-26: "too oatmealish", then "black and gold", "the black is too black"): buttons and dark bands `#3B3834`, never pure black; gold for highlights; white behind. Colors live in `theme.css` (all pages, loads last), `visit.css`/`book.css` (booking) and `frontdoor-v2.css` (registration). Emails, letters and Charm's templates use the same ones (`app/officestyle.py` in `lexington-assistant`): change them together. The bill page is billing, and billing always looks and feels different (navy and cream, `bill.css`): never put these colors there or its colors here (owner 2026-12-26).
 - No tiny text beside big pictures: body 16px, nothing under 12px.
 
 ## SEO conventions
