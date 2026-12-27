@@ -1,5 +1,5 @@
 /* The invitation visit page. Same palette and type as the site and the invitation email. */
-:root{--ivory:#FAF7F0;--stone:#F1EADD;--page:#EDE4D3;--card:#FFFDF9;--ink:#261E17;--soft:#635649;--brass:#80591F;--deep:#634416;--champagne:#DDC488;--walnut:#2B2118;--line:#E3D9C6;--display:Jost,'Century Gothic',Futura,Arial,sans-serif;--text:Inter,Helvetica,Arial,sans-serif}
+:root{--ivory:#FFFFFF;--stone:#F7F6F3;--page:#F4F3F0;--card:#FFFFFF;--ink:#2B2926;--soft:#5C5852;--brass:#3B3834;--deep:#2B2926;--champagne:#EBC75A;--walnut:#3B3834;--line:#DFDCD5;--goldtext:#87630C;--display:Jost,'Century Gothic',Futura,Arial,sans-serif;--text:Inter,Helvetica,Arial,sans-serif}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--page);color:var(--ink);font:15px/1.6 var(--text);padding:20px 12px}
@@ -10,9 +10,9 @@ body{margin:0;background:var(--page);color:var(--ink);font:15px/1.6 var(--text);
 .brand b{display:block;font-weight:500;font-size:14px;color:var(--brass)}
 .brand span{display:block;font-size:10px;color:var(--soft)}
 .hero{background:var(--stone);padding:26px 24px 22px}
-.kicker{margin:0 0 10px;font:500 11px var(--display);letter-spacing:.3em;text-transform:uppercase;color:var(--brass)}
+.kicker{margin:0 0 10px;font:500 11px var(--display);letter-spacing:.3em;text-transform:uppercase;color:var(--goldtext,var(--brass))}
 h1{margin:0;font:400 31px/1.2 var(--display)}
-h1 em{font-style:normal;color:var(--brass)}
+h1 em{font-style:normal;color:var(--goldtext,var(--brass))}
 .hero p:last-child{margin:10px 0 0;color:var(--soft)}
 .body{background:var(--card);padding:24px;min-height:220px}
 h2{margin:0 0 12px;font:500 19px/1.3 var(--display)}
@@ -38,7 +38,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--brass);outline-offs
 .confirm{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);margin:12px -24px -24px;padding:14px 24px 18px}
 .confirm p{margin:0 0 10px;font:500 16px var(--display)}
 .confirm .main{width:100%}
-.notice{background:#F3E7D8;border:1px solid var(--champagne);border-radius:12px;padding:10px 14px}
+.notice{background:#FBF3DA;border:1px solid var(--champagne);border-radius:12px;padding:10px 14px}
 .pair{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 10px}
 .ghost{font:500 15px var(--display);letter-spacing:.04em;color:var(--brass);background:transparent;border:1px solid var(--brass);border-radius:12px;padding:13px 24px;cursor:pointer}
 .ghost:hover{background:var(--ivory)}
@@ -46,8 +46,11 @@ a.main{text-decoration:none;color:#fff}
 .danger{background:#8A2E22}.danger:hover{background:#6E231A}
 .linkish{font:inherit;color:var(--brass);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
 .cancelOffer{margin:22px 0 0;padding-top:14px;border-top:1px solid var(--line)}
-footer{background:var(--walnut);color:#D6CABA;padding:20px 24px;font-size:12px;line-height:1.9}
+footer{background:var(--walnut);color:#D9D6CF;padding:20px 24px;font-size:12px;line-height:1.9}
 footer a{color:var(--champagne)}
 .noscript{text-align:center}
 @media (max-width:480px){body{padding:0}.card{border:0;border-radius:0;min-height:100vh}h1{font-size:27px}}
 @media (prefers-reduced-motion:reduce){progress::-webkit-progress-value{transition:none}}
+/* Private link pages: nothing smaller than 15px (the bill page keeps its own sizes). */
+:where(.card:not(.billcard)) :is(footer,.quiet){font-size:15px}
+:where(.card:not(.billcard)) label{font-size:15px}

@@ -12,14 +12,14 @@
 <link rel="preconnect" href="https://shagufta-booking-343259593981.us-east1.run.app" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="visit.css?v=2">
-<link rel="stylesheet" href="book.css?v=6">
+<link rel="stylesheet" href="visit.css?v=4">
+<link rel="stylesheet" href="book.css?v=8">
 <link rel="stylesheet" href="birthdate.css?v=1">
 <link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
 <script src="birthdate.js?v=2" defer></script>
-<script src="book.js?v=7" defer></script>
+<script src="book.js?v=8" defer></script>
 </head>
-<body>
+<body class="booking">
 <main class="card">
   <header class="brand">
     <a href="/"><img src="images/brand-glyph.png" alt="Lexington Podiatry home"></a>
@@ -46,15 +46,27 @@
 
     <div id="chooser" hidden>
       <p class="notice" id="notice" role="alert" hidden></p>
-      <h2>How would you like to meet?</h2>
-      <div class="choices" id="modes"></div>
-      <h2>Pick a day</h2>
-      <div class="choices days" id="days"></div>
-      <div id="timeBlock" hidden>
-        <h2 id="timeTitle">Pick a time</h2>
-        <div class="choices times" id="times"></div>
+      <div class="meet">
+        <h2 id="meetTitle">How would you like to meet?</h2>
+        <div class="switch" id="modes" role="group" aria-labelledby="meetTitle"></div>
       </div>
-      <p class="quiet">Times are New York time.</p>
+      <div class="picker">
+        <section class="cal" aria-labelledby="monthTitle">
+          <div class="cal-head">
+            <button type="button" id="prevMonth" class="turn"></button>
+            <h2 id="monthTitle" aria-live="polite"></h2>
+            <button type="button" id="nextMonth" class="turn"></button>
+          </div>
+          <div class="week" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+          <div id="days"></div>
+          <p class="key"><i></i>Days with open times</p>
+        </section>
+        <section class="slots" id="timeBlock" aria-labelledby="timeTitle">
+          <h2 id="timeTitle"></h2>
+          <div id="times"></div>
+          <p class="quiet">Times are New York time.</p>
+        </section>
+      </div>
 
       <form id="who" novalidate hidden>
         <h2>Who is the visit for?</h2>

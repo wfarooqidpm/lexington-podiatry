@@ -1,16 +1,16 @@
 /* Front Door v2 (redesign 2026-11-28). Booking-page style: deeper oat page,
  * walnut header, white step cards. Dark mode follows theme.js (html[data-theme="dark"]). */
 :root{
- --oat:#EDE4D3;--walnut:#2B2118;--walnut-soft:#3A2D21;--ivory:#FAF7F0;--gold:#DDC488;--hero-soft:#D9CCB8;
- --card:#FFFFFF;--tint:#F3E7D8;--ink:#261E17;--ink-soft:#635649;--line:rgba(54,38,24,.12);--input:#FBF8F2;--input-line:rgba(54,38,24,.22);
- --accent:#80591F;--accent-ink:#FAF7F0;--ok:#2E7A55;--ok-bg:#E5F1EA;--warn:#8A5A12;--warn-bg:#FBF2E2;--bad:#A8483A;--bad-bg:#F8E7E3;
- --shadow:0 1px 2px rgba(54,38,24,.05),0 14px 30px -22px rgba(54,38,24,.45);
+ --oat:#F4F3F0;--walnut:#3B3834;--walnut-soft:#4A4742;--ivory:#FFFFFF;--gold:#EBC75A;--hero-soft:#D9D6CF;
+ --card:#FFFFFF;--tint:#F4EDD9;--ink:#2B2926;--ink-soft:#5C5852;--line:rgba(40,37,33,.13);--input:#FBFAF7;--input-line:rgba(40,37,33,.24);
+ --accent:#3B3834;--accent-ink:#FFFFFF;--ok:#2E7A55;--ok-bg:#E5F1EA;--warn:#8A5A12;--warn-bg:#FBF2E2;--bad:#A8483A;--bad-bg:#F8E7E3;
+ --shadow:0 1px 2px rgba(40,37,33,.05),0 14px 30px -22px rgba(40,37,33,.45);
  --serif:"Jost","Futura","Century Gothic",-apple-system,"Helvetica Neue",Arial,sans-serif;
  --sans:"Inter",-apple-system,"Helvetica Neue",Arial,sans-serif;
 }
 html[data-theme="dark"]{color-scheme:dark;
- --oat:#120D0A;--card:#2A2018;--tint:#3A2B1E;--ink:#F6EFE4;--ink-soft:#CBBBA8;--line:rgba(250,247,240,.1);--input:#1B140F;--input-line:rgba(250,247,240,.22);
- --accent:#DDC488;--accent-ink:#2B2118;--ok:#8ED0AA;--ok-bg:#1F3328;--warn:#E8B964;--warn-bg:#33281A;--bad:#EF9A8A;--bad-bg:#3A201B;
+ --oat:#1E1C1A;--card:#2C2926;--tint:#38332B;--ink:#F5F3EE;--ink-soft:#C6C1B8;--line:rgba(250,247,240,.1);--input:#1E1C1A;--input-line:rgba(250,247,240,.22);
+ --accent:#EBC75A;--accent-ink:#3B3834;--ok:#8ED0AA;--ok-bg:#1F3328;--warn:#E8B964;--warn-bg:#33281A;--bad:#EF9A8A;--bad-bg:#3A201B;
  --shadow:inset 0 1px 0 rgba(255,255,255,.04),0 16px 32px -20px rgba(0,0,0,.85);
 }
 *{box-sizing:border-box}
