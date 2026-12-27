@@ -19,7 +19,7 @@
     email: 'Please check the email address.', mode: 'Please pick how you’d like to meet.' };
   const $ = id => document.getElementById(id);
   const opened = Date.now();
-  let data = null, mode = '', day = '', time = '', timer = null;
+  let data = null, mode = '', day = '', time = '', page = 0, timer = null;   // page = which calendar page is on show
 
   const show = id => ['loading', 'message', 'chooser'].forEach(x => { $(x).hidden = x !== id; });
 
@@ -58,32 +58,86 @@
   const longDay = d => asDate(d).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   const clock = t => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
 
-  function choice(label, pressed, pick, small) {
+  const monthName = m => asDate(m + '-01').toLocaleDateString('en-US', { month: 'long' });
+  const PARTS = [['Morning', 0, 12], ['Afternoon', 12, 17], ['Evening', 17, 24]];
+
+  function choice(label, pressed, pick, say) {
     const b = document.createElement('button');
     b.type = 'button';
-    if (small) b.appendChild(Object.assign(document.createElement('span'), { textContent: small }));
     b.append(label);
+    if (say) b.setAttribute('aria-label', say);
     b.setAttribute('aria-pressed', String(pressed));
     b.addEventListener('click', pick);
     return b;
   }
 
+  const monthTitle = m => `${monthName(m)} ${m.slice(0, 4)}`;
+  const dayOfWeek = (m, n) => asDate(`${m}-${String(n).padStart(2, '0')}`).getDay();
+  const lastDay = m => new Date(Number(m.slice(0, 4)), Number(m.slice(5)), 0).getDate();
+
+  // The first day shown of a month: weeks before the first open day of all are over, so they are left out.
+  function startOf(m) {
+    const [y, mo, n] = data.days[0].date.split('-').map(Number);
+    return m === data.days[0].date.slice(0, 7) ? Math.max(1, n - new Date(y, mo - 1, n).getDay()) : 1;
+  }
+
+  // One month to a page, except when the first month is nearly over: then the next one is shown under it.
+  function pages() {
+    const months = [...new Set(data.days.map(d => d.date.slice(0, 7)))];
+    const nearlyOver = lastDay(months[0]) - startOf(months[0]) < 14;
+    return nearlyOver && months[1] ? [months.slice(0, 2), ...months.slice(2).map(m => [m])] : months.map(m => [m]);
+  }
+
+  // A month as a wall calendar: a day with open times is a button, every other day is a plain grey number.
+  function monthGrid(m) {
+    const from = startOf(m);
+    const cells = Array.from({ length: dayOfWeek(m, from) }, () => document.createElement('span'));
+    for (let n = from; n <= lastDay(m); n++) {
+      const date = `${m}-${String(n).padStart(2, '0')}`;
+      const open = data.days.find(d => d.date === date);
+      if (!open) { cells.push(Object.assign(document.createElement('span'), { textContent: n })); continue; }
+      const count = `${open.times.length} open time${open.times.length === 1 ? '' : 's'}`;
+      cells.push(choice(String(n), date === day, () => {
+        if (day !== date) time = '';
+        day = date;
+        draw();
+        $('days').querySelector('[aria-pressed=true]').focus({ preventScroll: true });
+        $('timeBlock').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }, `${longDay(date)}, ${count}`));
+    }
+    const grid = Object.assign(document.createElement('div'), { className: 'month' });
+    grid.append(...cells);
+    return grid;
+  }
+
+  function drawCalendar() {
+    const all = pages(), shown = all[page];
+    $('monthTitle').textContent = monthTitle(shown[0]);
+    [['prevMonth', all[page - 1], -1], ['nextMonth', all[page + 1], 1]].forEach(([id, to, step]) => {
+      $(id).style.visibility = to ? 'visible' : 'hidden';
+      $(id).textContent = !to ? '' : step < 0 ? `‹ ${monthName(to[to.length - 1])}` : `${monthName(to[0])} ›`;
+      $(id).onclick = () => { page += step; drawCalendar(); };
+    });
+    $('days').replaceChildren(...shown.flatMap((m, i) =>
+      i ? [Object.assign(document.createElement('h2'), { textContent: monthTitle(m) }), monthGrid(m)] : [monthGrid(m)]));
+  }
+
   function draw() {
     $('modes').replaceChildren(...data.modes.map(m => choice(MODE[m] || m, m === mode, () => { mode = m; draw(); })));
-    $('days').replaceChildren(...data.days.map(d => choice(
-      asDate(d.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), d.date === day,
-      () => { day = d.date; time = ''; draw(); $('timeBlock').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); },
-      asDate(d.date).toLocaleDateString('en-US', { weekday: 'short' }))));
+    drawCalendar();
     const picked = data.days.find(d => d.date === day);
-    $('timeBlock').hidden = !picked;
-    if (picked) {
-      $('timeTitle').textContent = `Pick a time on ${longDay(day)}`;
-      $('times').replaceChildren(...picked.times.map(t => choice(clock(t), t === time, () => {
+    $('timeTitle').textContent = longDay(day);
+    $('times').replaceChildren(...PARTS.flatMap(([name, from, to]) => {
+      const times = picked.times.filter(t => parseInt(t, 10) >= from && parseInt(t, 10) < to);
+      if (!times.length) return [];
+      const row = Object.assign(document.createElement('div'), { className: 'part' });
+      row.append(...times.map(t => choice(clock(t), t === time, () => {
         const first = !time; time = t; draw();
         if (first) $('who').scrollIntoView({ block: 'start', behavior: 'smooth' });
       })));
-    }
-    const ready = Boolean(picked && time && mode);
+      return [Object.assign(document.createElement('h3'), { textContent: name }), row];
+    }));
+    const ready = Boolean(time && mode);
     $('who').hidden = !ready;
     $('confirmBar').hidden = !ready;
     if (ready) $('summary').textContent = `${longDay(day)} at ${clock(time)} · ${MODE[mode] || mode}`;
@@ -95,10 +149,10 @@
     try { out = await post('/api/public/open', {}); } catch (e) { out = { ok: false }; }
     if (!out.ok) return say('We couldn’t load the times', 'Please try again in a moment, or call us.', true);
     clearInterval(timer);
-    data = out;
+    data = { ...out, days: out.days.filter(d => d.times.length) };
     const q = new URLSearchParams(location.search);
     const asked = { video: 'Video Consult', 'in-person': 'In Person' }[q.get('mode')];
-    mode = data.modes.includes(mode) ? mode : (data.modes.includes(asked) ? asked : '');
+    mode = data.modes.includes(mode) ? mode : (data.modes.includes(asked) ? asked : data.modes[0]);
     day = data.days.some(d => d.date === day) ? day : '';
     time = '';
     if (!data.days.length) return say('No open times right now', 'Please call us and we’ll find you a time.', false);
@@ -113,11 +167,14 @@
         notice = 'That time was just taken. Please pick another.';
       }
     }
+    // The page opens on a day that has times: the one asked for, else the next open one after it, else the first.
+    if (!day) day = (data.days.find(d => wantDay && d.date >= wantDay) || data.days[0]).date;
+    page = pages().findIndex(p => p.includes(day.slice(0, 7)));
     show('chooser');
     $('notice').hidden = !notice;
     $('notice').textContent = notice || '';
     draw();
-    if (time) $(mode ? 'who' : 'modes').scrollIntoView({ block: 'start' });
+    if (time) $('who').scrollIntoView({ block: 'start' });
   }
 
   function value(id) { return id === 'dob' ? Birthdate.read('dob').iso : $(id).value.trim(); }
