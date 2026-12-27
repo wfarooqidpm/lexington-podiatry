@@ -1,5 +1,5 @@
 /* The invitation visit page. Same palette and type as the site and the invitation email. */
-:root{--ivory:#FDFDFA;--stone:#F0F4EE;--page:#E9EFE7;--card:#FFFFFF;--ink:#1C2521;--soft:#52605A;--brass:#1F5441;--deep:#153C2E;--champagne:#E6C566;--walnut:#17392D;--line:#D5DED5;--goldtext:#8A6610;--display:Jost,'Century Gothic',Futura,Arial,sans-serif;--text:Inter,Helvetica,Arial,sans-serif}
+:root{--ivory:#FFFFFF;--stone:#F7F6F3;--page:#F4F3F0;--card:#FFFFFF;--ink:#2B2926;--soft:#5C5852;--brass:#3B3834;--deep:#2B2926;--champagne:#EBC75A;--walnut:#3B3834;--line:#DFDCD5;--goldtext:#87630C;--display:Jost,'Century Gothic',Futura,Arial,sans-serif;--text:Inter,Helvetica,Arial,sans-serif}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--page);color:var(--ink);font:15px/1.6 var(--text);padding:20px 12px}
@@ -46,7 +46,7 @@ a.main{text-decoration:none;color:#fff}
 .danger{background:#8A2E22}.danger:hover{background:#6E231A}
 .linkish{font:inherit;color:var(--brass);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
 .cancelOffer{margin:22px 0 0;padding-top:14px;border-top:1px solid var(--line)}
-footer{background:var(--walnut);color:#CBD8CF;padding:20px 24px;font-size:12px;line-height:1.9}
+footer{background:var(--walnut);color:#D9D6CF;padding:20px 24px;font-size:12px;line-height:1.9}
 footer a{color:var(--champagne)}
 .noscript{text-align:center}
 @media (max-width:480px){body{padding:0}.card{border:0;border-radius:0;min-height:100vh}h1{font-size:27px}}
