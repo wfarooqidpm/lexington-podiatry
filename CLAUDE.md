@@ -1,5 +1,11 @@
 # Lexington Podiatry website — working notes
 
+**Who leads (owner, 2026-12-26):** several Claude chats work on this practice at once, and Claude in the owner's **Claude Duet main channel** is in charge of them. If you are any other Claude:
+1. Read the manifest first: `docs/guide/00-manifest.md` in the private repo `lexington-assistant`. It says which piece does what.
+2. Don't start work it gives to another piece. The weekly listings check and Google Search Console belong to the lead; the Tuesday website fixes belong to the gap fixer.
+3. Write what you changed here into that guide too.
+4. If your task overlaps another piece, tell the owner and stop there. Publishing still waits for his yes.
+
 Static site for **Lexington Podiatry**, a solo practice run by **Dr. Wiqar Farooqi, DPM**.
 353 Lexington Ave, Rm 1502, New York, NY 10016 (two blocks from Grand Central) · (212) 510-8665
 Live at https://lexingtonpodiatry.nyc (the main address; `www.` 301-redirects to it).
