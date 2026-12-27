@@ -1,13 +1,38 @@
+/* ===== The site's colors (owner 2026-12-26: "too oatmealish", bring back an accent). Evergreen for anything you
+   press and the dark bands, the logo's gold for highlights, clean white behind. The pages' own :root still holds
+   the older browns; this file loads after them and wins. Change colors here, in visit.css and in frontdoor-v2.css. */
+:root:where(:not([data-theme="dark"])){--paper:#FDFDFA;--card:#FFFFFF;--stone:#F0F4EE;--tint:#E4ECE2;--ink:#1C2521;--ink-soft:#52605A;--muted:#52605A;--slate:#1F5441;--slate-deep:#153C2E;--teal:#CFA63A;--gold:#C0901F;--accent:#B9861A;--gold-text:#8A6610;--line:rgba(24,50,40,.16);--line-soft:rgba(24,50,40,.09);}
+html:not([data-theme="dark"]) :is(.topbar,.mis,.reviews,.final,footer:has(.wrap)){--ink:#FBFBF5;--ink-soft:#CBD8CF;--muted:#CBD8CF;--card:#20493A;--slate:#E6C566;--slate-deep:#F0D68C;--teal:#E6C566;--gold:#E6C566;--accent:#E6C566;--gold-text:#E6C566;--line:rgba(251,251,245,.2);--line-soft:rgba(251,251,245,.12);}
+html:not([data-theme="dark"]) :is(.topbar,.mis,.reviews,.final,footer:has(.wrap)){background:#17392D;}
+html:not([data-theme="dark"]) :is(h1 em,h2 em,.eyebrow,.hero-card .role,.cond .num,.cred .k,.tag){color:var(--gold-text);}
+:where(html:not([data-theme="dark"])) header.nav{background:rgba(253,253,250,.95);}
+html:not([data-theme="dark"]) .mobile-bar{background:rgba(253,253,250,.97);}
+.glyph{filter:none;opacity:1;}
+.hero-copy{border-left-width:3px;}
+.sec-head h2::after,.rule::after,.final h2::after,h1::after{height:3px;border-radius:3px;}
+
+/* Nothing on the page is meant to be squinted at: the smallest text sizes, raised together. */
+.topbar{font-size:15px;}
+.fact,.svc .d,.cond p,.cash,.cred,.mis-points div{font-size:16px;}
+.agg,.hero-note,.appt-note,.rev .by,.scale-note{font-size:15px;}
+.brand-text i{font-size:12px;letter-spacing:.24em;}
+.hero-card .role,.cond .num,.cred .k,.rev .src,.hrow .tag,.hours .h-head,.tag{font-size:13px;letter-spacing:.16em;}
+.cond-action,.scale-row .label{font-size:13.5px;letter-spacing:.16em;}
+.eyebrow{font-size:14px;letter-spacing:.24em;}
+footer .wrap{font-size:16px;}
+footer .brand-text b{font-size:15px;}
+body > footer:not(:has(.wrap)){font-size:16px;}
+
 /* Dark mode. Applies only when the visitor turns it on (see theme.js). */
-html[data-theme="dark"]{color-scheme:dark;--paper:#1B140F;--card:#2A2018;--stone:#231B14;--tint:#32261C;--ink:#F6EFE4;--ink-soft:#CBBBA8;--slate:#DDC488;--slate-deep:#EBD9AC;--teal:#79B3BD;--gold:#DDC488;--accent:#E0976F;--line:rgba(250,247,240,.18);--line-soft:rgba(250,247,240,.11);}
+html[data-theme="dark"]{color-scheme:dark;--paper:#0F1A15;--card:#192A22;--stone:#14221B;--tint:#1F342A;--ink:#F3F5EE;--ink-soft:#B9C8BE;--slate:#E6C566;--slate-deep:#F0D68C;--teal:#CFA63A;--gold:#E6C566;--accent:#E6C566;--line:rgba(250,247,240,.18);--line-soft:rgba(250,247,240,.11);}
 html[data-theme="dark"] body{background:var(--paper);color:var(--ink);}
-html[data-theme="dark"] :is(.topbar,.mis,.reviews,.final,footer){--card:#241B14;background:#100B08;}
-html[data-theme="dark"] header.nav{background:rgba(27,20,15,.95);}
-html[data-theme="dark"] .mobile-bar{background:rgba(27,20,15,.97);}
-html[data-theme="dark"] :is(.btn-ink,.btn-gold,.btn-brass,nav.links .btn){color:#2B2118;}
+html[data-theme="dark"] :is(.topbar,.mis,.reviews,.final,footer){--card:#192A22;background:#0A120E;}
+html[data-theme="dark"] header.nav{background:rgba(15,26,21,.95);}
+html[data-theme="dark"] .mobile-bar{background:rgba(15,26,21,.97);}
+html[data-theme="dark"] :is(.btn-ink,.btn-gold,.btn-brass,nav.links .btn){color:#17392D;}
 html[data-theme="dark"] :is(.brand .glyph,.hero .watermark){filter:none;}
-/* illustrations stay on a soft parchment so the drawings read correctly */
-html[data-theme="dark"] .art{--tint:#E6D8C6;--card:#FFFDF9;--ink:#261E17;--ink-soft:#635649;--slate:#80591F;--slate-deep:#634416;--teal:#2E7D8C;--gold:#A87C24;--accent:#A85A38;--line:rgba(54,38,24,.14);--line-soft:rgba(54,38,24,.08);background:var(--tint);color:var(--ink);}
+/* illustrations stay on a soft sage so the drawings read correctly */
+html[data-theme="dark"] .art{--tint:#D5E0D3;--card:#FFFFFF;--ink:#1C2521;--ink-soft:#52605A;--slate:#1F5441;--slate-deep:#153C2E;--teal:#CFA63A;--gold:#C0901F;--accent:#B9861A;--line:rgba(24,50,40,.16);--line-soft:rgba(24,50,40,.09);background:var(--tint);color:var(--ink);}
 
 .theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px;padding:9px 14px;background:var(--card,#FFFDF9);border:1.5px solid var(--line);border-radius:12px;color:var(--ink);font-family:var(--display,var(--serif,sans-serif));font-size:14px;font-weight:500;white-space:nowrap;cursor:pointer;}
 .theme-toggle:hover{border-color:var(--slate);}
@@ -20,9 +45,9 @@ header.nav .theme-toggle + .menu-toggle{margin-left:8px;}
 .theme-toggle.floating{position:fixed;right:16px;bottom:16px;z-index:70;}
 @media print{.theme-toggle{display:none;}}
 /* short pages (hours, location, not found) */
-html[data-theme="dark"]{--muted:#CBBBA8;}
+html[data-theme="dark"]{--muted:#B9C8BE;}
 html[data-theme="dark"] .glyph{filter:none;}
-html[data-theme="dark"] :is(.button,body > header > a:last-child){color:#2B2118;}
+html[data-theme="dark"] :is(.button,body > header > a:last-child){color:#17392D;}
 body > header:not(.nav) .theme-toggle{margin-left:auto;}
 /* phones: keep the practice name on one line beside the new button */
 @media (max-width:480px){
@@ -33,3 +58,4 @@ body > header:not(.nav) .theme-toggle{margin-left:auto;}
   header.nav .menu-toggle{padding:9px 12px;}
 }
 @media (max-width:350px){header.nav .brand-text i{display:none;}}
+html[data-theme="dark"] :is(.topbar,.mis,.reviews,.final,footer){--slate:#E6C566;--slate-deep:#F0D68C;--teal:#CFA63A;--gold:#E6C566;--accent:#E6C566;}
