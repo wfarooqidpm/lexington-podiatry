@@ -69,18 +69,21 @@
   // ---------- drawing ----------
   const PART = {ins: 'Insurance paid', pt: 'You paid', off: 'Contracted adjustment', courtesy: 'Courtesy', other: 'Other credit', open: 'With insurance', owes: 'You owe'};
   const COLS = [['charge', 'Charge'], ['off', PART.off], ['courtesy', PART.courtesy], ['ins', PART.ins], ['part', 'Your share'], ['pt', PART.pt], ['due', PART.owes]];
-  const money = (row, k, label) => {
-    const has = row[k] !== undefined && (row[k] !== 0 || k === 'due');
-    return `<td class="n ${k === 'part' ? 'share' : k}${has ? '' : ' nil'}" data-l="${esc(label)}">${has ? usd(k === 'charge' || k === 'part' || k === 'due' ? row[k] : -row[k]) : '–'}</td>`;
+  const YOURS = ['part', 'pt', 'due'];                 // the patient's own columns, in a box (owner 2026-12-28)
+  const has = (row, k) => row[k] !== undefined && (row[k] !== 0 || k === 'due');
+  const money = (row, k, label, box) => {
+    const own = box && YOURS.includes(k), top = own && k === YOURS.find(x => has(row, x));      // top: where the box starts on a phone
+    return `<td class="n ${k === 'part' ? 'mine' : k}${own ? ' own' : ''}${top ? ' boxtop' : ''}${has(row, k) ? '' : ' nil'}" data-l="${esc(label)}">${has(row, k) ? usd(k === 'off' || k === 'courtesy' ? -row[k] : row[k]) : '–'}</td>`;
   };
 
   function lines(t) {
-    const cols = COLS.filter(([k]) => k === 'charge' || k === 'due' || t.total[k]).map(([k, w]) => [k, (t.labels || {})[k] || w]);      // the server names insurance's column: paid, or still to come
-    return `<h3>Services</h3><table class="t lines"><thead><tr><th>Code</th><th>Description</th>${cols.map(c => `<th class="n">${esc(c[1])}</th>`).join('')}</tr></thead>
+    const cols = COLS.filter(([k]) => k === 'charge' || k === 'due' || t.total[k]).map(([k, w]) => [k, (t.labels || {})[k] || w]);      // the server names insurance's column
+    const box = cols.some(([k]) => k === 'part'), th = k => box && YOURS.includes(k) ? (k === 'part' ? ' own mine' : ' own') : '';
+    return `<h3>Services</h3><table class="t lines"><thead><tr><th>Code</th><th>Description</th>${cols.map(c => `<th class="n${th(c[0])}">${esc(c[1])}</th>`).join('')}</tr></thead>
       <tbody>${t.rows.map(r => `<tr>${r.whole ? `<td></td><td>${esc(r.what)}</td>`
         : `<td class="code">${esc(r.code)}${r.mods ? ` <small>${esc(r.mods)}</small>` : ''}</td><td>${esc(r.what)}${r.units !== 1 ? ` × ${esc(r.units)}` : ''}${r.share ? `<small>${esc(r.share)}</small>` : ''}</td>`}
-        ${cols.map(c => money(r, ...c)).join('')}</tr>`).join('')}</tbody>
-      <tfoot><tr><td></td><td>Total</td>${cols.map(c => money(t.total, ...c)).join('')}</tr></tfoot></table>`;
+        ${cols.map(c => money(r, ...c, box)).join('')}</tr>`).join('')}</tbody>
+      <tfoot><tr><td></td><td>Total</td>${cols.map(c => money(t.total, ...c, box)).join('')}</tr></tfoot></table>`;
   }
 
   function visit(v) {
