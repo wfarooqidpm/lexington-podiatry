@@ -68,15 +68,15 @@
 
   // ---------- drawing ----------
   const PART = {ins: 'Insurance paid', pt: 'You paid', off: 'Contracted adjustment', courtesy: 'Courtesy', other: 'Other credit', open: 'With insurance', owes: 'You owe'};
-  const COLS = [['charge', 'Charge'], ['off', PART.off], ['courtesy', PART.courtesy], ['ins', PART.ins], ['pt', PART.pt], ['due', PART.owes]];
+  const COLS = [['charge', 'Charge'], ['off', PART.off], ['courtesy', PART.courtesy], ['ins', PART.ins], ['part', 'Your share'], ['pt', PART.pt], ['due', PART.owes]];
   const money = (row, k, label) => {
     const has = row[k] !== undefined && (row[k] !== 0 || k === 'due');
-    return `<td class="n ${k}${has ? '' : ' nil'}" data-l="${label}">${has ? usd(k === 'charge' || k === 'due' ? row[k] : -row[k]) : '–'}</td>`;
+    return `<td class="n ${k === 'part' ? 'share' : k}${has ? '' : ' nil'}" data-l="${esc(label)}">${has ? usd(k === 'charge' || k === 'part' || k === 'due' ? row[k] : -row[k]) : '–'}</td>`;
   };
 
   function lines(t) {
-    const cols = COLS.filter(([k]) => k === 'charge' || k === 'due' || t.total[k]);
-    return `<h3>Services</h3><table class="t lines"><thead><tr><th>Code</th><th>Description</th>${cols.map(c => `<th class="n">${c[1]}</th>`).join('')}</tr></thead>
+    const cols = COLS.filter(([k]) => k === 'charge' || k === 'due' || t.total[k]).map(([k, w]) => [k, (t.labels || {})[k] || w]);      // the server names insurance's column: paid, or still to come
+    return `<h3>Services</h3><table class="t lines"><thead><tr><th>Code</th><th>Description</th>${cols.map(c => `<th class="n">${esc(c[1])}</th>`).join('')}</tr></thead>
       <tbody>${t.rows.map(r => `<tr>${r.whole ? `<td></td><td>${esc(r.what)}</td>`
         : `<td class="code">${esc(r.code)}${r.mods ? ` <small>${esc(r.mods)}</small>` : ''}</td><td>${esc(r.what)}${r.units !== 1 ? ` × ${esc(r.units)}` : ''}${r.share ? `<small>${esc(r.share)}</small>` : ''}</td>`}
         ${cols.map(c => money(r, ...c)).join('')}</tr>`).join('')}</tbody>
