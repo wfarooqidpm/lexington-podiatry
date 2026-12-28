@@ -76,6 +76,10 @@ footer{color:#DDD9CE}
 .t small{display:block;color:var(--soft);font-size:12.5px}
 .t tfoot td{border-top:2px solid var(--brass);border-bottom:0;font-weight:700;background:var(--tint)}
 .t .due{font-weight:700}
+.t td.own{background:var(--tint)}
+.t .mine.own{border-left:2px solid var(--deep)}
+.t td.due.own{border-right:2px solid var(--deep)}
+.t tfoot td.own{border-bottom:2px solid var(--deep)}
 .tell{border-top:1px solid var(--line);padding:22px 0 0;margin:26px 0 0}
 .tell h2{margin:0 0 4px}
 .tell .choices{margin:14px 0}
@@ -118,5 +122,8 @@ footer{color:#DDD9CE}
   .t td.n::before{content:attr(data-l);color:var(--soft);font-weight:400}
   .t td.n.nil{display:none}
   .t tfoot td{border:0}
+  .t td.n.own,.t td.n.own:last-child{margin:0 -10px;padding:3px 10px 0;border:0 solid var(--deep);border-width:0 2px}
+  .t td.n.boxtop,.t td.n.boxtop:last-child{margin-top:8px;padding-top:7px;border-top-width:2px}
+  .t td.n.own.due,.t td.n.own.due:last-child{padding-bottom:7px;border-bottom-width:2px}
 }
 @media print{.hero{background:#fff}h1{color:var(--deep)}.hero p:last-child{color:var(--soft)}.t th{background:#fff;color:var(--soft)}body{background:#fff;padding:0}.card{border:0}.tell,.links,.others,.how,.vpay .main,.ib,#payAll,footer{display:none}}
