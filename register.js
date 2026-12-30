@@ -23,7 +23,7 @@ var FDR = (function () {
   var SIGN_FIELDS = ['firstName','lastName','dob','sex','phone','email','address1','address2','city','state','zip','emergencyName','emergencyPhone',
     'paymentChoice','insuranceAssistanceRequested','insuranceCarrier','charmPracticePayerId','payerId','insurancePlan','memberId','groupId','insuranceCardStatus','photoIdStatus',
     'hasSecondaryInsurance','secondaryCarrier','secondaryMemberId','secondaryGroupId','subscriberIsPatient','subscriberFirstName','subscriberLastName','subscriberDob'];
-  var FD = {token: '', dob: '', needSign: true, demo: false, booking: {}, data: {}, agreement: null, signed: false, uploads: [], options: [], queue: Promise.resolve(), screen: '', ins: {}, visit: {i: 0}, read: null};
+  var FD = {token: '', dob: '', needSign: true, demo: false, booking: {}, data: {}, agreement: null, signed: false, uploads: [], options: [], queue: Promise.resolve(), screen: '', ins: {}, visit: {i: 0}, read: null, how: '', ink: []};
 
   /* ---------- small helpers ---------- */
   function $(id) { return document.getElementById(id); }
@@ -460,6 +460,49 @@ var FDR = (function () {
     $('later').onclick = function () { next(''); };
   };
 
+  function fullName() { return [first(), clean(FD.data.lastName || FD.booking.lastName)].join(' ').trim(); }
+  /** The box to sign in. Strokes are kept as shares of the box's width (`ink`, only in this page's memory), so
+   * turning the phone or going back a screen doesn't lose the signature. */
+  function signaturePad(canvas, ink) {
+    var g = canvas.getContext('2d'), line = null, INK = '#2B2926', W = 900;
+    function stroke(ctx, w) {
+      ctx.lineWidth = w * 0.0075; ctx.lineCap = ctx.lineJoin = 'round'; ctx.strokeStyle = INK;
+      ink.forEach(function (s) {
+        ctx.beginPath(); ctx.moveTo(s[0][0] * w, s[0][1] * w);
+        if (s.length === 1) ctx.lineTo(s[0][0] * w + 0.1, s[0][1] * w);
+        s.forEach(function (p, i) { if (i) ctx.lineTo(p[0] * w, p[1] * w); });
+        ctx.stroke();
+      });
+    }
+    function fit() {
+      var w = canvas.clientWidth, k = Math.min(3, window.devicePixelRatio || 1); if (!w) return;
+      canvas.width = Math.round(w * k); canvas.height = Math.round(canvas.clientHeight * k);
+      g.clearRect(0, 0, canvas.width, canvas.height); stroke(g, canvas.width);
+    }
+    function at(e) { var r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.width]; }
+    canvas.onpointerdown = function (e) {
+      if (line || e.button > 0) return;
+      e.preventDefault(); line = {id: e.pointerId, s: [at(e)]}; ink.push(line.s);
+      try { canvas.setPointerCapture(e.pointerId); } catch (x) {}
+      fit();
+    };
+    canvas.onpointermove = function (e) { if (!line || e.pointerId !== line.id) return; e.preventDefault(); line.s.push(at(e)); fit(); };
+    canvas.onpointerup = canvas.onpointercancel = function (e) { if (line && e.pointerId === line.id) line = null; };
+    window.addEventListener('resize', function again() { if (canvas.isConnected) fit(); else window.removeEventListener('resize', again); });
+    return {
+      fit: fit,
+      clear: function () { ink.length = 0; line = null; fit(); },
+      /* a tap or a dot isn't a signature */
+      signed: function () { var xs = [], n = 0; ink.forEach(function (s) { n += s.length; s.forEach(function (p) { xs.push(p[0]); }); }); return n > 5 && Math.max.apply(null, xs) - Math.min.apply(null, xs) > 0.08; },
+      png: function () {
+        var c = document.createElement('canvas'), tall = 0;
+        ink.forEach(function (s) { s.forEach(function (p) { tall = Math.max(tall, p[1]); }); });
+        c.width = W; c.height = Math.min(1100, Math.ceil(tall * W) + 12); stroke(c.getContext('2d'), W);
+        return c.toDataURL('image/png');
+      }
+    };
+  }
+
   SCREENS.sign = function (el) {
     var zocdoc = clean(FD.booking.source).toUpperCase() === 'ZOCDOC', selfPay = clean(FD.data.paymentChoice).toUpperCase() === 'SELF_PAY', ai = clean(FD.data.aiScribeConsent);
     var d = FD.data, med = Object.prototype.hasOwnProperty.call(d, 'medicationHistoryConsent') ? !!d.medicationHistoryConsent : true, tele = Object.prototype.hasOwnProperty.call(d, 'telemedicineConsent') ? !!d.telemedicineConsent : true;
@@ -476,26 +519,49 @@ var FDR = (function () {
       '<label class="check"><input type="checkbox" id="tele"' + (tele ? ' checked' : '') + '><span>' + (isVirtual() ? 'I consent to this video visit and to telemedicine when appropriate. <b>Required for a video visit.</b>' : 'Optional: I consent to telemedicine (video or phone) when appropriate.') + '</span></label>' +
       '<label class="check"><input type="checkbox" id="sms"' + (clean(d.smsConsent) === 'YES' ? ' checked' : '') + '><span>Optional: I agree to receive text messages from Lexington Podiatry at ' + esc(clean(d.phone || FD.booking.phone) || 'my mobile number') + ' about appointment reminders, forms and replies to my messages. Messaging frequency may vary. Message and data rates may apply. You can opt out any time by texting STOP. For assistance, text HELP or visit our website at <a href="/" target="_blank" rel="noopener">lexingtonpodiatry.nyc</a>. Visit <a href="/privacy" target="_blank" rel="noopener">https://lexingtonpodiatry.nyc/privacy</a> for privacy policy and <a href="/sms-terms" target="_blank" rel="noopener">https://lexingtonpodiatry.nyc/sms-terms</a> for Terms of Service. Not required for care.</span></label></div>' +
       '<div class="card"><label class="check"><input type="checkbox" id="agree"><span>I have read and agree to the Patient Registration, Treatment Consent &amp; Financial Agreement.</span></label>' +
-      '<div class="field" style="margin-top:12px"><label for="sigName">Type your full name to sign</label><input id="sigName" class="sig" type="text" autocomplete="name" placeholder="' + esc([first(), clean(d.lastName || FD.booking.lastName)].join(' ').trim()) + '"></div>' +
+      '<div class="field" style="margin-top:12px"><div class="lab" id="sigLab">Your signature</div>' +
+      '<div class="pair2" id="sigHow" role="group" aria-labelledby="sigLab"><button type="button" class="choice" data-how="drawn">Draw it</button><button type="button" class="choice" data-how="typed">Type my name</button></div></div>' +
+      '<div class="field" id="sigDraw"><div class="lab" id="padLab">Sign in the box <span>with your finger or mouse</span></div>' +
+      '<div class="pad"><canvas id="sigPad" role="img" aria-labelledby="padLab"></canvas><button type="button" class="link" id="sigClear">Clear</button></div></div>' +
+      '<div class="field"><label for="sigName" id="sigNameLab"></label><input id="sigName" type="text" autocomplete="name" placeholder="' + esc(fullName()) + '"></div>' +
       '<p class="hint">Signed today, ' + esc(new Date().toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'})) + '.</p></div>' +
       '<div class="note" id="msg" role="alert"></div><div class="actions"><button class="btn" id="go">Sign &amp; continue</button></div>';
     var a = FD.agreement, box = $('agreement');
     box.innerHTML = a && Array.isArray(a.sections) ? '<p class="small muted">' + esc(a.title || '') + ' · version ' + esc(a.version || '') + '</p>' + a.sections.map(function (s) { return '<h4>' + esc(s.title) + '</h4>' + (s.paragraphs || []).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join(''); }).join('') : '<p>Please reload the page to see the agreement.</p>';
     $('aiChange').onclick = function () { show('ai'); };
+    var pad = signaturePad($('sigPad'), FD.ink);
+    /* Drawn or typed, the patient's choice (Dr. Farooqi, 2026-12-30): keep both. */
+    function how(v) {
+      FD.how = v; var typed = v === 'typed', input = $('sigName');
+      Array.prototype.forEach.call($('sigHow').children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-how') === v)); });
+      $('sigDraw').classList.toggle('hidden', typed); input.classList.toggle('sig', typed);
+      $('sigNameLab').textContent = typed ? 'Type your full name to sign' : 'Printed name';
+      /* a typed name is the signature itself, so it is never filled in for them */
+      if (!typed && !clean(input.value)) { input.value = fullName(); input.dataset.filled = '1'; }
+      if (typed && input.dataset.filled) input.value = '';
+      if (typed) delete input.dataset.filled;
+      if (!typed) pad.fit();
+    }
+    $('sigName').oninput = function () { delete this.dataset.filled; this.removeAttribute('aria-invalid'); };
+    $('sigHow').onclick = function (e) { var b = e.target.closest('[data-how]'); if (b) how(b.getAttribute('data-how')); };
+    $('sigClear').onclick = function () { pad.clear(); };
+    how(FD.how || (window.matchMedia && matchMedia('(pointer:coarse)').matches ? 'drawn' : 'typed'));
     $('go').onclick = function () {
-      var msg = $('msg'), name = clean($('sigName').value);
+      var msg = $('msg'), name = clean($('sigName').value), drawn = FD.how === 'drawn';
       if (!FD.agreement) { msg.className = 'note bad'; msg.textContent = 'Please reload the page so the agreement is shown before signing.'; return; }
       if (!$('agree').checked) { msg.className = 'note bad'; msg.textContent = 'Please tick the box to agree.'; $('agree').focus(); return; }
       if (isVirtual() && !$('tele').checked) { msg.className = 'note bad'; msg.textContent = 'A video visit needs telemedicine consent.'; $('tele').focus(); return; }
-      if (name.length < 2) { $('sigName').setAttribute('aria-invalid', 'true'); msg.className = 'note bad'; msg.textContent = 'Please type your full name to sign.'; $('sigName').focus(); return; }
+      if (drawn && !pad.signed()) { msg.className = 'note bad'; msg.textContent = 'Please sign in the box, or choose “Type my name”.'; $('sigHow').scrollIntoView({block: 'center'}); return; }
+      if (name.length < 2) { $('sigName').setAttribute('aria-invalid', 'true'); msg.className = 'note bad'; msg.textContent = drawn ? 'Please add your printed name.' : 'Please type your full name to sign.'; $('sigName').focus(); return; }
       var data = {};
       SIGN_FIELDS.forEach(function (k) { if (Object.prototype.hasOwnProperty.call(FD.data, k)) data[k] = FD.data[k]; });
       Object.assign(data, {confirmationPolicyAccepted: true, noShowPolicyAccepted: true, privacyAcknowledged: true, treatmentConsent: true, financialPolicyAcknowledged: true, billingAuthorizationAccepted: !selfPay, agreementAccepted: true,
-        medicationHistoryConsent: $('med').checked, telemedicineConsent: $('tele').checked, aiScribeConsent: clean(FD.data.aiScribeConsent), smsConsent: $('sms').checked ? 'YES' : 'NO', signatureName: name, signatureType: 'typed'});
+        medicationHistoryConsent: $('med').checked, telemedicineConsent: $('tele').checked, aiScribeConsent: clean(FD.data.aiScribeConsent), smsConsent: $('sms').checked ? 'YES' : 'NO', signatureName: name, signatureType: drawn ? 'drawn' : 'typed'});
+      if (drawn) data.signatureImage = pad.png();
       var btn = this; busy(btn, true, 'Signing…'); msg.className = 'note'; msg.textContent = 'Saving your signed agreement…';
       FD.queue.then(function () { return post({action: 'sign-contract', token: FD.token, step: 'contract', submit: true, clientVersion: CLIENT, data: data, uploads: []}, 60000); })
         .then(remember).then(function (r) { if (r.contractSigned) return r; return pollSigned(0); })
-        .then(function () { show(afterSign()); })
+        .then(function () { FD.ink = []; show(afterSign()); })
         .catch(function (e) { busy(btn, false); errorNote(msg, e.uncertain ? new Error('We could not confirm your signature yet. Please tap Sign again; you won’t be signed twice.') : e); });
     };
   };
