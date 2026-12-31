@@ -11,6 +11,10 @@ var FDR = (function () {
   // The City of New York employee plan (owner 2026-12-31). It replaced GHI CBP on January 1, 2026; the card carries the
   // UnitedHealthcare and EmblemHealth logos, so patients call it GHI, Emblem or United. We are out of network with it.
   var NYCE = 'NYCE PPO', NYCE_LABEL = 'NYCE PPO (NYC employees, was GHI)';
+  // New York State employees. Cards say The Empire Plan; "Empire" alone is the old name of Anthem Blue Cross.
+  var NYSHIP = 'NYSHIP Empire Plan', NYSHIP_LABEL = 'NYSHIP (NY State employees)';
+  var UHC = 'UnitedHealthcare';
+  function namesNyship(s) { return /\bnyship\b|\bempire plan\b|(new york|ny) state.{0,20}employee/i.test(s) && !/\bhmo\b/i.test(s); }
   function namesNyce(s) { return /\bnyce\b|(nyc|new york city|city of new york).{0,20}employee|\bghi\b.{0,20}(cbp|comprehensive benefit)/i.test(s) && !otherGhi(s); }
   function otherGhi(s) { return /not nyce|senior|medicare|medicaid|\bhip\b|\bhmo\b/i.test(s); }
   function maybeNyce(s) { return /\bghi\b|group health inc|emblem|\bumr\b|united\s*health|^uhc\b/i.test(s) && !otherGhi(s) && !namesNyce(s); }
@@ -236,7 +240,7 @@ var FDR = (function () {
   function insuranceOnFile() { var d = FD.data; return clean(d.paymentChoice).toUpperCase() !== 'SELF_PAY' && clean(d.insuranceCarrier) && clean(d.memberId) && clean(d.insuranceCarrier) !== 'Self-pay'; }
   SCREENS.insurance = function (el) {
     var d = FD.data;
-    hero('Step 2 of ' + total() + '', 'Insurance', 'Lexington Podiatry is in network with Medicare, Aetna, Anthem BCBS, Cigna, 1199SEIU and TRICARE. We also see NYCE PPO (formerly GHI) members out of network.');
+    hero('Step 2 of ' + total() + '', 'Insurance', 'Lexington Podiatry is in network with Medicare, Aetna, Anthem BCBS, Cigna, 1199SEIU and TRICARE. We also accept NYCE PPO and NYSHIP.');
     var onFile = insuranceOnFile() && !FD.ins.changing;
     el.innerHTML = (onFile ? '<div class="card"><div class="label">We have this on file</div><div class="kv"><span>Insurance</span><b>' + esc(d.insuranceCarrier) + '</b></div><div class="kv"><span>Member ID</span><b>' + esc(d.memberId) + '</b></div>' + (d.groupId ? '<div class="kv"><span>Group</span><b>' + esc(d.groupId) + '</b></div>' : '') + (maybeNyce(d.insuranceCarrier) ? '<div class="note warn"><b>Is this the City of New York employee plan?</b> It is called NYCE PPO now, and your card should say so. <button type="button" class="link" id="nowNyce">Yes, update it to NYCE PPO</button></div>' : '') + '<div class="actions"><button class="btn" id="keep">That’s right · continue</button></div><div class="center"><button class="link" id="change">My insurance changed</button></div></div>' : '') +
       (onFile ? '' :
@@ -290,13 +294,12 @@ var FDR = (function () {
     bindInsuranceForm(clean(FD.data.insuranceCardStatus) || 'bring');
   };
   function insuranceForm(v, hint) {
-    var carrier = clean(v.insuranceCarrier), known = namesNyce(carrier + ' ' + clean(v.insurancePlan)) ? NYCE : IN_NETWORK.filter(function (c) { return c.toLowerCase() === carrier.toLowerCase(); })[0];
+    var carrier = clean(v.insuranceCarrier), known = namesNyce(carrier + ' ' + clean(v.insurancePlan)) ? NYCE : namesNyship(carrier + ' ' + clean(v.insurancePlan)) ? NYSHIP : IN_NETWORK.concat(UHC).filter(function (c) { return c.toLowerCase() === carrier.toLowerCase(); })[0];
     return '<div class="card">' + (hint ? '<div class="note warn" style="margin:0 0 14px">' + esc(hint) + '</div>' : '') +
-      '<div class="field"><div class="lab" id="carrierLabel">Insurance company</div><div class="chips" role="group" aria-labelledby="carrierLabel" id="carriers">' + IN_NETWORK.concat([NYCE, 'Other']).map(function (c) { var on = known ? c === known : (c === 'Other' && !!carrier); return '<button type="button" class="chip" data-carrier="' + esc(c) + '" aria-pressed="' + on + '">' + esc(c === NYCE ? NYCE_LABEL : c) + '</button>'; }).join('') + '</div></div>' +
+      '<div class="field"><div class="lab" id="carrierLabel">Insurance company</div><div class="chips" role="group" aria-labelledby="carrierLabel" id="carriers">' + IN_NETWORK.concat([NYCE, NYSHIP, UHC, 'Other']).map(function (c) { var on = known ? c === known : (c === 'Other' && !!carrier); return '<button type="button" class="chip" data-carrier="' + esc(c) + '" aria-pressed="' + on + '">' + esc(c === NYCE ? NYCE_LABEL : c === NYSHIP ? NYSHIP_LABEL : c) + '</button>'; }).join('') + '</div></div>' +
       '<div class="field' + (carrier && !known ? '' : ' hidden') + '" id="otherWrap"><label for="otherCarrier">Insurance name on your card</label><input id="otherCarrier" type="text" list="payers" value="' + esc(known ? '' : carrier) + '"><datalist id="payers"></datalist></div>' +
       '<div class="note warn hidden" id="askNyce" style="margin-bottom:14px" role="group" aria-labelledby="askNyceQ"><b id="askNyceQ">Is this the City of New York employee plan?</b><br>It covers City employees, retirees not yet on Medicare, and their families. It was called GHI until 2026 and is now NYCE PPO. The card says NYCE PPO, with the UnitedHealthcare and EmblemHealth logos.<div class="chips" style="margin-top:10px"><button type="button" class="chip" id="isNyce">Yes, NYCE PPO</button><button type="button" class="chip" id="notNyce" aria-pressed="false">No, a different plan</button></div></div>' +
-      '<div class="note ok hidden" id="nyce" style="margin-bottom:14px"><b>We see NYCE PPO members.</b> We are out of network with this plan, so your visit uses its out-of-network benefits. The plan does not ask for a referral. Please use the member ID on your NYCE PPO card, not an old GHI card.</div>' +
-      '<div class="note warn hidden" id="uhc">Lexington Podiatry is out of network with UnitedHealthcare. The office will contact you about your options before your visit.</div>' +
+      '<div class="note warn hidden" id="uhc">We are out of network with UnitedHealthcare. We accept the PPO plans.</div>' +
       field('memberId', 'Member ID', v.memberId, {auto: 'off'}) + field('groupId', 'Group number', v.groupId, {hint: 'if on your card'}) + field('insurancePlan', 'Plan name', v.insurancePlan, {hint: 'optional'}) +
       '<label class="check"><input type="checkbox" id="otherHolder"' + (FD.data.subscriberIsPatient === false ? ' checked' : '') + '><span>This insurance is in someone else’s name (a parent or spouse)</span></label>' +
       '<div id="holder" class="' + (FD.data.subscriberIsPatient === false ? '' : 'hidden') + '" style="margin-top:12px">' + field('subscriberFirstName', 'Policyholder first name', FD.data.subscriberFirstName) + field('subscriberLastName', 'Policyholder last name', FD.data.subscriberLastName) + dobField('subscriberDob', 'Policyholder date of birth', FD.data.subscriberDob) + '</div>' +
@@ -312,8 +315,8 @@ var FDR = (function () {
     function toggle(id, on) { $(id).classList.toggle('hidden', !on); }
     function uhc() {
       var c = currentCarrier();
-      toggle('nyce', c === NYCE); toggle('askNyce', c !== NYCE && maybeNyce(c + ' ' + clean($('insurancePlan').value)));
-      toggle('uhc', c !== NYCE && /united\s*health|^uhc\b/i.test(c));
+      toggle('askNyce', c !== NYCE && c !== UHC && maybeNyce(c + ' ' + clean($('insurancePlan').value)));
+      toggle('uhc', c !== NYCE && !namesNyship(c) && /united\s*health|^uhc\b/i.test(c));
     }
     function toNyce() { saidNo = false; $('msg').className = 'note'; $('msg').textContent = ''; $('carriers').querySelector('[data-carrier="' + NYCE + '"]').click(); }
     $('isNyce').onclick = toNyce;
@@ -327,6 +330,7 @@ var FDR = (function () {
       var msg = $('msg'), carrier = currentCarrier();
       if (!carrier) { msg.className = 'note bad'; msg.textContent = 'Please choose your insurance company.'; $('carriers').querySelector('button').focus(); return; }
       if (carrier !== NYCE && namesNyce(carrier)) carrier = NYCE;
+      if (namesNyship(carrier)) carrier = NYSHIP;
       if (plainGhi(carrier + ' ' + clean($('insurancePlan').value))) {   // GHI alone doesn't say which plan, and the two go to different places
         if (!saidNo) { msg.className = 'note bad'; msg.textContent = 'Please tell us if this is the City of New York employee plan (NYCE PPO).'; $('isNyce').focus(); return; }
         carrier += ' (not NYCE PPO)';
@@ -334,7 +338,7 @@ var FDR = (function () {
       if (invalid(['memberId'])) { msg.className = 'note bad'; msg.textContent = 'Please enter your member ID.'; return; }
       var other = $('otherHolder').checked;
       if (other && invalid(['subscriberFirstName', 'subscriberLastName', 'subscriberDob'])) { msg.className = 'note bad'; msg.textContent = 'Please add the policyholder’s details.'; return; }
-      var data = insuranceData({insuranceCarrier: carrier, memberId: clean($('memberId').value), groupId: clean($('groupId').value), insurancePlan: clean($('insurancePlan').value) || (carrier === NYCE ? NYCE : ''), insuranceCardStatus: cardStatus,
+      var data = insuranceData({insuranceCarrier: carrier, memberId: clean($('memberId').value), groupId: clean($('groupId').value), insurancePlan: clean($('insurancePlan').value) || (carrier === NYCE || carrier === NYSHIP ? carrier : ''), insuranceCardStatus: cardStatus,
         subscriberIsPatient: !other, subscriberFirstName: other ? clean($('subscriberFirstName').value) : '', subscriberLastName: other ? clean($('subscriberLastName').value) : '', subscriberDob: other ? dobValue('subscriberDob') : '',
         hasSecondaryInsurance: $('second').checked, secondaryCarrier: $('second').checked ? clean($('secondaryCarrier').value) : '', secondaryMemberId: $('second').checked ? clean($('secondaryMemberId').value) : ''});
       var btn = this; busy(btn, true);

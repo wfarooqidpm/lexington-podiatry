@@ -14,8 +14,15 @@ test('which names are the City plan, which ones to ask about, which are somethin
   assert.ok(plainGhi('GHI') && !plainGhi('UnitedHealthcare') && !plainGhi('EmblemHealth'));
 });
 
-test('the plan has its own button and is always called out of network', () => {
-  assert.match(js, /IN_NETWORK\.concat\(\[NYCE, 'Other'\]\)/);
-  assert.ok(!/IN_NETWORK = \[[^\]]*NYCE/.test(js));
-  assert.match(js, /We are out of network with this plan/);
+test('NYCE PPO, NYSHIP and UnitedHealthcare have buttons; only UnitedHealthcare says anything when picked', () => {
+  assert.match(js, /IN_NETWORK\.concat\(\[NYCE, NYSHIP, UHC, 'Other'\]\)/);
+  assert.ok(!/IN_NETWORK = \[[^\]]*(NYCE|NYSHIP|United)/.test(js));
+  assert.ok(!/id="(nyce|nyship)"/.test(js));   // owner 2026-12-31: "we don't need to give them green text or any text"
+  assert.match(js, /out of network with UnitedHealthcare\. We accept the PPO plans/);
+});
+
+test('The Empire Plan is NYSHIP; Empire alone is Anthem', () => {
+  const namesNyship = new Function(js.match(/  function namesNyship.*\n/)[0] + 'return namesNyship;')();
+  for (const s of ['NYSHIP', 'The Empire Plan', 'NYSHIP Empire Plan', 'New York State employees']) assert.ok(namesNyship(s), s);
+  for (const s of ['Empire BCBS', 'Empire', 'NYCE PPO', 'UnitedHealthcare', 'NYSHIP HMO']) assert.ok(!namesNyship(s), s);
 });
