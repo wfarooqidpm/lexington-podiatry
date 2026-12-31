@@ -8,6 +8,13 @@ var FDR = (function () {
   'use strict';
   var CLIENT = 'os3-1';
   var IN_NETWORK = ['Medicare', 'Aetna', 'Anthem BCBS', 'Cigna', '1199SEIU', 'TRICARE'];
+  // The City of New York employee plan (owner 2026-12-31). It replaced GHI CBP on January 1, 2026; the card carries the
+  // UnitedHealthcare and EmblemHealth logos, so patients call it GHI, Emblem or United. We are out of network with it.
+  var NYCE = 'NYCE PPO', NYCE_LABEL = 'NYCE PPO (NYC employees, was GHI)';
+  function namesNyce(s) { return /\bnyce\b|(nyc|new york city|city of new york).{0,20}employee|\bghi\b.{0,20}(cbp|comprehensive benefit)/i.test(s) && !otherGhi(s); }
+  function otherGhi(s) { return /not nyce|senior|medicare|medicaid|\bhip\b|\bhmo\b/i.test(s); }
+  function maybeNyce(s) { return /\bghi\b|group health inc|emblem|\bumr\b|united\s*health|^uhc\b/i.test(s) && !otherGhi(s) && !namesNyce(s); }
+  function plainGhi(s) { return /\bghi\b|group health inc/i.test(s) && maybeNyce(s); }
   var STATES = [["AL","Alabama"],["AK","Alaska"],["AZ","Arizona"],["AR","Arkansas"],["CA","California"],["CO","Colorado"],["CT","Connecticut"],["DE","Delaware"],["DC","District of Columbia"],["FL","Florida"],["GA","Georgia"],["HI","Hawaii"],["ID","Idaho"],["IL","Illinois"],["IN","Indiana"],["IA","Iowa"],["KS","Kansas"],["KY","Kentucky"],["LA","Louisiana"],["ME","Maine"],["MD","Maryland"],["MA","Massachusetts"],["MI","Michigan"],["MN","Minnesota"],["MS","Mississippi"],["MO","Missouri"],["MT","Montana"],["NE","Nebraska"],["NV","Nevada"],["NH","New Hampshire"],["NJ","New Jersey"],["NM","New Mexico"],["NY","New York"],["NC","North Carolina"],["ND","North Dakota"],["OH","Ohio"],["OK","Oklahoma"],["OR","Oregon"],["PA","Pennsylvania"],["RI","Rhode Island"],["SC","South Carolina"],["SD","South Dakota"],["TN","Tennessee"],["TX","Texas"],["UT","Utah"],["VT","Vermont"],["VA","Virginia"],["WA","Washington"],["WV","West Virginia"],["WI","Wisconsin"],["WY","Wyoming"],["AS","American Samoa"],["GU","Guam"],["MP","Northern Mariana Islands"],["PR","Puerto Rico"],["VI","U.S. Virgin Islands"],["AA","Armed Forces Americas"],["AE","Armed Forces Europe"],["AP","Armed Forces Pacific"]];
   var CONDITIONS = [['Hypertension','High blood pressure'],['Hyperlipidemia','High cholesterol'],['Diabetes Mellitus Type 1','Diabetes, type 1'],['Diabetes Mellitus Type 2','Diabetes, type 2'],['Prediabetes','Prediabetes'],['Heart Disease','Heart disease'],['Stroke or TIA','Stroke / TIA'],['Peripheral Arterial Disease','Poor circulation (PAD)'],['Peripheral Neuropathy','Neuropathy'],['Blood Clot DVT PE','Blood clot (DVT/PE)'],['Bleeding Disorder','Bleeding or clotting disorder'],['Kidney Disease','Kidney disease'],['Liver Disease','Liver disease'],['Thyroid Disease','Thyroid disease'],['Gout','Gout'],['Rheumatoid Arthritis','Rheumatoid arthritis'],['Osteoarthritis','Osteoarthritis'],['Osteoporosis','Osteoporosis'],['Asthma','Asthma'],['COPD','COPD / emphysema'],['Sleep Apnea','Sleep apnea'],['Cancer','Cancer'],['Pacemaker or Defibrillator','Pacemaker / defibrillator'],['Seizure Disorder','Seizure disorder']];
   var ICON = {
@@ -229,9 +236,9 @@ var FDR = (function () {
   function insuranceOnFile() { var d = FD.data; return clean(d.paymentChoice).toUpperCase() !== 'SELF_PAY' && clean(d.insuranceCarrier) && clean(d.memberId) && clean(d.insuranceCarrier) !== 'Self-pay'; }
   SCREENS.insurance = function (el) {
     var d = FD.data;
-    hero('Step 2 of ' + total() + '', 'Insurance', 'Lexington Podiatry is in network with Medicare, Aetna, Anthem BCBS, Cigna, 1199SEIU and TRICARE.');
+    hero('Step 2 of ' + total() + '', 'Insurance', 'Lexington Podiatry is in network with Medicare, Aetna, Anthem BCBS, Cigna, 1199SEIU and TRICARE. We also see NYCE PPO (formerly GHI) members out of network.');
     var onFile = insuranceOnFile() && !FD.ins.changing;
-    el.innerHTML = (onFile ? '<div class="card"><div class="label">We have this on file</div><div class="kv"><span>Insurance</span><b>' + esc(d.insuranceCarrier) + '</b></div><div class="kv"><span>Member ID</span><b>' + esc(d.memberId) + '</b></div>' + (d.groupId ? '<div class="kv"><span>Group</span><b>' + esc(d.groupId) + '</b></div>' : '') + '<div class="actions"><button class="btn" id="keep">That’s right · continue</button></div><div class="center"><button class="link" id="change">My insurance changed</button></div></div>' : '') +
+    el.innerHTML = (onFile ? '<div class="card"><div class="label">We have this on file</div><div class="kv"><span>Insurance</span><b>' + esc(d.insuranceCarrier) + '</b></div><div class="kv"><span>Member ID</span><b>' + esc(d.memberId) + '</b></div>' + (d.groupId ? '<div class="kv"><span>Group</span><b>' + esc(d.groupId) + '</b></div>' : '') + (maybeNyce(d.insuranceCarrier) ? '<div class="note warn"><b>Is this the City of New York employee plan?</b> It is called NYCE PPO now, and your card should say so. <button type="button" class="link" id="nowNyce">Yes, update it to NYCE PPO</button></div>' : '') + '<div class="actions"><button class="btn" id="keep">That’s right · continue</button></div><div class="center"><button class="link" id="change">My insurance changed</button></div></div>' : '') +
       (onFile ? '' :
       '<input type="file" id="pick" accept="image/*,application/pdf" class="sr" tabindex="-1">' +
       '<button class="choice icon" id="shot"><span class="ic">' + ICON.app + '</span><span>Screenshot from my insurance app<small>Open your insurer’s app, show your digital ID card, take a screenshot, then choose it here.</small></span></button>' +
@@ -242,6 +249,7 @@ var FDR = (function () {
       '<div class="note" id="msg" role="status"></div>';
     if (onFile) {
       $('keep').onclick = function () { var btn = this; busy(btn, true); save('insurance', insuranceData({insuranceCardStatus: d.insuranceCardStatus || 'verified'}), true).then(function () { show('allergies'); }).catch(function (e) { busy(btn, false); errorNote($('msg'), e); }); };
+      if ($('nowNyce')) $('nowNyce').onclick = function () { FD.ins.changing = true; FD.data.insuranceCarrier = NYCE; FD.data.insurancePlan = ''; show('manual'); };
       $('change').onclick = function () { FD.ins.changing = true; show('insurance', false); };
       return;
     }
@@ -282,10 +290,12 @@ var FDR = (function () {
     bindInsuranceForm(clean(FD.data.insuranceCardStatus) || 'bring');
   };
   function insuranceForm(v, hint) {
-    var carrier = clean(v.insuranceCarrier), known = IN_NETWORK.filter(function (c) { return c.toLowerCase() === carrier.toLowerCase(); })[0];
+    var carrier = clean(v.insuranceCarrier), known = namesNyce(carrier + ' ' + clean(v.insurancePlan)) ? NYCE : IN_NETWORK.filter(function (c) { return c.toLowerCase() === carrier.toLowerCase(); })[0];
     return '<div class="card">' + (hint ? '<div class="note warn" style="margin:0 0 14px">' + esc(hint) + '</div>' : '') +
-      '<div class="field"><div class="lab" id="carrierLabel">Insurance company</div><div class="chips" role="group" aria-labelledby="carrierLabel" id="carriers">' + IN_NETWORK.concat(['Other']).map(function (c) { var on = known ? c === known : (c === 'Other' && !!carrier); return '<button type="button" class="chip" data-carrier="' + esc(c) + '" aria-pressed="' + on + '">' + esc(c) + '</button>'; }).join('') + '</div></div>' +
+      '<div class="field"><div class="lab" id="carrierLabel">Insurance company</div><div class="chips" role="group" aria-labelledby="carrierLabel" id="carriers">' + IN_NETWORK.concat([NYCE, 'Other']).map(function (c) { var on = known ? c === known : (c === 'Other' && !!carrier); return '<button type="button" class="chip" data-carrier="' + esc(c) + '" aria-pressed="' + on + '">' + esc(c === NYCE ? NYCE_LABEL : c) + '</button>'; }).join('') + '</div></div>' +
       '<div class="field' + (carrier && !known ? '' : ' hidden') + '" id="otherWrap"><label for="otherCarrier">Insurance name on your card</label><input id="otherCarrier" type="text" list="payers" value="' + esc(known ? '' : carrier) + '"><datalist id="payers"></datalist></div>' +
+      '<div class="note warn hidden" id="askNyce" style="margin-bottom:14px" role="group" aria-labelledby="askNyceQ"><b id="askNyceQ">Is this the City of New York employee plan?</b><br>It covers City employees, retirees not yet on Medicare, and their families. It was called GHI until 2026 and is now NYCE PPO. The card says NYCE PPO, with the UnitedHealthcare and EmblemHealth logos.<div class="chips" style="margin-top:10px"><button type="button" class="chip" id="isNyce">Yes, NYCE PPO</button><button type="button" class="chip" id="notNyce" aria-pressed="false">No, a different plan</button></div></div>' +
+      '<div class="note ok hidden" id="nyce" style="margin-bottom:14px"><b>We see NYCE PPO members.</b> We are out of network with this plan, so your visit uses its out-of-network benefits. The plan does not ask for a referral. Please use the member ID on your NYCE PPO card, not an old GHI card.</div>' +
       '<div class="note warn hidden" id="uhc">Lexington Podiatry is out of network with UnitedHealthcare. The office will contact you about your options before your visit.</div>' +
       field('memberId', 'Member ID', v.memberId, {auto: 'off'}) + field('groupId', 'Group number', v.groupId, {hint: 'if on your card'}) + field('insurancePlan', 'Plan name', v.insurancePlan, {hint: 'optional'}) +
       '<label class="check"><input type="checkbox" id="otherHolder"' + (FD.data.subscriberIsPatient === false ? ' checked' : '') + '><span>This insurance is in someone else’s name (a parent or spouse)</span></label>' +
@@ -298,18 +308,33 @@ var FDR = (function () {
   function bindInsuranceForm(cardStatus) {
     loadOptions();
     Birthdate.wire('subscriberDob');
-    function uhc() { $('uhc').classList.toggle('hidden', !/united\s*health|^uhc\b/i.test(currentCarrier())); }
+    var saidNo = false;
+    function toggle(id, on) { $(id).classList.toggle('hidden', !on); }
+    function uhc() {
+      var c = currentCarrier();
+      toggle('nyce', c === NYCE); toggle('askNyce', c !== NYCE && maybeNyce(c + ' ' + clean($('insurancePlan').value)));
+      toggle('uhc', c !== NYCE && /united\s*health|^uhc\b/i.test(c));
+    }
+    function toNyce() { saidNo = false; $('msg').className = 'note'; $('msg').textContent = ''; $('carriers').querySelector('[data-carrier="' + NYCE + '"]').click(); }
+    $('isNyce').onclick = toNyce;
+    $('notNyce').onclick = function () { saidNo = true; $('msg').className = 'note'; $('msg').textContent = ''; this.setAttribute('aria-pressed', 'true'); };
+    $('otherCarrier').addEventListener('change', function () { if (namesNyce(this.value)) toNyce(); });
     pressGroup($('carriers'), 'data-carrier', function (c) { $('otherWrap').classList.toggle('hidden', c !== 'Other'); if (c === 'Other') $('otherCarrier').focus(); uhc(); });
-    $('otherCarrier').addEventListener('input', uhc); uhc();
+    $('otherCarrier').addEventListener('input', function () { saidNo = false; $('notNyce').setAttribute('aria-pressed', 'false'); uhc(); }); uhc();
     $('otherHolder').onchange = function () { $('holder').classList.toggle('hidden', !this.checked); };
     $('second').onchange = function () { $('secondWrap').classList.toggle('hidden', !this.checked); };
     $('go').onclick = function () {
       var msg = $('msg'), carrier = currentCarrier();
       if (!carrier) { msg.className = 'note bad'; msg.textContent = 'Please choose your insurance company.'; $('carriers').querySelector('button').focus(); return; }
+      if (carrier !== NYCE && namesNyce(carrier)) carrier = NYCE;
+      if (plainGhi(carrier + ' ' + clean($('insurancePlan').value))) {   // GHI alone doesn't say which plan, and the two go to different places
+        if (!saidNo) { msg.className = 'note bad'; msg.textContent = 'Please tell us if this is the City of New York employee plan (NYCE PPO).'; $('isNyce').focus(); return; }
+        carrier += ' (not NYCE PPO)';
+      }
       if (invalid(['memberId'])) { msg.className = 'note bad'; msg.textContent = 'Please enter your member ID.'; return; }
       var other = $('otherHolder').checked;
       if (other && invalid(['subscriberFirstName', 'subscriberLastName', 'subscriberDob'])) { msg.className = 'note bad'; msg.textContent = 'Please add the policyholder’s details.'; return; }
-      var data = insuranceData({insuranceCarrier: carrier, memberId: clean($('memberId').value), groupId: clean($('groupId').value), insurancePlan: clean($('insurancePlan').value), insuranceCardStatus: cardStatus,
+      var data = insuranceData({insuranceCarrier: carrier, memberId: clean($('memberId').value), groupId: clean($('groupId').value), insurancePlan: clean($('insurancePlan').value) || (carrier === NYCE ? NYCE : ''), insuranceCardStatus: cardStatus,
         subscriberIsPatient: !other, subscriberFirstName: other ? clean($('subscriberFirstName').value) : '', subscriberLastName: other ? clean($('subscriberLastName').value) : '', subscriberDob: other ? dobValue('subscriberDob') : '',
         hasSecondaryInsurance: $('second').checked, secondaryCarrier: $('second').checked ? clean($('secondaryCarrier').value) : '', secondaryMemberId: $('second').checked ? clean($('secondaryMemberId').value) : ''});
       var btn = this; busy(btn, true);

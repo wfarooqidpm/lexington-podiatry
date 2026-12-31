@@ -24,6 +24,7 @@ input[aria-invalid=true]{border-color:#A23B2A;background:#FBEFEA}
 .plans li{display:flex;align-items:center;justify-content:center;height:56px;background:#fff;border-radius:10px;padding:8px 14px}
 .plans img{display:block;max-width:100%;max-height:28px;width:auto;height:auto}
 .plan .small{margin:0;font-size:16px}
+.plan .nyce{margin:0 0 14px;padding:12px 14px;border:1px solid rgba(230,197,102,.45);border-radius:10px}
 .plan-contact{display:flex;gap:14px;align-items:flex-start;margin-top:30px;padding-top:24px;border-top:1px solid rgba(230,197,102,.25)}
 .plan-contact p{margin:0;font-size:16px;line-height:1.7}
 @media (max-width:760px){.plan-grid{grid-template-columns:1fr;gap:32px}}

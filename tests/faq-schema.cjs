@@ -20,5 +20,6 @@ assert.ok(pages >= 18, "expected FAQ schema on the condition pages, home and ins
 const ins = fs.readFileSync(path.join(root, "insurance.html"), "utf8");
 for (const plan of ["Medicare", "Aetna", "Anthem Blue Cross Blue Shield", "Cigna", "1199SEIU", "TRICARE"]) assert.ok(ins.includes(plan), plan);
 assert.ok(!/most (PPO|major)/i.test(ins), "never 'most PPO plans' or 'most major insurers'");
+assert.ok(/id="nyce-ppo"/.test(ins) && /<strong>out of network<\/strong> with this plan/.test(ins), "NYCE PPO is featured, always as out of network");
 assert.ok(/UnitedHealthcare and EmblemHealth are <strong>out of network/.test(ins));
 console.log(`faq-schema: ${pages} pages ok`);
