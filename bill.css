@@ -101,7 +101,7 @@ footer{color:#DDD9CE}
 .how .choices{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin:16px 0 0}
 .how .choices .main{background:var(--brass);color:#fff}
 .how .choices .linkish{border:0;padding:6px 0;background:none;font-weight:600}
-@media (max-width:640px){
+@media (max-width:800px){
   .visit .how{margin-left:14px;margin-right:14px}
   .billcard .body{padding:20px 14px}
   .brand{padding:16px 14px}.hero{padding:24px 14px 22px}footer{padding:18px 14px}
