@@ -77,6 +77,7 @@ html[data-theme="dark"] :is(.topbar,.mis,.reviews,.final,footer){--slate:#EBC75A
 .nyemp .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:44px;align-items:center}
 .nyemp h2{font-size:clamp(28px,3.2vw,38px);line-height:1.15;margin:0 0 18px}
 .nyemp .accept.two{margin:0}
+.accept.two li a{text-decoration:none}.accept.two li a::after{content:"";position:absolute;inset:0;border-radius:14px}.accept.two li:hover a b{text-decoration:underline}
 .accept.two.one{grid-template-columns:1fr;margin:0 0 20px}
 @media (max-width:900px){.nyemp .wrap{grid-template-columns:1fr;gap:24px}}
 @media (max-width:700px){.accept{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px}.accept.two{grid-template-columns:1fr}.accept li{padding:22px 10px 14px;font-size:16px}.accept:not(.two) .logo{height:46px}.accept:not(.two) .logo img{max-height:42px}}
