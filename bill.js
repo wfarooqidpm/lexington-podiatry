@@ -1,5 +1,7 @@
 // The patient's bill (bill.html). Each visit is an invoice of its own; with more than one, a list of them all with "Pay all"
 // at the top (owner 2026-12-26). The email's buttons open one invoice (&v=<place in the list>) or the list. The key sits after the # in the emailed link, so it never reaches a server log.
+// The same page takes a visit's copay (owner 2026-12-31: "a unified page where we can pay"): &k=copay or &k=charges in the link,
+// `copay` in the server's answer. Its words keep it apart from the balance after insurance.
 // The date of birth is asked for on every opening and is kept only in this page's memory, never in the browser's storage.
 (() => {
   // A page that arrives without its styling looks broken to patients: ask once more for a stylesheet that didn't load.
@@ -17,7 +19,9 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const hash = new URLSearchParams(location.hash.slice(1));
-  const KEY = hash.get('b') || '', KINDS = {paid: 'I already paid', explain: 'Please explain this statement', error: 'Something looks wrong'};
+  const KEY = hash.get('b') || '', KINDS = {paid: 'I already paid', explain: 'Please explain this', error: 'Something looks wrong'};
+  const DESK = {copay: 'Your visit copay', charges: 'Your visit charges'}[hash.get('k')] || '';      // not a statement: what we asked for at the visit
+  const OPEN = DESK ? 'Open' : 'Open my statement', OPENING = DESK ? 'Opening…' : 'Opening your statement…';
   // at: the invoice on the screen by its place in the list, null = the list
   let dob = '', bill = null, at = /^\d+$/.test(hash.get('v') || '') ? Number(hash.get('v')) : null, kind = KINDS[hash.get('tell')] ? hash.get('tell') : '', words = '', first = true;
 
@@ -53,10 +57,10 @@
     dob = d.iso;
     $('fix').hidden = true;
     $('open').disabled = true;
-    $('open').textContent = 'Opening your statement…';
+    $('open').textContent = OPENING;
     const r = await ask('view');
     $('open').disabled = false;
-    $('open').textContent = 'Open my statement';
+    $('open').textContent = OPEN;
     if (r.gone) return message('This link has ended', r.error);
     if (!r.ok) { $('fix').hidden = false; $('fix').textContent = r.error; return; }
     $('gate').hidden = true;
@@ -100,7 +104,7 @@
   }
 
   // a payment straight from the bank takes days, and the bank can still say no (owner 2026-12-26)
-  const note = v => v.state === 'coming' ? `<p class="why">Thank you, you paid from your bank account on ${esc(day(v.coming.day, true))}. That usually takes 3 to 5 business days to clear, and until then the invoice still shows it as owed. There is nothing more to do.</p>`
+  const note = v => v.state === 'coming' ? `<p class="why">Thank you, you paid from your bank account on ${esc(day(v.coming.day, true))}. That usually takes 3 to 5 business days to clear, and until then the invoice may still show it as owed. There is nothing more to do.</p>`
     : v.returned && v.state === 'due' ? `<p class="why back">Your bank didn’t complete the payment you made on ${esc(day(v.returned, true))}, so this is still open. Please pay again, or call us with any question.</p>` : '';
   const HSA = '<p class="hsa">HSA and FSA cards welcome.</p>';
   const state = v => v.state === 'paid' ? `<span class="state">Paid ${esc(day(v.paid.day))}. Thank you</span>`
@@ -114,8 +118,30 @@
       <div class="ib"><button class="plain" data-see="${v.n}">See invoice</button>${v.state === 'due' ? `<button class="main" data-pay="${v.n}">Pay ${usd(v.amount)}</button>` : ''}</div>
       <p class="say" role="status" hidden></p>${note(v)}</li>`).join('')}</ul>`;
 
+  function title(t) { $('headline').textContent = t; document.title = t + ' | Lexington Podiatry'; }
+
+  // the copay (or other charges) of one visit: no insurance table, because insurance hasn't been through it yet
+  function showCopay(r) {
+    const v = r.visits[0];
+    at = 0;
+    title(r.copay.title);
+    $('lead').textContent = r.copay.lead;
+    $('bill').innerHTML = `<div class="top"><div><p class="owe"><span>${esc(v.state === 'due' ? r.copay.due : 'Left to pay')}</span><b>${usd(v.amount)}</b></p></div>
+        <p class="who"><b>${esc(r.name)}</b></p></div>
+      <article class="visit" id="visit-0"><div class="vhead"><div><h2>Visit on ${esc(day(v.day, true))}</h2><p>${esc(r.copay.label)}</p></div>
+          <div class="vpay">${v.state === 'due' ? `<button class="main" data-pay="0">Pay ${usd(v.amount)}</button>` : state(v)}</div></div>
+        <p class="say" role="status" hidden></p>${note(v)}
+        ${r.copay.lines.length > 1 ? `<ul class="asked">${r.copay.lines.map(x => `<li><span>${esc(x[0])}</span><b>${usd(x[1])}</b></li>`).join('')}</ul>` : ''}
+        ${r.copay.why ? `<p class="why">${esc(r.copay.why)}</p>` : ''}</article>
+      ${v.state === 'due' ? HSA : ''}<section class="tell" id="tell"></section>`;
+    $('bill').querySelectorAll('[data-pay]').forEach(b => { b.onclick = () => choose(0, b); });
+    drawTell();
+  }
+
   function show(r) {
     bill = r;
+    if (r.copay) return showCopay(r);
+    title(r.visits.length && r.visits.every(v => v.payer) ? 'Your balance after insurance' : 'Billing statement');
     if (r.visits.length === 1) at = r.visits[0].n;
     const one = at === null ? null : r.visits.find(v => v.n === at), due = r.visits.filter(v => v.state === 'due'), rest = one ? due.filter(v => v !== one) : [];
     if (!one) at = null;
@@ -284,8 +310,9 @@
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
 
-  if (!/^[A-Za-z0-9_-]{43}$/.test(KEY)) message('Please open your statement from the email', 'Use the button in the email we sent you, or call us at (212) 510-8665.');
+  if (!/^[A-Za-z0-9_-]{43}$/.test(KEY)) message('Please open this page from the email', 'Use the button in the email we sent you, or call us at (212) 510-8665.');
   else {
+    if (DESK) { title(DESK); $('lead').textContent = 'Enter the patient’s date of birth to see it and pay.'; $('open').textContent = OPEN; }
     $('dobSlot').innerHTML = Birthdate.html('dob', 'Patient’s date of birth', '');
     Birthdate.wire('dob');
     $('gate').hidden = false;
