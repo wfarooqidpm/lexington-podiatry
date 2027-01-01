@@ -18,7 +18,7 @@ for (const page of fs.readdirSync(root).filter((f) => f.endsWith(".html") && !SK
 }
 assert.ok(pages >= 18, "expected FAQ schema on the condition pages, home and insurance");
 const ins = fs.readFileSync(path.join(root, "insurance.html"), "utf8");
-for (const plan of ["Medicare", "Aetna", "Anthem Blue Cross Blue Shield", "Cigna", "1199SEIU", "TRICARE"]) assert.ok(ins.includes(plan), plan);
+for (const plan of ["Medicare", "Aetna", "Anthem Blue Cross Blue Shield", "Cigna", "1199SEIU", "TRICARE", "Curative"]) assert.ok(ins.includes(plan), plan);
 assert.ok(!/most (PPO|major)/i.test(ins), "never 'most PPO plans' or 'most major insurers'");
 assert.ok(/We accept NYCE PPO/.test(ins) && /We accept NYSHIP/.test(ins) && /Accepted plans use your plan&rsquo;s out-of-network benefits/.test(ins), "NYCE PPO and NYSHIP are accepted plans, never listed as in network");
 assert.ok(/UnitedHealthcare and EmblemHealth are <strong>out of network/.test(ins));

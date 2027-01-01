@@ -7,7 +7,7 @@ var API_URL = ['localhost', '127.0.0.1'].indexOf(location.hostname) >= 0 ? 'http
 var FDR = (function () {
   'use strict';
   var CLIENT = 'os3-1';
-  var IN_NETWORK = ['Medicare', 'Aetna', 'Anthem BCBS', 'Cigna', '1199SEIU', 'TRICARE'];
+  var IN_NETWORK = ['Medicare', 'Aetna', 'Anthem BCBS', 'Cigna', '1199SEIU', 'TRICARE', 'Curative'];
   // The City of New York employee plan (owner 2026-12-31). It replaced GHI CBP on January 1, 2026; the card carries the
   // UnitedHealthcare and EmblemHealth logos, so patients call it GHI, Emblem or United. We are out of network with it.
   var NYCE = 'NYCE PPO', NYCE_LABEL = 'NYCE PPO (NYC employees, was GHI)';
@@ -240,7 +240,7 @@ var FDR = (function () {
   function insuranceOnFile() { var d = FD.data; return clean(d.paymentChoice).toUpperCase() !== 'SELF_PAY' && clean(d.insuranceCarrier) && clean(d.memberId) && clean(d.insuranceCarrier) !== 'Self-pay'; }
   SCREENS.insurance = function (el) {
     var d = FD.data;
-    hero('Step 2 of ' + total() + '', 'Insurance', 'Lexington Podiatry is in network with Medicare, Aetna, Anthem BCBS, Cigna, 1199SEIU and TRICARE. We also accept NYCE PPO and NYSHIP.');
+    hero('Step 2 of ' + total() + '', 'Insurance', 'Lexington Podiatry is in network with Medicare, Aetna, Anthem BCBS, Cigna, 1199SEIU, TRICARE and Curative. We also accept NYCE PPO and NYSHIP.');
     var onFile = insuranceOnFile() && !FD.ins.changing;
     el.innerHTML = (onFile ? '<div class="card"><div class="label">We have this on file</div><div class="kv"><span>Insurance</span><b>' + esc(d.insuranceCarrier) + '</b></div><div class="kv"><span>Member ID</span><b>' + esc(d.memberId) + '</b></div>' + (d.groupId ? '<div class="kv"><span>Group</span><b>' + esc(d.groupId) + '</b></div>' : '') + (maybeNyce(d.insuranceCarrier) ? '<div class="note warn"><b>Is this the City of New York employee plan?</b> It is called NYCE PPO now, and your card should say so. <button type="button" class="link" id="nowNyce">Yes, update it to NYCE PPO</button></div>' : '') + '<div class="actions"><button class="btn" id="keep">That’s right · continue</button></div><div class="center"><button class="link" id="change">My insurance changed</button></div></div>' : '') +
       (onFile ? '' :
