@@ -104,9 +104,12 @@ input[aria-invalid=true]{border-color:#A23B2A;background:#FBEFEA}
 }
 @media (max-width:380px){.booking .turn{font-size:15px;white-space:nowrap}.booking .cal-head h2{font-size:20px}}
 
-/* accepted plans, green checks (owner 2026-12-31) */
-.acc-h{margin:4px 0 10px;font-size:18px}
-.accept{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:10px}
-.accept li{display:flex;align-items:center;gap:12px;background:#fff;color:#2B2926;border-radius:10px;padding:10px 14px}
-.accept b{display:block}.accept i{display:block;font-style:normal;font-size:15px;color:#5C5852}
-.ck{flex:0 0 auto;width:34px;height:34px}.ck circle{fill:#1E8E4E}.ck path{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+/* plan logos with green checks; accepted plans get bigger tiles (owner 2026-12-31) */
+.acc-h{margin:22px 0 14px;font-size:18px}
+.plans li{position:relative}
+.plans.two{grid-template-columns:repeat(2,1fr);margin-bottom:12px}
+.plans.two li{height:84px}.plans.two img{max-height:58px}
+.ck{position:absolute;top:-8px;right:-7px;width:24px;height:24px;border-radius:50%;box-shadow:0 0 0 2px #fff}
+.ck circle{fill:#1E8E4E}.ck path{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.plans.two .ck{width:30px;height:30px;top:-11px;right:-8px}
+@media (max-width:480px){.plans.two{grid-template-columns:1fr}}
