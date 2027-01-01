@@ -103,3 +103,12 @@ input[aria-invalid=true]{border-color:#A23B2A;background:#FBEFEA}
   .booking .confirm .main{width:100%}
 }
 @media (max-width:380px){.booking .turn{font-size:15px;white-space:nowrap}.booking .cal-head h2{font-size:20px}}
+
+/* plan logos: gold border = in network, green = accepted; no check marks (owner 2026-12-31) */
+.acc-h{margin:22px 0 12px;font-size:18px}
+.plans.net li{border:2px solid #D4A72C}
+.plans.seven li:last-child{grid-column:1/-1}
+.plans .lab{gap:7px;font-size:16px;color:#2B2926}.plans .lab img{max-width:52%}.plans .lab b{font-size:22px;font-weight:600}
+.plans.two{grid-template-columns:repeat(2,1fr);margin-bottom:12px}
+.plans.two li{height:84px;border:2px solid #1E8E4E}.plans.two img{max-height:58px}
+@media (max-width:480px){.plans.two{grid-template-columns:1fr}.plans.net:not(.seven){grid-template-columns:repeat(2,1fr)}.plans.net:not(.seven) li:last-child{grid-column:1/-1}}

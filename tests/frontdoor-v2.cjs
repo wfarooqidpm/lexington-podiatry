@@ -113,7 +113,7 @@ test('page parses, keeps save receipts, and sends follow-ups to the classic page
 
 test('UnitedHealthcare is described as out of network; only named plans are listed', () => {
   assert.match(pageJs, /out of network with UnitedHealthcare/);
-  assert.match(pageJs, /var IN_NETWORK = \['Medicare', 'Aetna', 'Anthem BCBS', 'Cigna', '1199SEIU', 'TRICARE'\];/);
+  assert.match(pageJs, /var IN_NETWORK = \['Medicare', 'Aetna', 'Anthem BCBS', 'Cigna', '1199SEIU', 'TRICARE', 'Curative'\];/);
   assert.ok(!/most (PPO|major)/i.test(pageJs));
 });
 
