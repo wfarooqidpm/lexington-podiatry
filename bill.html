@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-copay="1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<!-- A patient's bill (owner 2026-12-25). Opened from the emailed bill with a private key after the #, then the patient's
+<!-- A patient's bill (owner 2026-12-25), or the copay of one visit (2026-12-31; data-copay tells OS3 this page can show it). Opened from the emailed bill with a private key after the #, then the patient's
      date of birth. The practice's booking service passes it to OS3, which reads the invoice from Charm each time.
      "Pay" opens Helcim's payment box (card, Google Pay or bank account) on top of this page: the details go straight to Helcim, never through this site.
      Helcim's script is the only outside script, and it loads only when Pay is pressed. No analytics: keep it that way.
@@ -16,10 +16,10 @@
 <link rel="stylesheet" href="visit.css?v=4">
 <link rel="stylesheet" href="book.css?v=9">
 <link rel="stylesheet" href="birthdate.css?v=1">
-<link rel="stylesheet" href="bill.css?v=6">
+<link rel="stylesheet" href="bill.css?v=7">
 <link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
 <script src="birthdate.js?v=2" defer></script>
-<script src="bill.js?v=6" defer></script>
+<script src="bill.js?v=7" defer></script>
 </head>
 <body>
 <main class="card billcard">
@@ -44,11 +44,11 @@
     </div>
   </section>
   <footer>
-    Questions about your statement? <a href="tel:+12125108665">(212) 510-8665</a> · <a href="mailto:billing@lexingtonpodiatry.nyc">billing@lexingtonpodiatry.nyc</a><br>
+    Questions? <a href="tel:+12125108665">(212) 510-8665</a> · <a href="mailto:billing@lexingtonpodiatry.nyc">billing@lexingtonpodiatry.nyc</a><br>
     353 Lexington Ave, Room 1502 · New York, NY 10016<br>
     <a href="/privacy.html">Privacy</a>
   </footer>
 </main>
-<noscript><p class="noscript">Please call us at (212) 510-8665 about your statement.</p></noscript>
+<noscript><p class="noscript">Please call us at (212) 510-8665 to pay or ask a question.</p></noscript>
 </body>
 </html>

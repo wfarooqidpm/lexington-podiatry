@@ -55,6 +55,9 @@ footer{color:#DDD9CE}
 .why{margin:0;padding:0 20px 16px}
 .why.back{color:#A23B2A}
 .invoices .why{flex-basis:100%;grid-column:1/-1;padding:4px 0 0}
+.asked{list-style:none;margin:0 20px 16px;padding:0}
+.asked li{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--line)}
+.asked b{font-variant-numeric:tabular-nums}
 .hsa{margin:14px 0;font-size:14px;color:var(--soft)}
 .bar{display:flex;gap:2px;height:14px;margin:0 20px 10px;border-radius:5px;overflow:hidden}
 .bar i{display:block;min-width:3px}
